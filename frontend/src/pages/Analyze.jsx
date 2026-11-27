@@ -1,16 +1,32 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { PageHero } from '../components.jsx'
 import { useNavigation } from '../navigation.js'
 import {
+  downloadReport,
   getBackends,
   getExample,
   getExamples,
   getJob,
   readPdf,
-  saveReport,
   startAnalysis,
 } from '../api.js'
 import Step2 from './Step2.jsx'
+import { DownloadBar, FindingsList, GapReport } from './analyze/Report.jsx'
+import { elapsed, estimateMinutes, exampleTitle, plural } from './analyze/format.js'
+import '../workspace.css'
+
+const LAST_JOB = 'reqshift.lastJob'
+
+function remember(value) {
+  try {
+    if (value) localStorage.setItem(LAST_JOB, JSON.stringify(value))
+    else localStorage.removeItem(LAST_JOB)
+  } catch { /* private window or blocked storage: the page still works */ }
+}
+
+function recall() {
+  try { return JSON.parse(localStorage.getItem(LAST_JOB) || 'null') } catch { return null }
+}
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -21,11 +37,7 @@ function fileToBase64(file) {
   })
 }
 
-function short(value) {
-  if (value === null || value === undefined) return ''
-  if (typeof value === 'object') return JSON.stringify(value)
-  return String(value)
-}
+const wordCount = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0)
 
 export function LiveExampleStrip() {
   const [examples, setExamples] = useState([])
@@ -41,12 +53,12 @@ export function LiveExampleStrip() {
   }, [])
 
   if (error) {
-    return <div className="live-examples alert alert-bad show">Backend unavailable: {error}</div>
+    return <div className="live-examples alert alert-bad show">{error}</div>
   }
 
   return (
     <div className="live-examples">
-      {examples.length === 0 && <div className="card">Loading real examples from the backend…</div>}
+      {examples.length === 0 && <div className="card">Loading examples…</div>}
       {examples.map((item) => (
         <button
           key={item.name}
@@ -55,7 +67,7 @@ export function LiveExampleStrip() {
           onClick={() => navigate('analyze', { example: item.name })}
         >
           <span className="pill pill-forest">{item.words.toLocaleString()} words</span>
-          <strong>{item.title}</strong>
+          <strong>{exampleTitle(item.title)}</strong>
           <small>{item.subtitle}</small>
           <span className="arr">Open in workspace →</span>
         </button>
@@ -64,42 +76,82 @@ export function LiveExampleStrip() {
   )
 }
 
+function UploadIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function FileIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M14 3v5h5M9 13h6M9 17h4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function DocChip({ name, pages, words, onClear, notes }) {
+  return (
+    <div className="doc-chip">
+      <span className="doc-chip-icon"><FileIcon /></span>
+      <div className="doc-chip-body">
+        <b>{name}</b>
+        <span>
+          {pages ? `${plural(pages, 'page')} · ` : ''}{plural(words, 'word')}
+          <span className="ok-mark"> · Read ✓</span>
+        </span>
+        {notes?.length > 0 && (
+          <details className="doc-notes">
+            <summary>Reading details</summary>
+            <ul>{notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          </details>
+        )}
+      </div>
+      {onClear && <button type="button" className="btn btn-ghost btn-sm" onClick={onClear}>Replace</button>}
+    </div>
+  )
+}
+
+const ERROR_COPY = {
+  backend: 'ReqShift could not reach its AI service to read the document. This is usually temporary. Please try again in a few minutes.',
+  malformed: 'The model drafted from this document was not usable. Running the analysis again usually fixes this.',
+  invalid: 'The model drafted from this document could not be checked. The draft has been kept, so the ReqShift team can look at it without reading the document again.',
+  crash: 'Something went wrong on our side. The work done so far has been kept.',
+}
+
 export default function AnalyzePage({ section }) {
   const [backends, setBackends] = useState(null)
   const [examples, setExamples] = useState([])
-  const [mode, setMode] = useState('example')
+  const [mode, setMode] = useState('file')
   const [exampleName, setExampleName] = useState('')
   const [text, setText] = useState('')
-  const [intake, setIntake] = useState(null)
-  const [engine, setEngine] = useState('sat')
+  const [doc, setDoc] = useState(null)            // {name, pages, words, notes, page_texts, source}
   const [gapsOnly, setGapsOnly] = useState(true)
   const [screen, setScreen] = useState(true)
   const [verify, setVerify] = useState(true)
   const [explain, setExplain] = useState(false)
+  const [engine, setEngine] = useState('sat')
   const [job, setJob] = useState(null)
   const [proof, setProof] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [starting, setStarting] = useState(false)
+  const [reading, setReading] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
-  const [saved, setSaved] = useState('')
+  const [downloading, setDownloading] = useState('')
+  const [downloadNote, setDownloadNote] = useState('')
   const [startedAt, setStartedAt] = useState(null)
   const [seconds, setSeconds] = useState(0)
+  const fileInput = useRef(null)
 
-  const loadExample = useCallback(async (name) => {
-    if (!name) return
-    setError('')
-    setNotice('')
-    setSaved('')
-    setIntake(null)
-    try {
-      const data = await getExample(name)
-      setText(data.text || '')
-      setMode('example')
-    } catch (err) {
-      setError(err.message)
-    }
-  }, [])
+  const view = job ? 'result' : 'input'
+  const running = job?.state === 'running'
+  const finished = job?.state === 'done' || job?.state === 'gaps_only'
 
+  /* ---------- load server facts, and resume the last job after a refresh ---------- */
   useEffect(() => {
     let alive = true
     getBackends()
@@ -111,16 +163,21 @@ export default function AnalyzePage({ section }) {
       .catch((err) => { if (alive) setError(err.message) })
     getExamples()
       .then((data) => { if (alive) setExamples(data.examples || []) })
-      .catch((err) => { if (alive) setError(err.message) })
+      .catch(() => {})
+    const last = recall()
+    if (last?.id) {
+      getJob(last.id)
+        .then((data) => {
+          if (!alive) return
+          setJob(data)
+          setStartedAt(last.startedAt || Date.now())
+        })
+        .catch(() => remember(null))
+    }
     return () => { alive = false }
   }, [])
 
-  useEffect(() => {
-    if (!section?.example) return
-    setExampleName(section.example)
-    loadExample(section.example)
-  }, [section?.example, loadExample])
-
+  /* ---------- poll a running job ---------- */
   useEffect(() => {
     if (!job?.id || job.state !== 'running') return undefined
     let cancelled = false
@@ -130,13 +187,12 @@ export default function AnalyzePage({ section }) {
         if (!cancelled) setJob(next)
       } catch (err) {
         if (!cancelled) {
+          setJob((j) => ({ ...j, state: 'lost' }))
           setError(err.message)
-          setBusy(false)
         }
       }
     }
-    poll()
-    const timer = window.setInterval(poll, 900)
+    const timer = window.setInterval(poll, 1500)
     return () => {
       cancelled = true
       window.clearInterval(timer)
@@ -144,343 +200,442 @@ export default function AnalyzePage({ section }) {
   }, [job?.id, job?.state])
 
   useEffect(() => {
-    if (job && job.state !== 'running') setBusy(false)
-  }, [job?.state])
+    if (!running || !startedAt) return undefined
+    const tick = () => setSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)))
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [running, startedAt])
+
+  /* ---------- input ---------- */
+  const loadExample = useCallback(async (name) => {
+    if (!name) return
+    setError('')
+    try {
+      const data = await getExample(name)
+      const body = data.text || ''
+      setText(body)
+      setDoc({ name: `${exampleTitle(name)} (example)`, words: wordCount(body), source: 'example' })
+      setMode('example')
+    } catch (err) {
+      setError(err.message)
+    }
+  }, [])
 
   useEffect(() => {
-    if (!busy || !startedAt) return undefined
-    const timer = window.setInterval(() => {
-      setSeconds(Math.floor((Date.now() - startedAt) / 1000))
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [busy, startedAt])
+    if (!section?.example) return
+    setJob(null)
+    setExampleName(section.example)
+    loadExample(section.example)
+  }, [section?.example, loadExample])
 
   const loadFile = async (file) => {
     setError('')
-    setNotice('')
-    setSaved('')
-    setIntake(null)
     if (!file) return
     if (/\.(docx?|xlsx?|pptx?)$/i.test(file.name)) {
-      setError('That format cannot be read yet. Save it as PDF or paste the text.')
+      setError('Word and Office files cannot be read yet. Save the document as PDF, or paste the text.')
       return
     }
     if (/\.pdf$/i.test(file.name)) {
       if (file.size > 25 * 1024 * 1024) {
-        setError('That PDF is larger than 25 MB.')
+        setError('That PDF is larger than 25 MB. Send the relevant chapters as a smaller PDF.')
         return
       }
+      setReading(true)
       try {
         const data = await fileToBase64(file)
         const result = await readPdf(file.name, data)
         setText(result.text || '')
-        setIntake(result)
-        setMode('paste')
-        setNotice(`${result.name} read: ${result.pages} pages, ${result.words.toLocaleString()} words. Check the text before running it.`)
+        setDoc({ name: result.name, pages: result.pages, words: result.words, notes: result.notes,
+                 page_texts: result.page_texts, source: 'file' })
       } catch (err) {
         setError(err.message)
+      } finally {
+        setReading(false)
       }
       return
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('That file is larger than 2 MB. Paste the relevant pages instead.')
+      setError('That text file is larger than 2 MB. Paste the relevant sections instead.')
       return
     }
     try {
       const content = await file.text()
       setText(content)
-      setMode('paste')
-      setNotice(`Loaded ${file.name}. Check the text before running it.`)
+      setDoc({ name: file.name, words: wordCount(content), source: 'file' })
     } catch {
       setError('That file could not be read.')
     }
   }
 
+  const clearDoc = () => {
+    setDoc(null)
+    setText('')
+    setExampleName('')
+  }
+
+  const switchMode = (next) => {
+    setMode(next)
+    setError('')
+    if (next !== mode) clearDoc()
+  }
+
+  /* ---------- run ---------- */
   const run = async (overrides = {}) => {
     if (!text.trim()) {
-      setError('Load an example, upload a document, or paste requirements first.')
+      setError('Upload a document, paste requirements or choose an example first.')
       return
     }
     setError('')
-    setNotice('')
-    setSaved('')
-    setJob(null)
     setProof(null)
-    setBusy(true)
-    setStartedAt(Date.now())
-    setSeconds(0)
+    setDownloadNote('')
+    setStarting(true)
+    const now = Date.now()
+    const only = overrides.gapsOnly ?? gapsOnly
     try {
+      const name = doc?.name || (mode === 'paste' ? 'Pasted requirements' : 'Specification')
       const started = await startAnalysis({
         text: text.trim(),
         engine,
-        gaps_only: gapsOnly,
+        gaps_only: only,
         screen: overrides.screen === undefined ? screen : overrides.screen,
         verify,
         explain,
+        doc_name: name,
+        pages: doc?.page_texts || null,
       })
-      setJob({ id: started.id, state: 'running', stage: 'read', stages: [] })
+      const pending = { id: started.id, state: 'running', stage: 'read', stages: [],
+                        doc_name: name, words: wordCount(text), gaps_only: only,
+                        page_count: doc?.pages || null }
+      setJob(pending)
+      setStartedAt(now)
+      setSeconds(0)
+      remember({ id: started.id, startedAt: now })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err) {
       setError(err.message)
-      setBusy(false)
+    } finally {
+      setStarting(false)
     }
   }
 
-  const stopWatching = () => {
+  const newAnalysis = () => {
     setJob(null)
-    setBusy(false)
-    setNotice('Stopped watching. The server job may still finish.')
+    setProof(null)
+    setError('')
+    setDownloadNote('')
+    remember(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const save = async () => {
-    if (!job) return
-    setError('')
+  const download = async (format) => {
+    if (!job?.id) return
+    setDownloading(format)
+    setDownloadNote('')
     try {
-      const result = await saveReport({
-        spec: proof?.spec || job.spec,
-        trace: job.trace,
-        markdown: proof?.markdown || job.markdown || job.gaps_markdown || '',
-      })
-      setSaved(result.saved)
+      const name = await downloadReport(job.id, format, proof ? {
+        findings: proof.findings, summary: proof.summary, supplied: proof.supplied, markdown: proof.markdown,
+      } : null)
+      setDownloadNote(`Saved ${name}`)
     } catch (err) {
-      setError(err.message)
+      setDownloadNote(err.message)
+    } finally {
+      setDownloading('')
     }
   }
 
+  /* ---------- derived ---------- */
+  const extractor = backends?.backends?.[0] || ''
+  const words = doc?.words || wordCount(text)
+  const [estLo, estHi] = estimateMinutes(job?.words || words, job ? job.gaps_only !== false : gapsOnly)
   const stages = job?.stages || []
-  // A finished job reports stage "done", which is not in the list, so without this
-  // every step loses its tick the moment the run succeeds.
-  const finished = job?.state === 'done' || job?.state === 'gaps_only'
-  const currentStage = finished
-    ? stages.length
-    : stages.findIndex((item) => item.id === job?.stage)
-  const backendName = backends?.backends?.[0] || ''
-  const markdown = proof?.markdown || job?.markdown || job?.gaps_markdown || ''
-  const summary = Object.entries(proof?.summary || job?.summary || {}).slice(0, 8)
-  const findings = proof?.findings || job?.findings || []
+  const currentStage = finished ? stages.length : stages.findIndex((s) => s.id === job?.stage)
 
   return (
     <>
-      <PageHero eyebrow="Live workspace" title={<>Run a <em className="serif">real</em> gap analysis.</>}>
-        <p>No account, no demo data in this flow. It calls the ReqShift backend, polls the real job, and shows what the server returns.</p>
-        <div className="workspace-status">
-          <span className={`pill ${backendName ? 'pill-ok' : 'pill-synth'}`}>
-            <span className="live-dot" /> {backendName ? `Extractor: ${backendName}` : 'No extractor configured'}
-          </span>
-          <span className="pill pill-info">Engine: {engine === 'smt' ? 'z3 SMT' : 'GoalShift SAT'}</span>
-        </div>
-      </PageHero>
+      {view === 'input' ? (
+        <PageHero eyebrow="Live analysis" title={<>Find the gaps in your <em className="serif">specification</em>.</>}>
+          <p>
+            Upload a technical specification. ReqShift lists every number the design needs that the document never
+            states, with the sentence and page it comes from.
+          </p>
+        </PageHero>
+      ) : <div className="ws-top-space" />}
 
-      <section className="block workspace-block" style={{ paddingTop: 12 }}>
-        <div className="wrap workspace-grid">
-          <div className="workspace-controls card">
-            <h2>Requirements</h2>
-            {!backendName && (
-              <div className="alert alert-bad show">
-                Authenticate the CLI or set ANTHROPIC_API_KEY on the backend. Uploads will work, but extraction cannot start without it.
-              </div>
-            )}
-            {error && <div className="alert alert-bad show" role="alert">{error}</div>}
-            {notice && <div className="alert alert-ok show" role="status">{notice}</div>}
+      <section className="block workspace-block ws" style={{ paddingTop: 12 }}>
+        <div className="wrap">
+          {view === 'input' && (
+            <div className="workspace-grid">
+              <div className="workspace-controls card-flat">
+                <h2>Your specification</h2>
 
-            <div className="mode-tabs" role="tablist" aria-label="Input mode">
-              <button type="button" className={mode === 'example' ? 'active' : ''} onClick={() => setMode('example')}>Example</button>
-              <button type="button" className={mode === 'paste' ? 'active' : ''} onClick={() => setMode('paste')}>Paste text</button>
-              <button type="button" className={mode === 'file' ? 'active' : ''} onClick={() => setMode('file')}>PDF / text</button>
-            </div>
-
-            {mode === 'example' && (
-              <div className="fieldf">
-                <label htmlFor="examplePick">Real example document</label>
-                <select
-                  className="input"
-                  id="examplePick"
-                  value={exampleName}
-                  onChange={(event) => {
-                    setExampleName(event.target.value)
-                    loadExample(event.target.value)
-                  }}
-                >
-                  <option value="">Choose an example…</option>
-                  {examples.map((item) => (
-                    <option key={item.name} value={item.name}>
-                      {item.title} · {item.words.toLocaleString()} words
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {mode === 'file' && (
-              <div className="fieldf">
-                <label htmlFor="specFile">Specification file</label>
-                <input
-                  className="input"
-                  id="specFile"
-                  type="file"
-                  accept=".pdf,.txt,.md"
-                  onChange={(event) => {
-                    loadFile(event.target.files?.[0])
-                    event.target.value = ''
-                  }}
-                />
-                <small className="hint">PDFs are read by the backend. Text and Markdown are read in the browser. 25 MB PDF limit, 2 MB text limit.</small>
-              </div>
-            )}
-
-            {(mode === 'paste' || mode === 'example') && (
-              <div className="fieldf">
-                <label htmlFor="specText">Requirements text</label>
-                <textarea
-                  className="input spec-text"
-                  id="specText"
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  rows={11}
-                  placeholder="Paste the requirements you want checked…"
-                />
-                <small className="hint">{text.trim() ? `${text.trim().split(/\s+/).length.toLocaleString()} words loaded` : 'Nothing loaded yet'}</small>
-              </div>
-            )}
-
-            {intake && (
-              <div className="intake">
-                <b>{intake.name}</b> · {intake.pages} pages · {intake.words.toLocaleString()} words
-                {(intake.notes || []).length > 0 && (
-                  <ul>
-                    {intake.notes.map((note) => <li key={note}>{note}</li>)}
-                  </ul>
+                {backends && !extractor && (
+                  <div className="alert alert-bad show">
+                    Analysis is not available on this server right now, because it is not connected to its AI service.
+                    <span className="admin-hint">For the administrator: sign in to the Claude CLI, or set ANTHROPIC_API_KEY, then restart the server.</span>
+                  </div>
                 )}
-              </div>
-            )}
 
-            <div className="workspace-options">
-              <label className="checkline">
-                <input type="checkbox" checked={gapsOnly} onChange={(event) => setGapsOnly(event.target.checked)} />
-                Gap report only
-              </label>
-              <label className="checkline">
-                <input type="checkbox" checked={screen} onChange={(event) => setScreen(event.target.checked)} />
-                Check scope first
-              </label>
-              <label className="checkline">
-                <input type="checkbox" checked={verify} onChange={(event) => setVerify(event.target.checked)} />
-                Audit the model
-              </label>
-              <label className="checkline">
-                <input type="checkbox" checked={explain} onChange={(event) => setExplain(event.target.checked)} />
-                Write findings up
-              </label>
-              <label className="checkline">
-                Engine
-                <select className="input" value={engine} onChange={(event) => setEngine(event.target.value)}>
-                  <option value="sat">GoalShift SAT</option>
-                  <option value="smt" disabled={backends?.smt === false}>z3 SMT</option>
-                </select>
-              </label>
-            </div>
-
-            <div className="workspace-actions">
-              <button className="btn btn-primary btn-lg" type="button" onClick={() => run()} disabled={busy || !text.trim()}>
-                {busy ? 'Running…' : 'Run analysis'}
-              </button>
-              {busy && <button className="btn btn-secondary btn-lg" type="button" onClick={stopWatching}>Stop watching</button>}
-            </div>
-          </div>
-
-          <div className="workspace-output card">
-            {!job && !busy && (
-              <div className="empty-run">
-                <div className="empty-icon">◎</div>
-                <h2>Ready when you are.</h2>
-                <p>Load a real example or your own text, then run it. Progress, findings and the report come from the backend.</p>
-              </div>
-            )}
-
-            {busy && !job?.id && (
-              <div className="empty-run">
-                <div className="spin" />
-                <h2>Starting the job…</h2>
-              </div>
-            )}
-
-            {job && (
-              <>
-                <div className="run-head">
-                  <span className={`pill ${job.state === 'running' ? 'pill-info' : job.state === 'done' || job.state === 'gaps_only' ? 'pill-ok' : 'pill-high'}`}>
-                    {job.state === 'gaps_only' ? 'Gaps ready' : job.state}
-                  </span>
-                  <span className="mono">#{job.id}</span>
-                  <span className="mono">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}</span>
+                <div className="mode-tabs" role="tablist" aria-label="How to provide the document">
+                  {[['file', 'Upload a file'], ['paste', 'Paste text'], ['example', 'Try an example']].map(([id, label]) => (
+                    <button key={id} type="button" role="tab" aria-selected={mode === id}
+                            className={mode === id ? 'active' : ''} onClick={() => switchMode(id)}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
 
-                {stages.length > 0 && (
+                {mode === 'file' && !doc && (
+                  <label
+                    className={`dropzone${dragging ? ' over' : ''}${reading ? ' busy' : ''}`}
+                    onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault()
+                      setDragging(false)
+                      loadFile(e.dataTransfer.files?.[0])
+                    }}
+                  >
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      accept=".pdf,.txt,.md"
+                      onChange={(event) => {
+                        loadFile(event.target.files?.[0])
+                        event.target.value = ''
+                      }}
+                    />
+                    {reading ? (
+                      <>
+                        <span className="spin big" />
+                        <b>Reading your document…</b>
+                        <span>Large PDFs take a few seconds.</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="drop-icon"><UploadIcon /></span>
+                        <b>Drop your specification here</b>
+                        <span>or <u>choose a file</u> · PDF or plain text, up to 25 MB</span>
+                      </>
+                    )}
+                  </label>
+                )}
+
+                {mode === 'example' && (
+                  <div className="fieldf">
+                    <label htmlFor="examplePick">Example document</label>
+                    <select
+                      className="input"
+                      id="examplePick"
+                      value={exampleName}
+                      onChange={(event) => {
+                        setExampleName(event.target.value)
+                        loadExample(event.target.value)
+                      }}
+                    >
+                      <option value="">Choose an example…</option>
+                      {examples.map((item) => (
+                        <option key={item.name} value={item.name}>
+                          {exampleTitle(item.title)} · {item.words.toLocaleString()} words
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {mode === 'paste' && (
+                  <div className="fieldf">
+                    <label htmlFor="specText">Requirements text</label>
+                    <textarea
+                      className="input spec-text"
+                      id="specText"
+                      value={text}
+                      onChange={(event) => setText(event.target.value)}
+                      rows={11}
+                      placeholder="Paste the requirements you want checked…"
+                    />
+                    <small className="hint">{text.trim() ? `${plural(wordCount(text), 'word')}` : 'Nothing pasted yet'}</small>
+                  </div>
+                )}
+
+                {doc && mode !== 'paste' && (
+                  <>
+                    <DocChip name={doc.name} pages={doc.pages} words={doc.words} notes={doc.notes}
+                             onClear={mode === 'file' ? clearDoc : null} />
+                    <details className="text-peek">
+                      <summary>Check or edit the text that will be analysed</summary>
+                      <textarea
+                        className="input spec-text"
+                        id="specText"
+                        value={text}
+                        onChange={(event) => setText(event.target.value)}
+                        rows={10}
+                      />
+                    </details>
+                  </>
+                )}
+
+                {error && <div className="alert alert-bad show" role="alert">{error}</div>}
+
+                <div className="run-row">
+                  <button className="btn btn-primary btn-lg" type="button" onClick={() => run()}
+                          disabled={starting || reading || !text.trim() || (backends && !extractor)}>
+                    {starting ? <><span className="spin light" /> Starting…</> : <>Analyze document <span className="arr">→</span></>}
+                  </button>
+                  {text.trim() && (
+                    <span className="estimate">Takes about {estLo} to {estHi} minutes for {plural(words, 'word')}.</span>
+                  )}
+                </div>
+
+                <details className="advanced">
+                  <summary>Advanced settings</summary>
+                  <div className="workspace-options">
+                    <label className="checkline">
+                      <input type="checkbox" checked={gapsOnly} onChange={(e) => setGapsOnly(e.target.checked)} />
+                      Gap report only (recommended)
+                    </label>
+                    <label className="checkline">
+                      <input type="checkbox" checked={screen} onChange={(e) => setScreen(e.target.checked)} />
+                      Check the document is in scope
+                    </label>
+                    <label className="checkline">
+                      <input type="checkbox" checked={verify} onChange={(e) => setVerify(e.target.checked)} />
+                      Double-check the AI's model
+                    </label>
+                    <label className="checkline">
+                      <input type="checkbox" checked={explain} onChange={(e) => setExplain(e.target.checked)} disabled={gapsOnly} />
+                      Add a written summary (full analysis only)
+                    </label>
+                    <label className="checkline">
+                      Solver
+                      <select className="input" value={engine} onChange={(e) => setEngine(e.target.value)}>
+                        <option value="sat">GoalShift SAT</option>
+                        <option value="smt" disabled={backends?.smt === false}>z3 SMT</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p className="server-facts">
+                    Server: AI service {extractor ? <b>connected ({extractor})</b> : <b>not connected</b>}
+                    {' · '}z3 {backends?.smt ? 'available' : 'not installed'}
+                  </p>
+                </details>
+              </div>
+
+              <aside className="workspace-explain card-flat">
+                <span className="eyebrow-sm">What you get</span>
+                <h3>A list of what your specification never says.</h3>
+                <ul className="get-list">
+                  <li><b>Every missing number</b>, such as how many controllers, drives or sensors the system may have.</li>
+                  <li><b>Ranked by what it can break.</b> Critical means another part depends on it and the document allows it to be missing entirely.</li>
+                  <li><b>The sentence and page</b> each gap comes from, so you can check it yourself in seconds.</li>
+                  <li><b>A PDF or Word report</b> to share with your team.</li>
+                </ul>
+                <p className="muted">
+                  Your document is read once by an AI model to draft the parts and how they depend on each other.
+                  Every finding is then derived by a solver, not written by the AI.
+                </p>
+              </aside>
+            </div>
+          )}
+
+          {view === 'result' && (
+            <div className="result-view">
+              {!finished && <div className="doc-bar card-flat">
+                <span className="doc-chip-icon"><FileIcon /></span>
+                <div className="doc-bar-main">
+                  <b>{job.doc_name || 'Specification'}</b>
+                  <span>
+                    {job.page_count ? `${plural(job.page_count, 'page')} · ` : ''}
+                    {job.words ? plural(job.words, 'word') : ''}
+                  </span>
+                </div>
+                <span className={`status-pill s-${running ? 'running' : finished ? 'done' : 'stopped'}`}>
+                  {running ? <><span className="spin" /> Analysing · {elapsed(seconds)}</> : finished ? 'Report ready' : 'Stopped'}
+                </span>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={newAnalysis}>New analysis</button>
+              </div>}
+
+              {running && (
+                <div className="progress-card card-flat">
+                  <div className="progress-head">
+                    <h2>Analysing your specification</h2>
+                    <p>
+                      Usually {estLo} to {estHi} minutes for a document this size. You can close this page.
+                      The report will be here when you come back.
+                    </p>
+                  </div>
                   <ol className="run-stages">
                     {stages.map((item, index) => (
-                      <li
-                        key={item.id}
-                        className={index < currentStage ? 'past' : index === currentStage ? 'now' : ''}
-                      >
-                        <span className="bead">{index < currentStage ? '✓' : index + 1}</span>
+                      <li key={item.id} className={index < currentStage ? 'past' : index === currentStage ? 'now' : ''}>
+                        <span className="bead">{index < currentStage ? '✓' : index === currentStage ? <span className="spin light tiny" /> : index + 1}</span>
                         <span>{item.label}</span>
                       </li>
                     ))}
                   </ol>
-                )}
+                </div>
+              )}
 
-                {job.state === 'out_of_scope' && (
-                  <div className="result-block">
-                    <h2>Out of scope</h2>
-                    <p>{job.reason || 'The scope check stopped this document.'}</p>
-                    <p className="muted">Run extraction anyway if you want to see what the model finds.</p>
-                    <button className="btn btn-secondary" type="button" onClick={() => run({ screen: false })}>Extract anyway</button>
-                  </div>
-                )}
+              {job.state === 'lost' && (
+                <div className="card-flat result-msg">
+                  <h2>That analysis was interrupted</h2>
+                  <p>{error || 'The server stopped before it finished.'} Please run it again.</p>
+                  <button className="btn btn-primary" type="button" onClick={newAnalysis}>Start again</button>
+                </div>
+              )}
 
-                {job.state === 'error' && (
-                  <div className="result-block">
-                    <h2>That run did not finish</h2>
+              {job.state === 'out_of_scope' && (
+                <div className="card-flat result-msg">
+                  <h2>This document may not be a system specification</h2>
+                  <p>{job.reason || 'The scope check stopped this document.'}</p>
+                  <p className="muted">The gap report still works on documents like this, and lists exactly the counts that are missing.</p>
+                  <button className="btn btn-primary" type="button" onClick={() => { setJob(null); setGapsOnly(true); run({ gapsOnly: true }) }} disabled={!text.trim()}>
+                    Make the gap report
+                  </button>
+                </div>
+              )}
+
+              {job.state === 'error' && (
+                <div className="card-flat result-msg">
+                  <h2>The analysis did not finish</h2>
+                  <p>{ERROR_COPY[job.error_kind] || ERROR_COPY.crash}</p>
+                  <details className="tech-details">
+                    <summary>Technical details</summary>
                     <ul className="error-list">
                       {(job.errors || [job.error || 'Unknown error']).map((item) => <li key={item}>{item}</li>)}
                     </ul>
-                    {job.kept_model && <p className="muted">Recovered model: <span className="mono">{job.kept_model}</span></p>}
-                  </div>
-                )}
+                    {job.kept_model && <p className="muted">Kept model: <span className="mono">{job.kept_model}</span></p>}
+                  </details>
+                  <button className="btn btn-primary" type="button" onClick={newAnalysis}>Try again</button>
+                </div>
+              )}
 
-                {(job.state === 'done' || job.state === 'gaps_only') && (
-                  <div className="result-block">
-                    <h2>{proof ? 'Analysis with your numbers' : job.state === 'gaps_only' ? 'Gap report' : 'Analysis report'}</h2>
-                    <div className="workspace-stats">
-                      <div className="stat"><b>{(job.gaps || []).length}</b><span>Gaps</span></div>
-                      {(job.state === 'done' || proof) && <div className="stat"><b>{findings.length}</b><span>Findings</span></div>}
-                      {job.engine && <div className="stat"><b>{job.engine === 'smt' ? 'z3' : 'SAT'}</b><span>Engine</span></div>}
-                    </div>
-                    {summary.length > 0 && (
-                      <div className="summary-grid">
-                        {summary.map(([key, value]) => (
-                          <div key={key}><span>{key.replace(/_/g, ' ')}</span><b>{short(value)}</b></div>
-                        ))}
-                      </div>
-                    )}
-                    {markdown && <pre className="report-md">{markdown}</pre>}
-                    <div className="workspace-actions">
-                      <button className="btn btn-primary" type="button" onClick={save}>Save report on server</button>
-                      {saved && <span className="saved mono">{saved}</span>}
-                    </div>
-                  </div>
-                )}
-
-                {(job.state === 'done' || job.state === 'gaps_only') && job.spec && (
-                  <Step2
-                    key={job.id}
+              {finished && (
+                <>
+                  {job.state === 'done' && (
+                    <section className="card-flat solver-card">
+                      <span className="eyebrow-sm">What the solver proved</span>
+                      <h2>Problems in the system as specified</h2>
+                      <FindingsList findings={job.findings || []} summary={job.summary} />
+                    </section>
+                  )}
+                  <GapReport
                     job={job}
-                    proof={proof}
-                    onProved={(r) => { setProof(r); setSaved('') }}
-                    onReset={() => { setProof(null); setSaved('') }}
+                    onNew={newAnalysis}
+                    downloads={<DownloadBar onDownload={download} busy={downloading} note={downloadNote} />}
                   />
-                )}
-              </>
-            )}
-          </div>
+                  {job.spec && (
+                    <Step2
+                      key={job.id}
+                      job={job}
+                      proof={proof}
+                      onProved={(r) => { setProof(r); setDownloadNote('') }}
+                      onReset={() => { setProof(null); setDownloadNote('') }}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
       </section>
     </>

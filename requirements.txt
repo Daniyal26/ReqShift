@@ -3,3 +3,6 @@ anthropic>=0.40.0   # only needed for --backend sdk
 pdfplumber>=0.11    # PDF input. MIT, like pdfminer.six under it.
                     # NEVER PyMuPDF/fitz: AGPL, and it would poison a
                     # commercial product.
+python-docx>=1.1        # Word export. MIT.
+reportlab>=4.0          # PDF export. BSD.
+z3-solver>=4.12         # optional, the z3 engine

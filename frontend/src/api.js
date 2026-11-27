@@ -1,20 +1,49 @@
+// Turn what the server or the browser says into something a customer can act on.
+// The original text is kept on the error as `detail` for whoever runs the server.
+export function friendlyError(raw) {
+  const text = String(raw || '')
+  const rules = [
+    [/pdfplumber/i, 'This server cannot read PDF files yet. Paste the text instead, or ask the ReqShift team to enable PDF reading.'],
+    [/python-docx|reportlab/i, 'This download format is not available on this server yet. Try another format.'],
+    [/failed to fetch|networkerror|load failed/i, 'Cannot reach the ReqShift server. Check that it is running, then try again.'],
+    [/lower bound must be 0 or 1/i, 'The fewest can only be 0 or 1 in this check. Enter 1 if at least one is always present.'],
+    [/no such job/i, 'That analysis is no longer on the server. It may have restarted. Please run it again.'],
+    [/^Server returned 5\d\d/i, 'The server had a problem with that request. Please try again.'],
+  ]
+  for (const [pattern, message] of rules) {
+    if (pattern.test(text)) return message
+  }
+  return text || 'Something went wrong. Please try again.'
+}
+
+function wrap(err) {
+  const e = new Error(friendlyError(err?.message || err))
+  e.detail = err?.message || String(err)
+  return e
+}
+
 export async function apiFetch(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: options.body
-      ? { 'Content-Type': 'application/json', ...(options.headers || {}) }
-      : options.headers,
-  })
+  let response
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers: options.body
+        ? { 'Content-Type': 'application/json', ...(options.headers || {}) }
+        : options.headers,
+    })
+  } catch (err) {
+    throw wrap(err)
+  }
 
   let data
   try {
     data = await response.json()
   } catch {
-    throw new Error(`Server returned ${response.status}`)
+    throw wrap(`Server returned ${response.status}`)
   }
 
   if (!response.ok || data.error) {
-    throw new Error(data.error || `Request failed (${response.status})`)
+    throw wrap(data.error || `Request failed (${response.status})`)
   }
   return data
 }
@@ -35,13 +64,39 @@ export const startAnalysis = (body) => apiFetch('/api/analyze', {
 
 export const getJob = (id) => apiFetch(`/api/job?id=${encodeURIComponent(id)}`)
 
-export const saveReport = (payload) => apiFetch('/api/save', {
-  method: 'POST',
-  body: JSON.stringify(payload),
-})
-
 // Step 2. Re-proves an existing model with numbers the reader supplied. No AI call.
 export const reanalyze = (body) => apiFetch('/api/reanalyze', {
   method: 'POST',
   body: JSON.stringify(body),
 })
+
+// The customer's copy. The server builds the file, the browser saves it.
+export async function downloadReport(id, format, proof) {
+  let response
+  try {
+    response = await fetch('/api/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, format, proof: proof || null }),
+    })
+  } catch (err) {
+    throw wrap(err)
+  }
+  if (!response.ok) {
+    let message = `Server returned ${response.status}`
+    try { message = (await response.json()).error || message } catch { /* not JSON */ }
+    throw wrap(message)
+  }
+  const blob = await response.blob()
+  const disposition = response.headers.get('Content-Disposition') || ''
+  const name = (disposition.match(/filename="([^"]+)"/) || [])[1] || `ReqShift_report.${format}`
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return name
+}

@@ -12,6 +12,8 @@ polls for stage updates rather than hanging on one long request.
 import argparse
 import json
 import os
+import re
+import time
 import socket
 import sys
 import threading
@@ -27,9 +29,11 @@ sys.path.insert(0, HERE)
 
 import analyze
 import analyze_smt
+import export
 import extractor
 import gaps
 import intake
+import locate
 import prescreen
 import solve_isolated
 import verify
@@ -54,12 +58,67 @@ STAGES = [
 ]
 
 
+JOBS_DIR = os.path.join(HERE, "out_jobs")
+_JOB_ID = re.compile(r"^[0-9a-f]{12}$")
+
+
 def set_stage(job_id, stage, **extra):
     with JOBS_LOCK:
         job = JOBS.get(job_id)
         if job:
             job["stage"] = stage
             job.update(extra)
+            finished = dict(job) if stage == "done" else None
+        else:
+            finished = None
+    if finished:
+        _persist(finished)
+
+
+def _persist(job):
+    """Keep a finished job on disk, so a page refresh or a server restart does not
+    lose a result that took twenty minutes and real money to produce."""
+    try:
+        os.makedirs(JOBS_DIR, exist_ok=True)
+        tmp = os.path.join(JOBS_DIR, job["id"] + ".json.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(job, f)
+        os.replace(tmp, os.path.join(JOBS_DIR, job["id"] + ".json"))
+    except Exception:
+        pass                      # persistence is a convenience, never a gate
+
+
+def load_job(job_id):
+    """A job from memory, or from disk if the server has restarted since."""
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if job:
+            return dict(job)
+    if not _JOB_ID.match(job_id or ""):
+        return None
+    path = os.path.join(JOBS_DIR, job_id + ".json")
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def _place_quotes(gap_list, lead, page_texts):
+    """Give every quoted sentence the page it sits on, when the input was a PDF."""
+    index = locate.page_index(page_texts)
+    by_actor = {}
+    for g in gap_list:
+        g["page"] = locate.find_page(g.get("source_the_number_came_from"), index)
+        for r in g.get("rests_on") or []:
+            r["page"] = locate.find_page(r.get("quote"), index)
+        by_actor.setdefault(g["actor"], g)
+    for item in lead:
+        g = by_actor.get(item.get("actor")) or {}
+        item["source"] = g.get("source_the_number_came_from") or ""
+        item["page"] = g.get("page")
 
 
 def _keep_model(job_id, spec, trace):
@@ -82,7 +141,8 @@ def _keep_model(job_id, spec, trace):
 
 
 def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
-            screening=True, verifying=True, gaps_only=False):
+            screening=True, verifying=True, gaps_only=False, page_texts=None,
+            doc_name=None):
     try:
         set_stage(job_id, "read")
 
@@ -97,7 +157,13 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
                 screen = prescreen.prescreen(text, backend=backend)
             except Exception as e:
                 set_stage(job_id, "screen", screen_error=str(e))
-            if screen and not screen["in_scope"]:
+            # The screen refuses a document because it states no counts. That is
+            # right for the SOLVER, which then has nothing to combine, and wrong for
+            # the GAP REPORT, whose whole job is to list the counts that are missing.
+            # Measured on four refused real documents in August, all four produced
+            # substantial gap reports. So in gap-report mode the verdict becomes a
+            # note on the report instead of a stop.
+            if screen and not screen["in_scope"] and not gaps_only:
                 set_stage(job_id, "done", state="out_of_scope", screen=screen,
                           reason=screen.get("reason", ""))
                 return
@@ -287,11 +353,13 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
         # After the ranking, and outside the try, because a ranking that failed is
         # still a gap list that must carry its marks.
         gaps.attach_provenance(gap_list, spec, trace)
-        gaps_md = gaps.to_markdown(gap_list, "this specification", screen) if gap_list else None
+        gaps_md = (gaps.to_markdown(gap_list, doc_name or "this specification", screen)
+                   if gap_list else None)
         # Computed here, never in the page. The choice prefers gaps carrying no audit
         # doubt, and a second copy of that rule in JavaScript would be the third time
         # logic in this project drifted away from its duplicate.
         gaps_lead = gaps.lead_items(gap_list) if gap_list else []
+        _place_quotes(gap_list, gaps_lead, page_texts)
 
         if gaps_only:
             # The gap report is the whole deliverable here, so this is a DONE state and
@@ -494,10 +562,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "not found"}, 404)
             return self._json({"text": open(p, encoding="utf-8").read()})
         if u.path == "/api/job":
-            with JOBS_LOCK:
-                job = dict(JOBS.get(q.get("id", [""])[0], {}))
+            job = load_job(q.get("id", [""])[0])
             if not job:
                 return self._json({"error": "no such job"}, 404)
+            if job.get("state") in ("gaps_only", "done"):
+                job = export.decorate(job)
             return self._json(job)
         return self._json({"error": "not found"}, 404)
 
@@ -521,6 +590,13 @@ class Handler(BaseHTTPRequestHandler):
                 screening = body.get("screen", True) is not False
                 verifying = body.get("verify", True) is not False
                 gaps_only = bool(body.get("gaps_only"))
+                # Per-page text of an uploaded PDF, used only to put page numbers on
+                # quotes. Bounded, because it arrives from the browser.
+                page_texts = body.get("pages")
+                if not (isinstance(page_texts, list) and len(page_texts) <= 5000
+                        and all(isinstance(t, str) for t in page_texts)):
+                    page_texts = None
+                doc_name = str(body.get("doc_name") or "").strip()[:200] or None
                 for st in stages:
                     if st["id"] == "solve" and engine == "smt":
                         st["label"] = "z3 proves what follows"
@@ -539,12 +615,17 @@ class Handler(BaseHTTPRequestHandler):
                                 "stages": stages,
                                 "explain": bool(body.get("explain")),
                                 "engine": engine,
-                                "gaps_only": gaps_only}
+                                "gaps_only": gaps_only,
+                                "doc_name": doc_name,
+                                "words": len(text.split()),
+                                "pages_known": bool(page_texts),
+                                "page_count": (len(page_texts) if page_texts else None),
+                                "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
             t = threading.Thread(target=run_job, daemon=True, args=(
                 job_id, text, bool(body.get("explain")),
                 body.get("backend") or "auto", self.server.goalshift_dir,
                 body.get("engine") or "sat", screening, verifying,
-                gaps_only))
+                gaps_only, page_texts, doc_name))
             t.start()
             return self._json({"id": job_id})
 
@@ -570,6 +651,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": f"That PDF could not be read: {e}"}, 400)
             return self._json({"name": name, "text": got["text"],
                                "pages": got["pages"], "notes": got["notes"],
+                               "page_texts": got.get("page_texts") or [],
                                "words": len(got["text"].split())})
 
         if u.path == "/api/reanalyze":
@@ -644,9 +726,34 @@ class Handler(BaseHTTPRequestHandler):
                            f"{'quantity' if len(supplied) == 1 else 'quantities'} "
                            f"supplied by the reader")
             md = report.markdown(spec, result, found, trace, source)
+            summ = analyze.summary(spec, result, found)
+            export.decorate_findings(found, summ, spec)
             return self._json({"state": "done", "result": result, "findings": found,
                                "summary": analyze.summary(spec, result, found),
                                "markdown": md})
+
+        if u.path == "/api/export":
+            # The customer's copy of the report, as a file they keep. Built from the
+            # saved job, so what is downloaded is what the server produced, plus the
+            # step 2 result when the reader supplied numbers.
+            job = load_job(str(body.get("id") or ""))
+            if not job or job.get("state") not in ("gaps_only", "done"):
+                return self._json({"error": "That report is no longer available. "
+                                            "Run the analysis again."}, 404)
+            fmt = body.get("format")
+            try:
+                data, ctype, filename = export.render(job, body.get("proof"), fmt)
+            except export.ExportError as e:
+                return self._json({"error": str(e)}, 400)
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Content-Disposition",
+                             'attachment; filename="%s"' % filename)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+            return
 
         if u.path == "/api/save":
             # Write a finished run to disk, same layout the CLI produces.

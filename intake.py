@@ -101,6 +101,11 @@ def read_pdf(path, data=None):
                      "pages: %s" % (len(dropped), "" if len(dropped) == 1 else "s",
                                     ", ".join('"%s"' % d for d in dropped[:4])))
 
+    # Each page's own text, before reflow joins them, so a quote can be traced back
+    # to the page a reader would open. Taken after header stripping, so a running
+    # header repeated on every page cannot make every page match.
+    page_texts = ["\n".join(l["text"] for l in p) for p in pages]
+
     text, joins = _reflow(pages)
     if joins["hyphens"]:
         notes.append("Rejoined %d word%s broken across a line end."
@@ -111,7 +116,8 @@ def read_pdf(path, data=None):
     if joins["pagebreaks"]:
         notes.append("Rejoined %d sentence%s that continued onto the next page."
                      % (joins["pagebreaks"], "" if joins["pagebreaks"] == 1 else "s"))
-    return {"text": text, "kind": "pdf", "pages": len(pages), "notes": notes}
+    return {"text": text, "kind": "pdf", "pages": len(pages), "notes": notes,
+            "page_texts": page_texts}
 
 
 def _rows(words, height, tol=2.2):
