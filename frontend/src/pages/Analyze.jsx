@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { PageHero } from '../components.jsx'
+import { NavLink, PageHero } from '../components.jsx'
+import { CONTACT_EMAIL, SAMPLE_REPORT, useBackend } from '../site.js'
 import { useNavigation } from '../navigation.js'
 import {
   downloadReport,
@@ -39,10 +40,52 @@ function fileToBase64(file) {
 
 const wordCount = (t) => (t.trim() ? t.trim().split(/\s+/).length : 0)
 
+function RequestActions({ primary = true }) {
+  return (
+    <div className="on-request-actions">
+      {CONTACT_EMAIL ? (
+        <a className={`btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-lg`}
+           href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ReqShift pilot')}`}>
+          Send a specification <span className="arr">→</span>
+        </a>
+      ) : (
+        <NavLink to="pricing" className={`btn ${primary ? 'btn-primary' : 'btn-secondary'} btn-lg`}>
+          About the pilot <span className="arr">→</span>
+        </NavLink>
+      )}
+      <a className="btn btn-secondary btn-lg" href={SAMPLE_REPORT} target="_blank" rel="noopener">
+        See a sample report
+      </a>
+    </div>
+  )
+}
+
+// Shown where the workspace would be, when no analysis backend is reachable.
+function OnRequest() {
+  return (
+    <div className="on-request card-flat">
+      <span className="eyebrow-sm">Pilot</span>
+      <h2>Analyses run on request during the pilot.</h2>
+      <p>
+        Send one specification, even an old or anonymised one. We run it through ReqShift, check every
+        finding by hand, and send back the report as PDF and Word.
+      </p>
+      <ul className="get-list compact">
+        <li><b>Your file is not stored on this website.</b> It is analysed on our own machine.</li>
+        <li><b>A report like the sample</b>, with every missing number, ranked, with the sentence and page it comes from.</li>
+      </ul>
+      <RequestActions />
+      {CONTACT_EMAIL && <p className="muted">Or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
+    </div>
+  )
+}
+
 export function LiveExampleStrip() {
   const [examples, setExamples] = useState([])
   const [error, setError] = useState('')
   const { navigate } = useNavigation()
+  const backend = useBackend()
+
 
   useEffect(() => {
     let alive = true
@@ -52,7 +95,19 @@ export function LiveExampleStrip() {
     return () => { alive = false }
   }, [])
 
-  if (error) {
+  if (backend.status === 'offline') {
+    return (
+      <div className="sample-strip card-flat">
+        <div>
+          <strong>See what a report looks like.</strong>
+          <p>A complete gap report for a short bottling line specification, as delivered.</p>
+        </div>
+        <RequestActions primary={false} />
+      </div>
+    )
+  }
+
+  if (error && backend.status === 'live') {
     return <div className="live-examples alert alert-bad show">{error}</div>
   }
 
@@ -148,6 +203,8 @@ export default function AnalyzePage({ section }) {
   const fileInput = useRef(null)
 
   const view = job ? 'result' : 'input'
+  const backend = useBackend()
+  const offline = backend.status === 'offline'
   const running = job?.state === 'running'
   const finished = job?.state === 'done' || job?.state === 'gaps_only'
 
@@ -366,7 +423,7 @@ export default function AnalyzePage({ section }) {
         <div className="wrap">
           {view === 'input' && (
             <div className="workspace-grid">
-              <div className="workspace-controls card-flat">
+              {offline ? <OnRequest /> : <div className="workspace-controls card-flat">
                 <h2>Your specification</h2>
 
                 {backends && !extractor && (
@@ -519,7 +576,7 @@ export default function AnalyzePage({ section }) {
                     {' · '}z3 {backends?.smt ? 'available' : 'not installed'}
                   </p>
                 </details>
-              </div>
+              </div>}
 
               <aside className="workspace-explain card-flat">
                 <span className="eyebrow-sm">What you get</span>

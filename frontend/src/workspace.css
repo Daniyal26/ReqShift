@@ -237,3 +237,13 @@
 .back-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink3);cursor:pointer}
 .back-link:hover{color:var(--forest)}
 .report-head-main .eyebrow-sm{display:block}
+
+/* ---------- hosted site, no backend ---------- */
+.on-request{padding:28px;display:grid;gap:14px;align-content:start}
+.on-request h2{font-size:24px;letter-spacing:-.03em}
+.on-request p{color:var(--ink2);font-size:15px;line-height:1.6}
+.on-request-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.get-list.compact{margin:0;gap:9px}
+.sample-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 24px}
+.sample-strip strong{font-size:17px;letter-spacing:-.02em}
+.sample-strip p{color:var(--ink2);font-size:14px;margin-top:4px}
