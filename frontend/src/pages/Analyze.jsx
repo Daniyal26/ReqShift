@@ -11,8 +11,7 @@ import {
   readPdf,
   startAnalysis,
 } from '../api.js'
-import Step2 from './Step2.jsx'
-import { DownloadBar, FindingsList, GapReport } from './analyze/Report.jsx'
+import Workspace from './analyze/Workspace.jsx'
 import { elapsed, estimateMinutes, exampleTitle, plural } from './analyze/format.js'
 import '../workspace.css'
 
@@ -420,7 +419,7 @@ export default function AnalyzePage({ section }) {
       ) : <div className="ws-top-space" />}
 
       <section className="block workspace-block ws" style={{ paddingTop: 12 }}>
-        <div className="wrap">
+        <div className={`wrap${view === 'result' ? ' wrap-wide' : ''}`}>
           {view === 'input' && (
             <div className="workspace-grid">
               {offline ? <OnRequest /> : <div className="workspace-controls card-flat">
@@ -596,22 +595,18 @@ export default function AnalyzePage({ section }) {
           )}
 
           {view === 'result' && (
-            <div className="result-view">
-              {!finished && <div className="doc-bar card-flat">
-                <span className="doc-chip-icon"><FileIcon /></span>
-                <div className="doc-bar-main">
-                  <b>{job.doc_name || 'Specification'}</b>
-                  <span>
-                    {job.page_count ? `${plural(job.page_count, 'page')} · ` : ''}
-                    {job.words ? plural(job.words, 'word') : ''}
-                  </span>
-                </div>
-                <span className={`status-pill s-${running ? 'running' : finished ? 'done' : 'stopped'}`}>
-                  {running ? <><span className="spin" /> Analysing · {elapsed(seconds)}</> : finished ? 'Report ready' : 'Stopped'}
-                </span>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={newAnalysis}>New analysis</button>
-              </div>}
-
+            <Workspace
+              job={job}
+              finished={finished}
+              statusText={running ? `Analysing · ${elapsed(seconds)}` : finished ? '' : 'Stopped'}
+              proof={proof}
+              setProof={setProof}
+              onDownload={download}
+              downloading={downloading}
+              downloadNote={downloadNote}
+              onProofChange={() => setDownloadNote('')}
+              onNew={newAnalysis}
+            >
               {running && (
                 <div className="progress-card card-flat">
                   <div className="progress-head">
@@ -666,32 +661,7 @@ export default function AnalyzePage({ section }) {
                 </div>
               )}
 
-              {finished && (
-                <>
-                  {job.state === 'done' && (
-                    <section className="card-flat solver-card">
-                      <span className="eyebrow-sm">What the solver proved</span>
-                      <h2>Problems in the system as specified</h2>
-                      <FindingsList findings={job.findings || []} summary={job.summary} />
-                    </section>
-                  )}
-                  <GapReport
-                    job={job}
-                    onNew={newAnalysis}
-                    downloads={<DownloadBar onDownload={download} busy={downloading} note={downloadNote} />}
-                  />
-                  {job.spec && (
-                    <Step2
-                      key={job.id}
-                      job={job}
-                      proof={proof}
-                      onProved={(r) => { setProof(r); setDownloadNote('') }}
-                      onReset={() => { setProof(null); setDownloadNote('') }}
-                    />
-                  )}
-                </>
-              )}
-            </div>
+            </Workspace>
           )}
         </div>
       </section>

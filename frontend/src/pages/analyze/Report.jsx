@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { KIND_LABEL, SEVERITIES, SEVERITY_LABEL, fmt, plural, prettyDate } from './format.js'
 
 const gapId = (g, i) => `gap-${String(g.actor || 'x').replace(/[^A-Za-z0-9]/g, '')}-${g.kind || 'c'}-${i}`
@@ -143,7 +143,7 @@ function DocIcon() {
   )
 }
 
-export function GapReport({ job, downloads, onNew }) {
+export function GapReport({ job, downloads, onNew, bare = false, focus = null }) {
   const gaps = job.gaps || []
   const means = job.severity_means || {}
   const [filter, setFilter] = useState(null)
@@ -172,12 +172,18 @@ export function GapReport({ job, downloads, onNew }) {
     }, 60)
   }
 
+  // Opened from the overview with one gap in mind: show it.
+  useEffect(() => {
+    if (focus?.actor) jump(focus.actor)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus])
+
   const screen = job.screen || {}
   const outOfScope = screen.in_scope === false
 
   return (
     <div className="gap-report">
-      <header className="report-head card-flat">
+      {!bare && <header className="report-head card-flat">
         <div className="report-head-main">
           {onNew && (
             <button type="button" className="back-link" onClick={onNew}>
@@ -193,7 +199,7 @@ export function GapReport({ job, downloads, onNew }) {
           </p>
         </div>
         {downloads}
-      </header>
+      </header>}
 
       {gaps.length === 0 ? (
         <div className="card-flat empty-gaps">
