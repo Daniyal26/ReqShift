@@ -2,18 +2,50 @@ import { useState } from 'react'
 import { NavLink, PageHero } from '../components.jsx'
 import { LiveExampleStrip } from './Analyze.jsx'
 
-function Radar() {
+function HeroDemo() {
   return (
-    <div className="nx-radar" aria-hidden="true">
-      <span className="nx-ring r1" />
-      <span className="nx-ring r2" />
-      <span className="nx-ring r3" />
-      <span className="nx-sweep" />
-      <span className="nx-blip b1">6 bar</span>
-      <span className="nx-blip b2">35%</span>
-      <span className="nx-blip b3">rpm</span>
-      <span className="nx-core">gap</span>
-    </div>
+    <figure className="hd" aria-label="Animated ReqShift workspace: a specification line becomes a gap, then a checked setup">
+      <div className="hd-stage">
+        <span className="hd-orb orb-a" aria-hidden="true" />
+        <span className="hd-orb orb-b" aria-hidden="true" />
+        <span className="hd-chip chip-a" aria-hidden="true">Quote stays on the line</span>
+        <span className="hd-chip chip-b" aria-hidden="true">You set 35%</span>
+        <div className="hd-window hd-run">
+        <header className="hd-bar">
+          <span className="hd-name">Batch mixer spec</span>
+          <span className="hd-meta">p. 2 of 12</span>
+        </header>
+        <div className="hd-body">
+          <div className="hd-source">
+            <span className="hd-kicker">Source</span>
+            <p>The vessel is rated for <mark>normal operation</mark>.</p>
+            <p className="hd-quiet">Heating is available to maintain batch temperature.</p>
+            <span className="hd-scan" />
+          </div>
+          <div className="hd-findings">
+            <article className="hd-gap">
+              <header>
+                <span className="hd-sev">High</span>
+                <span className="hd-page">Page 2</span>
+              </header>
+              <strong>Max pressure is never stated</strong>
+              <q>rated for normal operation</q>
+            </article>
+            <article className="hd-field">
+              <span>Heater min level</span>
+              <b><i>35%</i></b>
+            </article>
+            <article className="hd-proof">
+              <span className="hd-ok">Level 40% · works</span>
+              <span className="hd-block">Level 20% · blocked</span>
+            </article>
+          </div>
+        </div>
+        <div className="hd-progress" aria-hidden="true"><i /></div>
+        </div>
+      </div>
+      <figcaption>A missing limit, the value you supply, then every setup the solver checks.</figcaption>
+    </figure>
   )
 }
 
@@ -115,7 +147,7 @@ export function HomePage() {
               <NavLink to="how" className="btn btn-secondary btn-lg">Watch the four moves</NavLink>
             </div>
           </div>
-          <Radar />
+          <HeroDemo />
         </div>
       </section>
 
