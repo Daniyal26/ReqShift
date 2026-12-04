@@ -1,184 +1,224 @@
 import { useState } from 'react'
-import { DemoPlayer, NavLink, PageHero, ProductShowcase, StepChip } from '../components.jsx'
+import { NavLink, PageHero } from '../components.jsx'
 import { LiveExampleStrip } from './Analyze.jsx'
+
+function Radar() {
+  return (
+    <div className="nx-radar" aria-hidden="true">
+      <span className="nx-ring r1" />
+      <span className="nx-ring r2" />
+      <span className="nx-ring r3" />
+      <span className="nx-sweep" />
+      <span className="nx-blip b1">6 bar</span>
+      <span className="nx-blip b2">35%</span>
+      <span className="nx-blip b3">rpm</span>
+      <span className="nx-core">gap</span>
+    </div>
+  )
+}
+
+function ReadReel() {
+  return (
+    <div className="nx-reel read" aria-hidden="true">
+      <div className="sheet s1"><i /><i /><i className="short" /></div>
+      <div className="sheet s2"><i /><i className="hot" /><i /></div>
+      <div className="sheet s3"><b>p.4</b><i /><i className="short" /></div>
+    </div>
+  )
+}
+
+function PinStage() {
+  return (
+    <div className="nx-pinboard" aria-hidden="true">
+      <p>The vessel is rated for <mark>normal operation</mark>. Heating is available. The impeller runs during mixing.</p>
+      <span className="pin p1">No pressure</span>
+      <span className="pin p2">No level</span>
+      <span className="pin p3">No speed</span>
+    </div>
+  )
+}
+
+function DecideStage() {
+  return (
+    <div className="nx-decide" aria-hidden="true">
+      <div className="src">“Heating is available to maintain batch temperature.”</div>
+      <div className="edit">
+        <span>Heater min level</span>
+        <strong><em>35%</em></strong>
+      </div>
+      <div className="stamp">Accepted by you</div>
+    </div>
+  )
+}
+
+function IntakeConveyor() {
+  return (
+    <div className="nx-conveyor" aria-hidden="true">
+      <span>mixer spec.pdf</span>
+      <span>page 2 linked</span>
+      <span>page 6 linked</span>
+      <b>readable</b>
+    </div>
+  )
+}
+
+function Magnifier() {
+  return (
+    <div className="nx-mag" aria-hidden="true">
+      <p>rated for normal operation</p>
+      <i />
+      <strong>no unit found</strong>
+    </div>
+  )
+}
+
+function ReviewToggles() {
+  const rows = ['Max pressure', 'Heater level', 'Ambient range']
+  return (
+    <ul className="nx-toggles" aria-hidden="true">
+      {rows.map((row) => <li key={row}><span>{row}</span><em>keep</em><em className="no">drop</em></li>)}
+    </ul>
+  )
+}
+
+function StampTimeline() {
+  return (
+    <ol className="nx-timeline" aria-hidden="true">
+      <li>40% · 6 bar · works</li>
+      <li>20% · 6 bar · blocked</li>
+      <li>55% · 4 bar · works</li>
+    </ol>
+  )
+}
+
+function ProofGrid() {
+  return (
+    <div className="nx-grid" aria-hidden="true">
+      {['ok', 'bad', 'ok', 'bad', 'ok', 'ok', 'bad', 'ok'].map((k, i) => (
+        <span key={i} className={`cell ${k} c${i + 1}`}>{k === 'ok' ? 'works' : 'blocked'}</span>
+      ))}
+    </div>
+  )
+}
 
 export function HomePage() {
   return (
     <>
-      <section className="hero">
-        <div className="wrap hero-center">
+      <section className="nx-hero">
+        <div className="wrap-wide nx-hero-grid">
           <div className="reveal in">
-            <div className="eyebrow">A little clarity for messy specs</div>
-            <h1>Find what the spec <em className="serif">never says.</em></h1>
-            <p className="lede">ReqShift reads your requirements, drafts a model, and shows the gaps with evidence. No account needed.</p>
+            <p className="eyebrow">Requirements, read as a system</p>
+            <h1>The sentence that never names the number.</h1>
+            <p className="lede">ReqShift turns a specification into a model, then shows every count the design needs that the document never states. Evidence first. Proof only after you fill the blanks.</p>
             <div className="hero-actions">
-              <NavLink to="analyze" className="btn btn-primary btn-lg">
-                Run a real analysis <span className="arr">→</span>
-              </NavLink>
-              <NavLink to="how" className="btn btn-text btn-lg">Watch how it works <span className="arr">→</span></NavLink>
+              <NavLink to="analyze" className="btn btn-primary btn-lg">Run it on a real spec <span className="arr">→</span></NavLink>
+              <NavLink to="how" className="btn btn-secondary btn-lg">Watch the four moves</NavLink>
             </div>
-            <div className="hero-points">
-              <span className="point"><i aria-hidden="true" /> PDF or text</span>
-              <span className="point"><i aria-hidden="true" /> Quote for every gap</span>
-              <span className="point"><i aria-hidden="true" /> You approve the model</span>
-            </div>
-            <div className="hero-note">Real backend. Real examples. No sign-in.</div>
-            <NavLink to="home" extra="showcase" className="hero-scroll">See it work <span aria-hidden="true">↓</span></NavLink>
           </div>
+          <Radar />
         </div>
       </section>
 
-      <div className="showcase-intro wrap">
-        <span className="eyebrow">Inside the workspace</span>
-        <p>From document to proof, in one clean run.</p>
+      <div className="nx-ticker" aria-hidden="true">
+        <div>
+          {Array.from({ length: 2 }).flatMap((_, copy) => (
+            ['Missing max pressure', 'Unstated heater level', 'Impeller speed absent', 'Quote on every gap', 'You approve the model', 'Solver checks every setup'].map((item) => (
+              <span key={`${copy}-${item}`}>{item}</span>
+            ))
+          ))}
+        </div>
       </div>
 
-      <ProductShowcase />
-
-      <section className="block alt" id="product">
-        <div className="wrap">
-          <div className="sec-head reveal">
-            <div className="eyebrow">The problem</div>
-            <h2>Specs leave <em className="serif">things out.</em></h2>
-            <p>Numbers, limits and rules get skipped or implied. You usually find out late.</p>
+      <section className="nx-band" id="signal">
+        <div className="wrap-wide">
+          <div className="nx-kicker reveal">
+            <p className="eyebrow">Four different motions</p>
+            <h2>Each one shows a different job.</h2>
           </div>
-          <div className="grid4">
-            <article className="card reveal"><div className="icon">◈</div><h3>Quantities</h3><p>Volumes, rates and times with no values.</p></article>
-            <article className="card reveal d1"><div className="icon amber">↕</div><h3>Limits</h3><p>Max and min values a design needs to start.</p></article>
-            <article className="card reveal d2"><div className="icon violet">◎</div><h3>Dependencies</h3><p>What must be true before something can run.</p></article>
-            <article className="card reveal d3"><div className="icon red">?</div><h3>Vague wording</h3><p>Phrases like normal operation, with nothing to check.</p></article>
-          </div>
-        </div>
-      </section>
-
-      <section className="block">
-        <div className="wrap">
-          <div className="sec-head reveal">
-            <div className="eyebrow">Two steps</div>
-            <h2>Find gaps. <em className="serif">Check what works.</em></h2>
-            <p>We do not claim a spec is correct. We show what is missing, then test setups against a model you approve.</p>
-          </div>
-          <article className="step reveal">
-            <div>
-              <div className="step-num">Step 01</div>
-              <h3>Find the gaps</h3>
-              <p>We read the doc, draft a model and compare it back to the source.</p>
-              <ul><li>Read PDF or text</li><li>Draft the model</li><li>Report gaps with quotes</li></ul>
-              <p style={{ marginTop: 14 }}><NavLink to="how">See the animated walkthrough →</NavLink></p>
-            </div>
-            <div className="mini">
-              <div className="mini-bar"><span>Gap scan</span><span className="pill pill-synth">Synthetic</span></div>
-              <div className="gm"><span className="pill pill-high">High</span><div><b>Max pressure not stated</b><p>. 2: rated for normal operation.</p></div></div>
-              <div className="gm"><span className="pill pill-high">High</span><div><b>Impeller speed missing</b><p>. 4: runs during mixing. No rpm.</p></div></div>
-              <div className="gm"><span className="pill pill-med">Med</span><div><b>Heater rule unclear</b><p>. 6: heating is available.</p></div></div>
-              <div style={{ height: 6 }} />
-            </div>
-          </article>
-          <article className="step reveal">
-            <div>
-              <div className="step-num">Step 02</div>
-              <h3>Check what can work</h3>
-              <p>You add the missing values. The solver tests setups and shows what works or gets blocked.</p>
-              <ul><li>Add missing numbers</li><li>Pick an engine</li><li>See working and failing setups</li></ul>
-            </div>
-            <div className="mini">
-              <div className="mini-bar"><span>Solver</span><span className="mono">GoalShift SAT</span></div>
-              <table>
-                <thead><tr><th>Setup</th><th>Heater</th><th>Result</th></tr></thead>
-                <tbody>
-                  <tr><td>Level 40%, 6 bar</td><td>On</td><td className="ok">Works</td></tr>
-                  <tr><td>Level 20%, 6 bar</td><td>On</td><td className="fail">Blocked</td></tr>
-                  <tr><td>Level 40%, 10 bar</td><td>Off</td><td className="fail">Over limit</td></tr>
-                  <tr><td>Level 55%, 4 bar</td><td>On</td><td className="ok">Works</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="block alt">
-        <div className="wrap">
-          <div className="sec-head reveal">
-            <div className="eyebrow">Clear roles</div>
-            <h2>AI drafts. <em className="serif">You decide.</em></h2>
-            <p>Every result is labelled. Guesses are never shown as facts.</p>
-          </div>
-          <div className="feature-list">
-            <article className="feature-row reveal">
-              <span className="feature-num">01</span>
-              <div><h3>Extraction</h3><p>Drafts parts, values and rules from the document.</p></div>
-              <span className="feature-tag violet">AI</span>
+          <div className="nx-mosaic">
+            <article className="tile lime reveal">
+              <ReadReel />
+              <div>
+                <small>01 · Read</small>
+                <h3>Pages become a trace.</h3>
+                <p>PDF or pasted text is pulled apart so every later quote can point back at a page.</p>
+              </div>
             </article>
-            <article className="feature-row reveal d1">
-              <span className="feature-num">02</span>
-              <div><h3>Source check</h3><p>Compares the draft back to the original text.</p></div>
-              <span className="feature-tag">Audit</span>
+            <article className="tile coral reveal">
+              <PinStage />
+              <div>
+                <small>02 · Flag</small>
+                <h3>Vague lines get pins.</h3>
+                <p>“Normal operation” is not a limit. The pin stays attached to the sentence that failed to say one.</p>
+              </div>
             </article>
-            <article className="feature-row reveal d2">
-              <span className="feature-num">03</span>
-              <div><h3>Your review</h3><p>Accept, edit or reject, then rerun without re-reading.</p></div>
-              <span className="feature-tag forest">Engineer</span>
+            <article className="tile ink reveal">
+              <DecideStage />
+              <div>
+                <small>03 · Decide</small>
+                <h3>You type the missing value.</h3>
+                <p>AI drafts. You accept, edit, or reject. The rerun uses your model, not a fresh guess.</p>
+              </div>
             </article>
-            <article className="feature-row reveal d3">
-              <span className="feature-num">04</span>
-              <div><h3>Possibilities</h3><p>Tests setups against the model you approved.</p></div>
-              <span className="feature-tag green">Solver</span>
+            <article className="tile ice reveal">
+              <ProofGrid />
+              <div>
+                <small>04 · Prove</small>
+                <h3>Setups stamp themselves.</h3>
+                <p>GoalShift SAT walks the combinations. Works and blocked are arithmetic, not prose.</p>
+              </div>
             </article>
           </div>
         </div>
       </section>
 
-      <section className="block">
-        <div className="wrap">
-          <div className="sec-head reveal">
-            <div className="eyebrow">Real examples</div>
-            <h2>Start with a <em className="serif">real specification.</em></h2>
-            <p>These files come from the backend. Pick one and it opens in the live workspace.</p>
+      <section className="nx-roles">
+        <div className="wrap-wide nx-role-grid">
+          <div className="reveal">
+            <p className="eyebrow">Who is allowed to claim what</p>
+            <h2>Four hands. None of them pretend to be the others.</h2>
+          </div>
+          <ol>
+            <li className="reveal"><b>Extract</b><span>The model draft. Labelled as AI.</span></li>
+            <li className="reveal"><b>Audit</b><span>The draft is compared with the source text.</span></li>
+            <li className="reveal"><b>You</b><span>Accept, edit, reject. Then rerun.</span></li>
+            <li className="reveal"><b>Solve</b><span>Only the approved model is checked.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="nx-examples">
+        <div className="wrap-wide">
+          <div className="nx-kicker reveal">
+            <p className="eyebrow">Files that already exist</p>
+            <h2>Open a real specification in the workspace.</h2>
           </div>
           <LiveExampleStrip />
         </div>
       </section>
 
-      <section className="block alt">
-        <div className="wrap privacy-grid">
+      <section className="nx-ledger">
+        <div className="wrap-wide nx-ledger-grid">
           <div className="reveal">
-            <div className="eyebrow">Private by design</div>
-            <h2>Your spec stays <em className="serif">with the job.</em></h2>
-            <p>No account is needed for this workspace. Jobs live in server memory and are written to disk only when you choose to save a report.</p>
-            <p style={{ marginTop: 14 }}><NavLink to="security">Read the handling notes →</NavLink></p>
+            <p className="eyebrow">Handling</p>
+            <h2>The document stays with the job.</h2>
+            <p>No account. Credentials never reach the browser. A report is written only when you save it.</p>
+            <NavLink to="security">Read the handling notes →</NavLink>
           </div>
-          <div className="privacy-table reveal d1">
-            <div><span>Your document</span><b>Read by your local backend</b></div>
-            <div><span>AI credentials</span><b>Never sent to the browser</b></div>
-            <div><span>Job results</span><b>Held in server memory</b></div>
-            <div><span>Saved reports</span><b>Only when you press save</b></div>
-            <div><span>Accounts</span><b>None needed</b></div>
-          </div>
+          <dl className="reveal">
+            <div><dt>Document</dt><dd>Read by your local backend</dd></div>
+            <div><dt>Credentials</dt><dd>Stay on the server</dd></div>
+            <div><dt>Job</dt><dd>Held in memory</dd></div>
+            <div><dt>Report</dt><dd>Saved only on request</dd></div>
+          </dl>
         </div>
       </section>
 
-      <section className="block">
-        <div className="wrap">
-          <div className="works-strip reveal">
-            <span>PDF specifications</span>
-            <span>Pasted requirements</span>
-            <span>GoalShift SAT</span>
-            <span>z3 SMT</span>
-            <span>Local Python backend</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="block alt">
-        <div className="wrap faq-grid">
-          <div className="reveal">
-            <div className="eyebrow">Questions, answered.</div>
-            <h2>The short <em className="serif">answers.</em></h2>
-            <p>Plain answers about what this runs, what it saves, and what it can prove.</p>
-          </div>
-          <div className="faq-list reveal d1">
-            <details>
+      <section className="nx-faq">
+        <div className="wrap-wide">
+          <h2 className="reveal">Short answers.</h2>
+          <div className="faq-list reveal">
+            <details open>
               <summary>What is ReqShift?</summary>
               <p>A tool that reads requirements, drafts a model, and reports what the document never states.</p>
             </details>
@@ -187,226 +227,74 @@ export function HomePage() {
               <p>No. The live workspace runs on the local backend without sign-in.</p>
             </details>
             <details>
-              <summary>Does it prove my spec is safe?</summary>
+              <summary>Does it prove the spec is safe?</summary>
               <p>No. It checks the model you approve. Engineers still make the final calls.</p>
             </details>
             <details>
               <summary>What gets saved?</summary>
-              <p>Only what you explicitly save. Job results otherwise stay in server memory.</p>
+              <p>Only what you explicitly save. Otherwise the job stays in server memory.</p>
             </details>
           </div>
         </div>
       </section>
 
-      <section className="cta">
+      <section className="nx-cta">
         <div className="wrap reveal">
-          <h2>Your next spec, <em className="serif">already checked.</em></h2>
-          <p>Upload. Review the evidence. Fix the model. Run the checks.</p>
-          <div className="actions">
-            <NavLink to="analyze" className="btn btn-white btn-lg">Run a gap report</NavLink>
-            <NavLink to="how" className="btn btn-outline-w btn-lg">See how it works</NavLink>
-          </div>
+          <h2>Bring a spec that is missing something.</h2>
+          <p>That is the only kind worth running.</p>
+          <NavLink to="analyze" className="btn btn-ink btn-lg">Open the workspace <span className="arr">→</span></NavLink>
         </div>
       </section>
     </>
   )
 }
 
+function Scene({ index, paused, onToggle, kicker, title, copy, children }) {
+  return (
+    <article className={`nx-scene s${index}${paused ? ' paused' : ''}`}>
+      <div className="nx-scene-copy">
+        <p className="eyebrow">{kicker}</p>
+        <h2>{title}</h2>
+        <p>{copy}</p>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onToggle}>
+          {paused ? 'Play motion' : 'Pause motion'}
+        </button>
+      </div>
+      <div className="nx-stage">{children}</div>
+    </article>
+  )
+}
+
 export function HowPage() {
   const [paused, setPaused] = useState([false, false, false, false])
-  const setDemoPaused = (index, value) => {
-    setPaused((current) => current.map((item, i) => (i === index ? value : item)))
-  }
+  const toggle = (i) => setPaused((c) => c.map((v, n) => (n === i ? !v : v)))
 
   return (
     <>
-      <div className="page-hero">
+      <section className="nx-how-hero">
         <div className="wrap">
-          <div className="eyebrow">How it works</div>
-          <h1>From document to <em className="serif">decisions.</em></h1>
-          <p>Four stages. Each one is labelled. If we cannot check something, we say so. The clips below loop like GIFs. Pause or replay any of them.</p>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18 }}>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={() => setPaused([true, true, true, true])}>
-              Pause all demos
-            </button>
-            <button className="btn btn-secondary btn-sm" type="button" onClick={() => setPaused([false, false, false, false])}>
-              Play all
-            </button>
-            <span className="pill pill-info" style={{ alignSelf: 'center' }}>All data below is synthetic</span>
-          </div>
+          <p className="eyebrow">How it works</p>
+          <h1>Four motions. Four different proofs of attention.</h1>
+          <p>Nothing here is a stock loop. Each stage demonstrates a real ReqShift move, with synthetic mixer-spec text.</p>
         </div>
-      </div>
-      <section className="block" style={{ paddingTop: 10 }}>
+      </section>
+      <Scene index={0} paused={paused[0]} onToggle={() => toggle(0)} kicker="Move 01" title="A file lands and becomes pages." copy="The reader checks type and size, then keeps page numbers glued to the text that came from them.">
+        <IntakeConveyor />
+      </Scene>
+      <Scene index={1} paused={paused[1]} onToggle={() => toggle(1)} kicker="Move 02" title="A lens stops on the empty phrase." copy="The audit does not invent a limit. The lens parks on the words that should have carried one.">
+        <Magnifier />
+      </Scene>
+      <Scene index={2} paused={paused[2]} onToggle={() => toggle(2)} kicker="Move 03" title="Keep or drop, one field at a time." copy="Review is a decision, not a rewrite of the whole document. Rejected drafts never reach the solver.">
+        <ReviewToggles />
+      </Scene>
+      <Scene index={3} paused={paused[3]} onToggle={() => toggle(3)} kicker="Move 04" title="Verdicts arrive in order." copy="Each line is one setup. The engine name stays on the run. Blocked means a rule you approved was violated.">
+        <StampTimeline />
+      </Scene>
+      <section className="nx-cta">
         <div className="wrap">
-          <div className="demo-row reveal">
-            <div className="demo-copy">
-              <StepChip>Step 1 · Upload</StepChip>
-              <h3>Drop in a file. We read it.</h3>
-              <p>PDF or text first. DOCX and Markdown where supported. We check type and size before anything runs.</p>
-              <ul><li>Readable text is pulled out</li><li>Bad files stop early</li><li>Pages stay linked to quotes</li></ul>
-            </div>
-            <DemoPlayer
-              title="01 Upload and read"
-              caption="Upload, progress, then readable pages."
-              note="Synthetic file"
-              paused={paused[0]}
-              onToggle={(value) => setDemoPaused(0, value)}
-            >
-              <div className="drop seq1">
-                <div className="bounce" style={{ fontSize: 22 }}>↓</div>
-                <div className="filecard">
-                  <div className="fileic">PDF</div>
-                  <div style={{ flex: 1 }}>
-                    <strong style={{ fontSize: 13 }}>mixer spec.pdf</strong>
-                    <div style={{ fontSize: 11.5, color: 'var(--ink3)' }}>12 pages · 840 KB</div>
-                    <div className="bar"><i /></div>
-                  </div>
-                </div>
-                <span className="pill pill-ok seq3">Read ✓</span>
-              </div>
-              <p style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 10 }}>Drop file or click to browse</p>
-              <div className="docbox seq2" style={{ marginTop: 12 }}>
-                <strong style={{ fontSize: 12 }}>Text pulled out</strong>
-                <div className="line" /><div className="line mid" /><div className="line short" />
-                <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap' }}>
-                  <span className="pill pill-forest seq3">p. 2 linked</span>
-                  <span className="pill pill-forest seq4">p. 4 linked</span>
-                  <span className="pill pill-forest seq4">p. 6 linked</span>
-                </div>
-              </div>
-            </DemoPlayer>
-          </div>
-
-          <div className="demo-row flip reveal">
-            <div className="demo-copy">
-              <StepChip>Step 2 · Find gaps</StepChip>
-              <h3>We scan. Gaps pop out.</h3>
-              <p>AI drafts parts, values and rules. An audit compares that draft to the source. Anything missing gets a quote and a page.</p>
-              <ul><li>Not stated</li><li>Unclear</li><li>AI proposed, clearly marked</li></ul>
-            </div>
-            <DemoPlayer
-              title="02 Scan and flag"
-              caption="Scan line moves. Highlights and cards appear in order."
-              note="Quotes included"
-              paused={paused[1]}
-              onToggle={(value) => setDemoPaused(1, value)}
-            >
-              <div className="two">
-                <div className="docbox">
-                  <div className="scanline" />
-                  <strong style={{ fontSize: 12 }}>Source doc</strong>
-                  <p className="doc" style={{ marginTop: 8 }}>Rated for <span className="hl seq2">normal operation</span>.</p>
-                  <p className="doc">Impeller runs during mixing.</p>
-                  <p className="doc"><span className="hl seq3">Heating is available</span>.</p>
-                  <p className="doc">Level transmitter is fitted.</p>
-                  <div className="line" /><div className="line short" />
-                </div>
-                <div>
-                  <div className="fmini seq2">
-                    <div className="t">Max pressure missing</div>
-                    <div className="m">p. 2 · No value, no unit</div>
-                    <div className="meta"><span className="pill pill-high">High</span></div>
-                  </div>
-                  <div className="fmini seq3" style={{ borderLeftColor: 'var(--amber)' }}>
-                    <div className="t">Heater rule unclear</div>
-                    <div className="m">p. 6 · No level limit stated</div>
-                    <div className="meta"><span className="pill pill-med">Medium</span></div>
-                  </div>
-                  <div className="fmini seq4" style={{ borderLeftColor: 'var(--violet)' }}>
-                    <div className="t">Ambient range</div>
-                    <div className="m">AI proposed. Not in source.</div>
-                    <div className="meta"><span className="pill pill-ai">AI idea</span></div>
-                  </div>
-                </div>
-              </div>
-            </DemoPlayer>
-          </div>
-
-          <div className="demo-row reveal">
-            <div className="demo-copy">
-              <StepChip>Step 3 · Review</StepChip>
-              <h3>You fix the model.</h3>
-              <p>Source on the left, model on the right. Type the missing value, accept it, rerun. No need to redo extraction.</p>
-              <ul><li>Edit in place</li><li>Reject bad AI guesses</li><li>Rerun from your version</li></ul>
-            </div>
-            <DemoPlayer
-              title="03 Review and edit"
-              caption="Watch the value get typed, then accepted."
-              note="You stay in control"
-              paused={paused[2]}
-              onToggle={(value) => setDemoPaused(2, value)}
-            >
-              <div className="two">
-                <div className="docbox seq1">
-                  <strong style={{ fontSize: 12 }}>Original · p. 6</strong>
-                  <p style={{ fontSize: 13, color: 'var(--ink2)', marginTop: 8, lineHeight: 1.6 }}>
-                    Heating is available to maintain batch temperature. A level transmitter is fitted on the vessel wall.
-                  </p>
-                  <span className="pill pill-synth" style={{ marginTop: 8 }}>Synthetic text</span>
-                </div>
-                <div>
-                  <div className="fieldrow seq1">
-                    <span style={{ color: 'var(--ink3)' }}>Max pressure</span>
-                    <span><span className="typed">6 bar</span><span className="cursor" /></span>
-                  </div>
-                  <div className="fieldrow seq2"><span style={{ color: 'var(--ink3)' }}>Heater min level</span><strong>35%</strong></div>
-                  <div className="fieldrow seq3"><span style={{ color: 'var(--ink3)' }}>Impeller speed</span><strong>120 to 480 rpm</strong></div>
-                  <div className="seq4" style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                    <span className="btn btn-primary btn-sm" style={{ pointerEvents: 'none' }}>✓ Accepted</span>
-                    <span className="btn btn-secondary btn-sm" style={{ pointerEvents: 'none' }}>Rerun</span>
-                  </div>
-                </div>
-              </div>
-              <div className="mini-stats seq4">
-                <div className="stat"><b>3</b><span>Fixed</span></div>
-                <div className="stat"><b>1</b><span>Rejected</span></div>
-                <div className="stat"><b>0</b><span>Open</span></div>
-              </div>
-            </DemoPlayer>
-          </div>
-
-          <div className="demo-row flip reveal">
-            <div className="demo-copy">
-              <StepChip>Step 4 · Solver</StepChip>
-              <h3>Now test what works.</h3>
-              <p>Pick an engine. The solver checks setup after setup and stamps the result. Blocked parts are called out.</p>
-              <ul><li>Engine name on every run</li><li>GoalShift SAT is the main engine</li><li>Z3 SMT only shows when set up and tested</li></ul>
-            </div>
-            <DemoPlayer
-              title="04 Solver checks"
-              caption="Rows are checked one by one, then counted."
-              note="Result is only as good as your model"
-              paused={paused[3]}
-              onToggle={(value) => setDemoPaused(3, value)}
-            >
-              <div className="seq1" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                <span className="mono">Engine: GoalShift SAT</span>
-                <span style={{ fontSize: 12, color: 'var(--ink2)' }}><span className="spin" /> Checking setups</span>
-              </div>
-              <div className="docbox" style={{ padding: 0, overflow: 'hidden' }}>
-                <table>
-                  <thead><tr><th>Setup</th><th>Heater</th><th>Result</th></tr></thead>
-                  <tbody>
-                    <tr><td>Level 40%, 6 bar</td><td>On</td><td><span className="stamp work seq2">✓ Works</span></td></tr>
-                    <tr><td>Level 20%, 6 bar</td><td>On</td><td><span className="stamp block seq3">Blocked</span></td></tr>
-                    <tr><td>Level 40%, 10 bar</td><td>Off</td><td><span className="stamp block seq3">Over limit</span></td></tr>
-                    <tr><td>Level 55%, 4 bar</td><td>On</td><td><span className="stamp work seq4">✓ Works</span></td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div className="mini-stats seq4">
-                <div className="stat"><b style={{ color: 'var(--green)' }}>2</b><span>Working</span></div>
-                <div className="stat"><b style={{ color: 'var(--red)' }}>2</b><span>Failing</span></div>
-                <div className="stat"><b>1</b><span>Blocked part</span></div>
-              </div>
-              <p className="seq4" style={{ fontSize: 12.5, color: 'var(--ink2)', marginTop: 9 }}>Heater 1 is blocked when level is below 35%.</p>
-            </DemoPlayer>
-          </div>
-
-          <p className="callout reveal">Solver output does not certify the original spec. It only checks the model you approved.</p>
-          <div style={{ marginTop: 22, display: 'flex', gap: 10, flexWrap: 'wrap' }} className="reveal">
-            <NavLink to="analyze" className="btn btn-primary">Run a real analysis</NavLink>
-            <NavLink to="analyze" className="btn btn-secondary">Browse real examples</NavLink>
+          <h2>Run the same moves on your file.</h2>
+          <div className="hero-actions" style={{ justifyContent: 'center' }}>
+            <NavLink to="analyze" className="btn btn-ink btn-lg">Open live analysis</NavLink>
           </div>
         </div>
       </section>
@@ -420,7 +308,7 @@ export function SecurityPage() {
       <PageHero eyebrow="Security" title="What happens to your spec." wrapClassName="wrap prose">
         <p>Plain notes on handling. No certification claims.</p>
       </PageHero>
-      <section className="block" style={{ paddingTop: 10 }}>
+      <section className="block">
         <div className="wrap prose">
           <h2>Accounts</h2>
           <p>There is no sign-in in this workspace. The live analysis flow does not store user accounts.</p>
@@ -442,12 +330,12 @@ export function PricingPage() {
   return (
     <>
       <PageHero eyebrow="Pilot" title="Start with your own specs.">
-        <p>A paid pilot on real docs. No made up prices or savings.</p>
+        <p>A paid pilot on real documents. No invented prices.</p>
       </PageHero>
-      <section className="block" style={{ paddingTop: 12 }}>
-        <div className="wrap" style={{ maxWidth: 680 }}>
-          <article className="card" style={{ padding: 26 }}>
-            <h3 style={{ fontSize: 21, marginTop: 0 }}>Pilot</h3>
+      <section className="block">
+        <div className="wrap" style={{ maxWidth: 720 }}>
+          <article className="nx-offer">
+            <h3>Pilot</h3>
             <p>For teams who want gap reports they can review and act on.</p>
             <ul className="check">
               <li>Real gap reports from the backend</li>
@@ -470,7 +358,7 @@ export function AboutPage() {
       <PageHero eyebrow="About" title="ReqShift" wrapClassName="wrap prose">
         <p>Find the gaps before you build.</p>
       </PageHero>
-      <section className="block" style={{ paddingTop: 10 }}>
+      <section className="block">
         <div className="wrap prose">
           <p>Spec in. Gaps out. You supply answers. The solver checks what works.</p>
           <h2>What it is</h2>
@@ -489,7 +377,7 @@ export function PrivacyPage() {
       <PageHero eyebrow="Legal" title="Privacy policy" wrapClassName="wrap prose">
         <p>Draft notes. Needs legal review.</p>
       </PageHero>
-      <section className="block" style={{ paddingTop: 10 }}>
+      <section className="block">
         <div className="wrap prose">
           <p>The workspace processes the requirement text you choose to analyse. It does not ask for an account.</p>
           <h2>Documents</h2>
@@ -510,13 +398,13 @@ export function TermsPage() {
       <PageHero eyebrow="Legal" title="Terms of use" wrapClassName="wrap prose">
         <p>Draft terms. Needs legal review.</p>
       </PageHero>
-      <section className="block" style={{ paddingTop: 10 }}>
+      <section className="block">
         <div className="wrap prose">
           <p>ReqShift drafts models, flags gaps with evidence and checks setups against a model you approve.</p>
           <h2>No correctness promise</h2>
           <p>Output does not prove a spec is correct, complete or safe. Engineers make the final calls.</p>
           <h2>Use</h2>
-          <p>Only upload docs you have the right to process.</p>
+          <p>Only upload documents you have the right to process.</p>
         </div>
       </section>
     </>

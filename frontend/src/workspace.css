@@ -388,3 +388,25 @@
   .wsx-stat b{font-size:24px}
   .wsx-crumb span,.wsx-crumb i{display:none}
 }
+
+/* Night instrument skin. Surfaces follow the marketing identity. */
+.ws{--sev-critical:#ff6b57;--sev-critical-soft:rgba(255,77,46,.16);--sev-high:#f5c451;--sev-high-soft:rgba(245,196,81,.16);--sev-medium:#7ee0ff;--sev-medium-soft:rgba(126,224,255,.14);--sev-low:#c9c2b4;--sev-low-soft:rgba(255,255,255,.06)}
+.dropzone{background:#0e121a;color:var(--ink2);border-color:rgba(214,255,63,.35)}
+.dropzone b{color:var(--ink)}
+.doc-chip{background:rgba(214,255,63,.08);border-color:rgba(214,255,63,.3)}
+.doc-chip-icon,.start-here button,.finding-card,.step2-row,.wsx,.wsx-doc,.wsx-card,.wsx-row,.wsx-menu{background:#141924;color:var(--ink)}
+.wsx{border-color:rgba(244,240,230,.12);box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.wsx-side{background:#10151d}
+.wsx-stat,.wsx-table th{background:#10151d;color:var(--ink3)}
+.wsx-table td{color:var(--ink)}
+.wsx-table tr:hover td{background:#1a2130}
+.rs-quote{background:#0e121a;color:var(--ink2)}
+.rs-quote-text{color:var(--ink)}
+.start-here{background:linear-gradient(135deg,#1a140c,#24160f);border-color:rgba(245,196,81,.3);color:var(--ink)}
+.start-num{background:var(--lime);color:#111}
+.step2-row.set{background:#142016;border-color:rgba(214,255,63,.4)}
+.step-badge,.wsx-export button{background:var(--lime);color:#111}
+.wsx-export button:hover:not(:disabled){background:#e7ff72}
+.wsx-menu b{color:var(--ink)}
+.gap-card,.sev-tile,.report-head,.solver-card,.progress-card,.result-msg{background:#141924;color:var(--ink)}
+.eyebrow-sm{color:var(--ice)}
