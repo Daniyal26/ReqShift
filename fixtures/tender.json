@@ -1,0 +1,2027 @@
+{
+ "state": "gaps_only",
+ "engine": "sat",
+ "gaps_only": true,
+ "screen": {
+  "in_scope": true,
+  "reason": "The document describes several kinds of cooperating devices, including bay control units, protection relays, gateways, HMIs and Ethernet switches, and the number of IEDs depends on how many bays a substation has, with a stated limit of 200 IEDs for the larger substations and 100 for the smaller ones in a single ring; confidence is low because the bay count itself is never bounded and the IED limit is a capacity figure rather than a configuration range.",
+  "varying_parts": [
+   {
+    "what": "IEDs integrated into the substation automation ring (bay control units, protection relays, BCPUs)",
+    "stated_bound": "integration of 200 IEDs for 400/220 KV SS & 220/132/33 KV SS and 100 IED‟s for 220/33 KV & 132/33 KV SS in single ring",
+    "quote": "It must support the data (to be calculated during detailed Engineering and also considering the future scope) points and integration of 200 IEDs for 400/220 KV SS & 220/132/33 KV SS and 100 IED‟s for 220/33 KV & 132/33 KV SS in single ring."
+   }
+  ],
+  "confidence": "low"
+ },
+ "spec": {
+  "actors": [
+   {
+    "type": "BayControlUnit",
+    "lo": 1,
+    "hi": 1,
+    "label": "Bay Control Unit (BCU) for 400/220/132 kV bays",
+    "hi_stated": true,
+    "lo_stated": true
+   },
+   {
+    "type": "BayControlProtectionUnit",
+    "lo": 0,
+    "hi": 1,
+    "label": "Bay Control & Protection Unit (BCPU) for 33 kV bays",
+    "hi_stated": true,
+    "lo_stated": true
+   },
+   {
+    "type": "DistanceRelay",
+    "lo": 1,
+    "hi": 2,
+    "label": "Numerical distance protection relay (Main-I / Main-II)",
+    "hi_stated": true,
+    "capacity": null,
+    "lo_stated": true
+   },
+   {
+    "type": "OvercurrentEarthFaultRelay",
+    "lo": 1,
+    "hi": 2,
+    "label": "Backup directional overcurrent & earth fault relay",
+    "hi_stated": true,
+    "capacity": null,
+    "lo_stated": true
+   },
+   {
+    "type": "TransformerDifferentialRelay",
+    "lo": 1,
+    "hi": 2,
+    "label": "Numerical transformer differential relay",
+    "hi_stated": true,
+    "capacity": null,
+    "deadline": null,
+    "lo_stated": true
+   },
+   {
+    "type": "REFRelay",
+    "lo": 1,
+    "hi": 2,
+    "label": "Restricted earth fault (REF) relay",
+    "hi_stated": true,
+    "capacity": null,
+    "lo_stated": true
+   },
+   {
+    "type": "BusBarRelay",
+    "lo": 0,
+    "hi": 2,
+    "label": "Numerical bus-bar differential protection scheme",
+    "hi_stated": true,
+    "capacity": null,
+    "deadline": null,
+    "lo_stated": true
+   },
+   {
+    "type": "StationHMI",
+    "lo": 1,
+    "hi": 2,
+    "label": "Station HMI / operator work station (main & hot standby)",
+    "hi_stated": true,
+    "capacity": null,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "DRWorkStation",
+    "lo": 1,
+    "hi": 1,
+    "label": "Disturbance Recorder (DR) work station",
+    "hi_stated": false,
+    "lo_stated": true
+   },
+   {
+    "type": "Gateway",
+    "lo": 1,
+    "hi": 1,
+    "label": "Communication gateway (RCC / RTU gateway)",
+    "hi_stated": false,
+    "capacity": null,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "EthernetSwitch",
+    "lo": 1,
+    "hi": 1,
+    "label": "Managed Ethernet (fibre) switch, redundant PRP LAN",
+    "hi_stated": false,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "GPSTimeSync",
+    "lo": 1,
+    "hi": 1,
+    "label": "GPS time synchronisation equipment",
+    "hi_stated": false,
+    "lo_stated": true
+   },
+   {
+    "type": "Printer",
+    "lo": 1,
+    "hi": 1,
+    "label": "Event / hard-copy printer (laser colour)",
+    "hi_stated": false,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "UPSInverter",
+    "lo": 1,
+    "hi": 2,
+    "label": "UPS inverter (redundant)",
+    "hi_stated": true,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "BatterySet",
+    "lo": 1,
+    "hi": 1,
+    "label": "UPS battery set",
+    "hi_stated": true,
+    "lo_stated": true
+   },
+   {
+    "type": "PLCCEquipment",
+    "lo": 0,
+    "hi": 1,
+    "label": "PLCC panel / OPGW end equipment (tele-protection)",
+    "hi_stated": false,
+    "hi_unknown": true,
+    "lo_stated": true
+   },
+   {
+    "type": "AuxiliaryIED",
+    "lo": 1,
+    "hi": 1,
+    "label": "Station auxiliaries BCU / RTU / IED",
+    "hi_stated": false,
+    "lo_stated": true
+   },
+   {
+    "type": "RemoteControlCentre",
+    "lo": 1,
+    "hi": 1,
+    "label": "Remote master station (MCC / RCC / SLDC)",
+    "hi_stated": false,
+    "hi_unknown": true,
+    "lo_stated": true
+   }
+  ],
+  "roots": {
+   "BayControlUnit": "BCU_ControlBay",
+   "BayControlProtectionUnit": "BCPU_ProtectControlBay",
+   "DistanceRelay": "Dist_ProtectLine",
+   "OvercurrentEarthFaultRelay": "OC_BackupProtect",
+   "TransformerDifferentialRelay": "TD_ProtectTransformer",
+   "REFRelay": "REF_ProtectEarthFault",
+   "BusBarRelay": "BB_ProtectBus",
+   "StationHMI": "HMI_ControlSuperviseStation",
+   "DRWorkStation": "DR_AnalyseDisturbances",
+   "Gateway": "GW_LinkControlCentres",
+   "EthernetSwitch": "SW_CarryLANTraffic",
+   "GPSTimeSync": "GPS_SyncTime",
+   "Printer": "Prn_PrintEventsReports",
+   "UPSInverter": "Inv_SupplySCADAPower",
+   "BatterySet": "Bat_StoreBackupEnergy",
+   "PLCCEquipment": "PLCC_Teleprotection",
+   "AuxiliaryIED": "Aux_MonitorAuxiliaries",
+   "RemoteControlCentre": "RCC_RemoteControlMonitor"
+  },
+  "goals": [
+   {
+    "name": "BCU_ControlBay",
+    "owner": "BayControlUnit",
+    "kind": "goal",
+    "root": true,
+    "label": "Control and supervise its bay"
+   },
+   {
+    "name": "BCU_ExecuteCommands",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Execute switching commands when conditions are met"
+   },
+   {
+    "name": "BCU_Interlock",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Enforce bay-level interlocks"
+   },
+   {
+    "name": "BCU_AcquireData",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Acquire and transmit bay data"
+   },
+   {
+    "name": "BCU_RecordEvents",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Record time-tagged events"
+   },
+   {
+    "name": "BCU_TripCircuitSupervision",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Trip circuit supervision and electrical reset of tripping relays"
+   },
+   {
+    "name": "BCU_InterfaceStationHMI",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Interface to the station HMI"
+   },
+   {
+    "name": "BCU_InterfaceGateway",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Interface with gateway for remote control"
+   },
+   {
+    "name": "BCU_BayTypeFunction",
+    "owner": "BayControlUnit",
+    "kind": "goal",
+    "root": false,
+    "label": "Perform the bay-type-specific function"
+   },
+   {
+    "name": "BCU_CarrierSupervision",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Carrier supervision (line bay)"
+   },
+   {
+    "name": "BCU_AutoVoltageRegulation",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Automatic voltage regulation (transformer bay)"
+   },
+   {
+    "name": "BCU_StationDCRegulation",
+    "owner": "BayControlUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Station DC regulation (tie / bus coupler bay)"
+   },
+   {
+    "name": "BCPU_ProtectControlBay",
+    "owner": "BayControlProtectionUnit",
+    "kind": "goal",
+    "root": true,
+    "label": "Protect, measure, control and record the 33 kV bay"
+   },
+   {
+    "name": "BCPU_Protect",
+    "owner": "BayControlProtectionUnit",
+    "kind": "goal",
+    "root": false,
+    "label": "Feeder protection"
+   },
+   {
+    "name": "BCPU_CurrentProtection",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Current protection (50/50N, 51/51N, 67/67N, 64)"
+   },
+   {
+    "name": "BCPU_VoltageProtection",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Voltage protection (59, 27)"
+   },
+   {
+    "name": "BCPU_FrequencyProtection",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Frequency protection (81U, 81O, 81R)"
+   },
+   {
+    "name": "BCPU_PowerProtection",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Power protection"
+   },
+   {
+    "name": "BCPU_Measure",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Measurement"
+   },
+   {
+    "name": "BCPU_Control",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Bay control"
+   },
+   {
+    "name": "BCPU_Record",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Record events"
+   },
+   {
+    "name": "BCPU_InterfaceStationHMI",
+    "owner": "BayControlProtectionUnit",
+    "kind": "task",
+    "root": false,
+    "label": "Integrate with SAS over IEC 61850"
+   },
+   {
+    "name": "Dist_ProtectLine",
+    "owner": "DistanceRelay",
+    "kind": "goal",
+    "root": true,
+    "label": "Protect the transmission line and clear line faults"
+   },
+   {
+    "name": "Dist_DetectFault",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Detect all phase-to-earth and multiphase faults"
+   },
+   {
+    "name": "Dist_HighSpeedTrip",
+    "owner": "DistanceRelay",
+    "kind": "goal",
+    "root": false,
+    "label": "High-speed simultaneous opening of breakers at both line ends"
+   },
+   {
+    "name": "Dist_CarrierAidedScheme",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Carrier-aided tripping scheme (PUR/POR/blocking)"
+   },
+   {
+    "name": "Dist_NonCarrierScheme",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Non-carrier scheme (zone 1 extension / loss-of-load acceleration)"
+   },
+   {
+    "name": "Dist_AutoReclose",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Auto-reclose with voltage check"
+   },
+   {
+    "name": "Dist_PowerSwingBlock",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Power swing blocking"
+   },
+   {
+    "name": "Dist_RecordFaults",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Store fault and disturbance records"
+   },
+   {
+    "name": "Dist_ReportToHMI",
+    "owner": "DistanceRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Communicate with HMI over IEC 61850"
+   },
+   {
+    "name": "OC_BackupProtect",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "goal",
+    "root": true,
+    "label": "Backup overcurrent & earth fault protection"
+   },
+   {
+    "name": "OC_Overcurrent",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Three-phase and earth overcurrent (50/51, 50N/51N)"
+   },
+   {
+    "name": "OC_Directional",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Directional overcurrent (67/67N)"
+   },
+   {
+    "name": "OC_BreakerFailure",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Circuit breaker failure protection (50BF)"
+   },
+   {
+    "name": "OC_RecordFaults",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Record fault data"
+   },
+   {
+    "name": "OC_ReportToHMI",
+    "owner": "OvercurrentEarthFaultRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Communicate with HMI over IEC 61850"
+   },
+   {
+    "name": "TD_ProtectTransformer",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "goal",
+    "root": true,
+    "label": "Protect the transformer"
+   },
+   {
+    "name": "TD_BiasedDifferential",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Biased differential protection, triple slope"
+   },
+   {
+    "name": "TD_InrushStability",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Stability during magnetising inrush and overfluxing"
+   },
+   {
+    "name": "TD_Overfluxing",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Overfluxing (V/Hz) protection"
+   },
+   {
+    "name": "TD_RecordDisturbances",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Record disturbances"
+   },
+   {
+    "name": "TD_ReportToHMI",
+    "owner": "TransformerDifferentialRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Communicate with HMI over IEC 61850"
+   },
+   {
+    "name": "REF_ProtectEarthFault",
+    "owner": "REFRelay",
+    "kind": "goal",
+    "root": true,
+    "label": "Restricted earth fault protection of windings"
+   },
+   {
+    "name": "REF_DetectEarthFault",
+    "owner": "REFRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Detect winding earth faults (high/low impedance)"
+   },
+   {
+    "name": "REF_ReportToHMI",
+    "owner": "REFRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Communicate with HMI over IEC 61850"
+   },
+   {
+    "name": "BB_ProtectBus",
+    "owner": "BusBarRelay",
+    "kind": "goal",
+    "root": true,
+    "label": "Protect each main and transfer bus"
+   },
+   {
+    "name": "BB_SelectiveTrip",
+    "owner": "BusBarRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Operate selectively for each busbar"
+   },
+   {
+    "name": "BB_CheckFeature",
+    "owner": "BusBarRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Check-zone feature"
+   },
+   {
+    "name": "BB_CTSupervision",
+    "owner": "BusBarRelay",
+    "kind": "task",
+    "root": false,
+    "label": "CT secondary open-circuit supervision"
+   },
+   {
+    "name": "BB_ReportToHMI",
+    "owner": "BusBarRelay",
+    "kind": "task",
+    "root": false,
+    "label": "Connect to SAS"
+   },
+   {
+    "name": "HMI_ControlSuperviseStation",
+    "owner": "StationHMI",
+    "kind": "goal",
+    "root": true,
+    "label": "Control and supervise the entire station"
+   },
+   {
+    "name": "HMI_SelectBeforeExecute",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Select-before-execute command procedure"
+   },
+   {
+    "name": "HMI_DisplaySLD",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Display switchgear status and measurements on SLD"
+   },
+   {
+    "name": "HMI_EventList",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Maintain chronological event list"
+   },
+   {
+    "name": "HMI_AlarmList",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Maintain alarm list"
+   },
+   {
+    "name": "HMI_PrintRecords",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Print events and alarms"
+   },
+   {
+    "name": "HMI_IntegrateIEDs",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Integrate IEDs in a single ring"
+   },
+   {
+    "name": "HMI_MonitorAuxiliaries",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Monitor station auxiliaries"
+   },
+   {
+    "name": "HMI_UserAuthority",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "Enforce user-authority levels"
+   },
+   {
+    "name": "HMI_SystemSupervision",
+    "owner": "StationHMI",
+    "kind": "task",
+    "root": false,
+    "label": "System self-supervision display"
+   },
+   {
+    "name": "DR_AnalyseDisturbances",
+    "owner": "DRWorkStation",
+    "kind": "goal",
+    "root": true,
+    "label": "Analyse disturbance/fault records"
+   },
+   {
+    "name": "DR_CollectDisturbanceFiles",
+    "owner": "DRWorkStation",
+    "kind": "task",
+    "root": false,
+    "label": "Automatically upload disturbance files from IEDs"
+   },
+   {
+    "name": "DR_ManageNetwork",
+    "owner": "DRWorkStation",
+    "kind": "task",
+    "root": false,
+    "label": "Network management system (NMS)"
+   },
+   {
+    "name": "GW_LinkControlCentres",
+    "owner": "Gateway",
+    "kind": "goal",
+    "root": true,
+    "label": "Carry information to remote control centres and load despatch centre"
+   },
+   {
+    "name": "GW_TransmitData",
+    "owner": "Gateway",
+    "kind": "task",
+    "root": false,
+    "label": "Transmit data to MCC/RCC/SLDC over IEC 104"
+   },
+   {
+    "name": "GW_ForwardCommands",
+    "owner": "Gateway",
+    "kind": "task",
+    "root": false,
+    "label": "Forward remote control commands"
+   },
+   {
+    "name": "GW_IntegrateIEDs",
+    "owner": "Gateway",
+    "kind": "task",
+    "root": false,
+    "label": "Integrate IEDs for SCADA"
+   },
+   {
+    "name": "GW_SyncTime",
+    "owner": "Gateway",
+    "kind": "goal",
+    "root": false,
+    "label": "Time synchronisation of gateway"
+   },
+   {
+    "name": "GW_SyncFromGPS",
+    "owner": "Gateway",
+    "kind": "task",
+    "root": false,
+    "label": "Sync from substation GPS/SNTP clock"
+   },
+   {
+    "name": "GW_SyncFromMaster",
+    "owner": "Gateway",
+    "kind": "task",
+    "root": false,
+    "label": "Sync from master station over IEC 104"
+   },
+   {
+    "name": "SW_CarryLANTraffic",
+    "owner": "EthernetSwitch",
+    "kind": "goal",
+    "root": true,
+    "label": "Carry IEC 61850 station LAN traffic"
+   },
+   {
+    "name": "SW_RedundantPRP",
+    "owner": "EthernetSwitch",
+    "kind": "task",
+    "root": false,
+    "label": "1+1 PRP redundant links"
+   },
+   {
+    "name": "SW_AlarmFailures",
+    "owner": "EthernetSwitch",
+    "kind": "task",
+    "root": false,
+    "label": "Self-diagnose and alarm link failures"
+   },
+   {
+    "name": "GPS_SyncTime",
+    "owner": "GPSTimeSync",
+    "kind": "goal",
+    "root": true,
+    "label": "Synchronise time of all SAS devices"
+   },
+   {
+    "name": "GPS_ReceiveUTC",
+    "owner": "GPSTimeSync",
+    "kind": "task",
+    "root": false,
+    "label": "Receive UTC from GPS"
+   },
+   {
+    "name": "GPS_DistributeTime",
+    "owner": "GPSTimeSync",
+    "kind": "task",
+    "root": false,
+    "label": "Distribute time to relays, recorders and computers"
+   },
+   {
+    "name": "Prn_PrintEventsReports",
+    "owner": "Printer",
+    "kind": "goal",
+    "root": true,
+    "label": "Print events, alarms and reports"
+   },
+   {
+    "name": "Inv_SupplySCADAPower",
+    "owner": "UPSInverter",
+    "kind": "goal",
+    "root": true,
+    "label": "Supply power to SCADA equipment"
+   },
+   {
+    "name": "Inv_AutoChangeover",
+    "owner": "UPSInverter",
+    "kind": "task",
+    "root": false,
+    "label": "Automatic changeover to second inverter"
+   },
+   {
+    "name": "Inv_DrawBattery",
+    "owner": "UPSInverter",
+    "kind": "task",
+    "root": false,
+    "label": "Stay connected to the common battery set"
+   },
+   {
+    "name": "Bat_StoreBackupEnergy",
+    "owner": "BatterySet",
+    "kind": "goal",
+    "root": true,
+    "label": "Provide backup energy to inverters"
+   },
+   {
+    "name": "PLCC_Teleprotection",
+    "owner": "PLCCEquipment",
+    "kind": "goal",
+    "root": true,
+    "label": "Tele-protection signalling"
+   },
+   {
+    "name": "Aux_MonitorAuxiliaries",
+    "owner": "AuxiliaryIED",
+    "kind": "goal",
+    "root": true,
+    "label": "Status, control, alarms and analogues of station auxiliaries"
+   },
+   {
+    "name": "RCC_RemoteControlMonitor",
+    "owner": "RemoteControlCentre",
+    "kind": "goal",
+    "root": true,
+    "label": "Remote control and monitoring of the substation"
+   },
+   {
+    "name": "RCC_IssueRemoteCommands",
+    "owner": "RemoteControlCentre",
+    "kind": "task",
+    "root": false,
+    "label": "Issue remote commands"
+   },
+   {
+    "name": "RCC_ReceiveStationData",
+    "owner": "RemoteControlCentre",
+    "kind": "task",
+    "root": false,
+    "label": "Receive station data, events and alarms"
+   },
+   {
+    "name": "RCC_SendTimeSync",
+    "owner": "RemoteControlCentre",
+    "kind": "task",
+    "root": false,
+    "label": "Send time-sync packets over IEC 104"
+   }
+  ],
+  "decomp": [
+   {
+    "parent": "BCU_ControlBay",
+    "op": "AND",
+    "children": [
+     "BCU_ExecuteCommands",
+     "BCU_Interlock",
+     "BCU_AcquireData",
+     "BCU_RecordEvents",
+     "BCU_TripCircuitSupervision",
+     "BCU_InterfaceStationHMI",
+     "BCU_InterfaceGateway",
+     "BCU_BayTypeFunction"
+    ]
+   },
+   {
+    "parent": "BCU_BayTypeFunction",
+    "op": "OR",
+    "children": [
+     "BCU_CarrierSupervision",
+     "BCU_AutoVoltageRegulation",
+     "BCU_StationDCRegulation"
+    ]
+   },
+   {
+    "parent": "BCPU_ProtectControlBay",
+    "op": "AND",
+    "children": [
+     "BCPU_Protect",
+     "BCPU_Measure",
+     "BCPU_Control",
+     "BCPU_Record",
+     "BCPU_InterfaceStationHMI"
+    ]
+   },
+   {
+    "parent": "BCPU_Protect",
+    "op": "AND",
+    "children": [
+     "BCPU_CurrentProtection",
+     "BCPU_VoltageProtection",
+     "BCPU_FrequencyProtection",
+     "BCPU_PowerProtection"
+    ]
+   },
+   {
+    "parent": "Dist_ProtectLine",
+    "op": "AND",
+    "children": [
+     "Dist_DetectFault",
+     "Dist_HighSpeedTrip",
+     "Dist_AutoReclose",
+     "Dist_PowerSwingBlock",
+     "Dist_RecordFaults",
+     "Dist_ReportToHMI"
+    ]
+   },
+   {
+    "parent": "Dist_HighSpeedTrip",
+    "op": "OR",
+    "children": [
+     "Dist_CarrierAidedScheme",
+     "Dist_NonCarrierScheme"
+    ]
+   },
+   {
+    "parent": "OC_BackupProtect",
+    "op": "AND",
+    "children": [
+     "OC_Overcurrent",
+     "OC_Directional",
+     "OC_BreakerFailure",
+     "OC_RecordFaults",
+     "OC_ReportToHMI"
+    ]
+   },
+   {
+    "parent": "TD_ProtectTransformer",
+    "op": "AND",
+    "children": [
+     "TD_BiasedDifferential",
+     "TD_InrushStability",
+     "TD_Overfluxing",
+     "TD_RecordDisturbances",
+     "TD_ReportToHMI"
+    ]
+   },
+   {
+    "parent": "REF_ProtectEarthFault",
+    "op": "AND",
+    "children": [
+     "REF_DetectEarthFault",
+     "REF_ReportToHMI"
+    ]
+   },
+   {
+    "parent": "BB_ProtectBus",
+    "op": "AND",
+    "children": [
+     "BB_SelectiveTrip",
+     "BB_CheckFeature",
+     "BB_CTSupervision",
+     "BB_ReportToHMI"
+    ]
+   },
+   {
+    "parent": "HMI_ControlSuperviseStation",
+    "op": "AND",
+    "children": [
+     "HMI_SelectBeforeExecute",
+     "HMI_DisplaySLD",
+     "HMI_EventList",
+     "HMI_AlarmList",
+     "HMI_PrintRecords",
+     "HMI_IntegrateIEDs",
+     "HMI_MonitorAuxiliaries",
+     "HMI_UserAuthority",
+     "HMI_SystemSupervision"
+    ]
+   },
+   {
+    "parent": "DR_AnalyseDisturbances",
+    "op": "AND",
+    "children": [
+     "DR_CollectDisturbanceFiles",
+     "DR_ManageNetwork"
+    ],
+    "flagged": "unsupported",
+    "flag_why": "The extraction marked this as inferred rather than quoted, and the audit confirms no sentence states it. The NMS manages the network's communication devices and only happens to run on the DR work station; nothing in the document says it helps analyse disturbance or fault records."
+   },
+   {
+    "parent": "GW_LinkControlCentres",
+    "op": "AND",
+    "children": [
+     "GW_TransmitData",
+     "GW_ForwardCommands",
+     "GW_IntegrateIEDs",
+     "GW_SyncTime"
+    ]
+   },
+   {
+    "parent": "GW_SyncTime",
+    "op": "OR",
+    "children": [
+     "GW_SyncFromGPS",
+     "GW_SyncFromMaster"
+    ]
+   },
+   {
+    "parent": "SW_CarryLANTraffic",
+    "op": "AND",
+    "children": [
+     "SW_RedundantPRP",
+     "SW_AlarmFailures"
+    ]
+   },
+   {
+    "parent": "GPS_SyncTime",
+    "op": "AND",
+    "children": [
+     "GPS_ReceiveUTC",
+     "GPS_DistributeTime"
+    ]
+   },
+   {
+    "parent": "Inv_SupplySCADAPower",
+    "op": "AND",
+    "children": [
+     "Inv_AutoChangeover",
+     "Inv_DrawBattery"
+    ]
+   },
+   {
+    "parent": "RCC_RemoteControlMonitor",
+    "op": "AND",
+    "children": [
+     "RCC_IssueRemoteCommands",
+     "RCC_ReceiveStationData",
+     "RCC_SendTimeSync"
+    ]
+   }
+  ],
+  "deps": [
+   {
+    "from": "BCU_InterfaceStationHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "BCPU_InterfaceStationHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "Dist_ReportToHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "OC_ReportToHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "TD_ReportToHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "REF_ReportToHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "BB_ReportToHMI",
+    "to": "HMI_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "BCU_InterfaceGateway",
+    "to": "GW_IntegrateIEDs",
+    "mult": "1..*",
+    "demand": null
+   },
+   {
+    "from": "BCU_InterfaceStationHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "BCPU_InterfaceStationHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "Dist_ReportToHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "OC_ReportToHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "TD_ReportToHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "REF_ReportToHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "BB_ReportToHMI",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "HMI_IntegrateIEDs",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "HMI_DisplaySLD",
+    "to": "BCU_AcquireData",
+    "mult": "*..*"
+   },
+   {
+    "from": "HMI_DisplaySLD",
+    "to": "BCPU_Measure",
+    "mult": "*..*",
+    "flagged": "unsupported",
+    "flag_why": "The document lets a multifunction meter supply 33 kV measurements if the BCPU does not, so the HMI display is never made to depend on the BCPU's measurement function specifically."
+   },
+   {
+    "from": "HMI_MonitorAuxiliaries",
+    "to": "Aux_MonitorAuxiliaries",
+    "mult": "*..*"
+   },
+   {
+    "from": "HMI_PrintRecords",
+    "to": "Prn_PrintEventsReports",
+    "mult": "1..*"
+   },
+   {
+    "from": "HMI_EventList",
+    "to": "GPS_SyncTime",
+    "mult": "1..*",
+    "flagged": "unsupported",
+    "flag_why": "The document requires 1 ms time tagging and requires GPS to be provided, but it never says the event list cannot be kept without GPS. The link is inferred, not stated."
+   },
+   {
+    "from": "BCU_RecordEvents",
+    "to": "GPS_SyncTime",
+    "mult": "1..*",
+    "flagged": "unsupported",
+    "flag_why": "The sentence only lists the BCU's time synchronisation inputs. Nothing says the BCU cannot record events without the GPS equipment."
+   },
+   {
+    "from": "GW_SyncFromGPS",
+    "to": "GPS_SyncTime",
+    "mult": "1..*"
+   },
+   {
+    "from": "GW_SyncFromMaster",
+    "to": "RCC_SendTimeSync",
+    "mult": "1..*"
+   },
+   {
+    "from": "GW_TransmitData",
+    "to": "BCU_AcquireData",
+    "mult": "*..*"
+   },
+   {
+    "from": "GW_TransmitData",
+    "to": "SW_CarryLANTraffic",
+    "mult": "1..*"
+   },
+   {
+    "from": "RCC_IssueRemoteCommands",
+    "to": "GW_ForwardCommands",
+    "mult": "1..*"
+   },
+   {
+    "from": "RCC_ReceiveStationData",
+    "to": "GW_TransmitData",
+    "mult": "1..*"
+   },
+   {
+    "from": "Dist_CarrierAidedScheme",
+    "to": "PLCC_Teleprotection",
+    "mult": "1..*"
+   },
+   {
+    "from": "DR_CollectDisturbanceFiles",
+    "to": "Dist_RecordFaults",
+    "mult": "*..*"
+   },
+   {
+    "from": "DR_CollectDisturbanceFiles",
+    "to": "OC_RecordFaults",
+    "mult": "*..*"
+   },
+   {
+    "from": "DR_CollectDisturbanceFiles",
+    "to": "TD_RecordDisturbances",
+    "mult": "*..*"
+   },
+   {
+    "from": "HMI_ControlSuperviseStation",
+    "to": "Inv_SupplySCADAPower",
+    "mult": "1..*"
+   },
+   {
+    "from": "DR_AnalyseDisturbances",
+    "to": "Inv_SupplySCADAPower",
+    "mult": "1..*"
+   },
+   {
+    "from": "GW_LinkControlCentres",
+    "to": "Inv_SupplySCADAPower",
+    "mult": "1..*"
+   },
+   {
+    "from": "Prn_PrintEventsReports",
+    "to": "Inv_SupplySCADAPower",
+    "mult": "1..*"
+   },
+   {
+    "from": "Inv_DrawBattery",
+    "to": "Bat_StoreBackupEnergy",
+    "mult": "1..*"
+   },
+   {
+    "from": "GW_TransmitData",
+    "to": "Aux_MonitorAuxiliaries",
+    "mult": "*..*",
+    "demand": null,
+    "added": true
+   },
+   {
+    "from": "HMI_EventList",
+    "to": "BCU_AcquireData",
+    "mult": "*..*",
+    "demand": null,
+    "added": true
+   },
+   {
+    "from": "HMI_SystemSupervision",
+    "to": "SW_AlarmFailures",
+    "mult": "*..*",
+    "demand": null,
+    "added": true
+   },
+   {
+    "from": "BCU_CarrierSupervision",
+    "to": "PLCC_Teleprotection",
+    "mult": "1..*",
+    "demand": null,
+    "added": true,
+    "flagged": "unsupported",
+    "flag_why": "The PLCC clause only gives the GOOSE protocol for the BCU and PLCC link, and PLCC is optional, so the document never says carrier supervision fails without tele-protection signalling."
+   },
+   {
+    "from": "GW_ForwardCommands",
+    "to": "BCU_ExecuteCommands",
+    "mult": "*..*",
+    "demand": null,
+    "added": true,
+    "flagged": "unsupported",
+    "flag_why": "These passages describe the interface between gateway and BCU, and the stated need runs the other way, since the BCU needs the gateway for remote control. Nothing says the gateway cannot forward commands unless BCUs execute them."
+   }
+  ]
+ },
+ "trace": {
+  "actors": {
+   "BayControlUnit": "One No. Bay level unit shall be provided for supervision and control of each 400, 220 and 132 KV bay (a bay comprises of one circuit breaker and associated disconnectors, earth switches, instrument transformers etc).",
+   "BayControlProtectionUnit": "Each bay shall be provided with on Bay controller & protection Unit (BCPU).",
+   "DistanceRelay": "The line bay shall have one Bay controller Unit (BCU), Two distance protection, one backup directional over Current & earth fault relay.",
+   "OvercurrentEarthFaultRelay": "Composite numerical directional Over current 2 sets",
+   "TransformerDifferentialRelay": "The transformer bay shall have Bay controller Unit (BCU), Two differential protection, dedicated REF protection and one backup directional over Current & earth fault relay.",
+   "REFRelay": "Numerical Restricted earth fault 2 set 1 set 1 set protection (high impedance with Stabilising resistor & metrosil)",
+   "BusBarRelay": "The overall scheme shall be engineered so as to ensure that operation of any one out of two schemes connected to main faulty bus shall result in tripping of the same.",
+   "StationHMI": "The contractor shall provide redundant station HMI in hot standby mode.",
+   "DRWorkStation": "The contractor shall provide three display units, one for station HMI, one for redundant HMI and one for DR work station.",
+   "Gateway": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA.",
+   "EthernetSwitch": "The bidder shall provide the redundant switched optical Ethernet communication infrastructure for SAS.",
+   "GPSTimeSync": "The GPS time synchronizing signal for the synchronization of the entire system shall be provided.",
+   "Printer": "It shall be laser jet color printer & the printing operation shall be quiet with a noise level of less than 55 dB suitable for location in the control room.",
+   "UPSInverter": "There must be redundant Inverter to feed power in case of one inverter fails.",
+   "BatterySet": "One battery set will be common for both the inverters.",
+   "PLCCEquipment": "PLCC panels /end equipment of OPGW fortele-protection features are to be installed in Carrier Room near Control Room.",
+   "AuxiliaryIED": "Separate BCU / RTU for station auxiliaries shall be provided.",
+   "RemoteControlCentre": "The proposed Gateway shall have the capability to support simultaneous communications with two or more independent remote master (redundant) stations."
+  },
+  "goals": {
+   "BCU_ControlBay": "They shall perform all bay related functions, such as control commands, bay interlocking, data acquisition, data storage, event recording and shall provide inputs for status indication and outputs for commands.",
+   "BCU_ExecuteCommands": "Execution of the command when the conditions of interlocks, synchro-check or other conditions are met.",
+   "BCU_Interlock": "All bay level interlocks are to be incorporated in the Bay level unit so as to permit control from the Bay level unit/ local bay mimic panel, with all bay interlocks in place, during maintenance and commissioning or in case of contingencies when the Station HMI is out of service.",
+   "BCU_AcquireData": "The bay unit shall acquire and process all data for the bay (Equipment status, fault indications, measured values, alarms etc.) and transmit these to the other devices in sub-station automation system.",
+   "BCU_RecordEvents": "Each IED should contain an event recorder capable of storing at least 200 time-tagged events.",
+   "BCU_TripCircuitSupervision": "The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit.",
+   "BCU_InterfaceStationHMI": "o. Interface to the station HMI.",
+   "BCU_InterfaceGateway": "Should interface with Gateway for Remote Control facility",
+   "BCU_BayTypeFunction": "implied: each bay type assigns a different extra function to the BCU (carrier supervision for line bays, automatic voltage regulation for transformer bays, station DC regulation for tie/bus coupler bays)",
+   "BCU_CarrierSupervision": "The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit.",
+   "BCU_AutoVoltageRegulation": "The trip circuit supervision, electrical reset of the tripping relays & Automatic voltage regulation function will be performed by Bay Controller Unit.",
+   "BCU_StationDCRegulation": "The trip circuit supervision, electrical reset of the tripping relays & station DC regulation function will be performed by Bay Controller Unit.",
+   "BCPU_ProtectControlBay": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration.",
+   "BCPU_Protect": "The BCPU should be capable of following feeder protection functions.",
+   "BCPU_CurrentProtection": "Current protection ( 50/50N,51/51N,67/67N & 64) ,",
+   "BCPU_VoltageProtection": "Voltage protection (59,27).",
+   "BCPU_FrequencyProtection": "Frequency protection (81 U, 81O,81R)",
+   "BCPU_PowerProtection": "Power protection.",
+   "BCPU_Measure": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration.",
+   "BCPU_Control": "The IEC 61850 Bay Control & Protection Unit (BCPU) shall be provided for control, monitoring, I/O processing and protection.",
+   "BCPU_Record": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration.",
+   "BCPU_InterfaceStationHMI": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration.",
+   "Dist_ProtectLine": "The line protection relays shall protect the line and clear faults on line in the shortest possible time with reliability, selectivity and full sensitivity to all types of line fault.",
+   "Dist_DetectFault": "Provide protection for the transmission line from all types of faults-phase to earth faults as well as multiphase faults.",
+   "Dist_HighSpeedTrip": "In case the carrier channel fails, one out of the non-carrier based schemes cited above should come into operation automatically to ensure high speed and simultaneous opening of breakers at both ends of the line.",
+   "Dist_CarrierAidedScheme": "Carrier aided scheme options such as permissive under reach, over reach, & blocking and non-carrier aided schemes of zone 1 extension and Loss of load accelerated tripping schemes shall be available as standard.",
+   "Dist_NonCarrierScheme": "Carrier aided scheme options such as permissive under reach, over reach, & blocking and non-carrier aided schemes of zone 1 extension and Loss of load accelerated tripping schemes shall be available as standard.",
+   "Dist_AutoReclose": "The relay shall have a built-in auto-reclose function with facilities for single pole / three pole / single and three pole tripping.",
+   "Dist_PowerSwingBlock": "The line protection IED should have power swing blocking feature, with facilities for :",
+   "Dist_RecordFaults": "Records containing discrete data on the last five faults shall be made available.",
+   "Dist_ReportToHMI": "Between protection relays and HMI center, the communication protocol is IEC- 61850.",
+   "OC_BackupProtect": "On detection of a fault, the relay will start, trip the circuit breaker, provide alarms, record fault data, etc., in accordance with the application and the configured relay functions.",
+   "OC_Overcurrent": "Three independent stages are available either for phase and earth fault protection.",
+   "OC_Directional": "Each of the three-phase overcurrent stages & earth fault stages can be independently configured as directional protection and with specific characteristic angle (RCA) and boundaries as per IEC, IEEE/ANSI,IS .",
+   "OC_BreakerFailure": "The circuit breaker failure verifies the effective opening of the CB by a dedicated undercurrent threshold.",
+   "OC_RecordFaults": "On detection of a fault, the relay will start, trip the circuit breaker, provide alarms, record fault data, etc., in accordance with the application and the configured relay functions.",
+   "OC_ReportToHMI": "Between protection relays and HMI center, the communication protocol is IEC- 61850.",
+   "TD_ProtectTransformer": "The offered relay must be suitable providing complete protection for 2 winding transformer, 3 winding transformer and auto transformer",
+   "TD_BiasedDifferential": "The relay shall be biased differential protection with triple slope tripping characteristics with faulty phase identification / indication.",
+   "TD_InrushStability": "Shall be stable during magnetizing inrush and over fluxing conditions.",
+   "TD_Overfluxing": "The relay shall over fluxing protection Volts/Hertz protection to the transformers protected.",
+   "TD_RecordDisturbances": "For differential protection relay, the disturbance recorder must have capability to capture at least 15 analogue channels and 30 digital channels.",
+   "TD_ReportToHMI": "Between protection relays and HMI center, the communication protocol is IEC- 61850.",
+   "REF_ProtectEarthFault": "This function should be provided to maximise the sensitivity of the protection of earth faults.",
+   "REF_DetectEarthFault": "The REF function should be selected separately for each winding and programmable as either high or low impedance.",
+   "REF_ReportToHMI": "Between protection relays and HMI center, the communication protocol is IEC- 61850.",
+   "BB_ProtectBus": "Bus bar protection schemes shall be provided for each main and transfer bus of 400 KV and 200 KV provided in the switch yard.",
+   "BB_SelectiveTrip": "Operate selectively for each busbar.",
+   "BB_CheckFeature": "Incorporate a check feature.",
+   "BB_CTSupervision": "Incorporate continuous supervision for CT secondary against any possible open circuit and if it occurs, shall render the relevant zone of protection inoperative and initiate alarm.",
+   "BB_ReportToHMI": "Note: Dedicated Bus-Bar protection for 400 KV system, which shall also to be connected to SAS.",
+   "HMI_ControlSuperviseStation": "At station level, the entire station shall be controlled and supervised from the station HMI.",
+   "HMI_SelectBeforeExecute": "In order to ensure a high degree of security against undesired operation, a \"selectbefore-execute\" command procedure shall be provided.",
+   "HMI_DisplaySLD": "Every detected change of position shall be immediately displayed in the single-line diagram on the station HMI screen, recorded in the event list and a hard copy printout shall be produced.",
+   "HMI_EventList": "The events shall be registered in a chronological event list in which the type of event and its time of occurrence are specified.",
+   "HMI_AlarmList": "Faults and errors occurring in the substation shall be listed in an alarm list and shall be immediately transmitted to the control centre.",
+   "HMI_PrintRecords": "All, or a freely selectable group of events and alarms shall also be printed out on an event printer.",
+   "HMI_IntegrateIEDs": "It must support the data (to be calculated during detailed Engineering and also considering the future scope) points and integration of 200 IEDs for 400/220 KV SS & 220/132/33 KV SS and 100 IED‟s for 220/33 KV & 132/33 KV SS in single ring.",
+   "HMI_MonitorAuxiliaries": "The SAS shall also monitor the status of sub-station auxiliaries.",
+   "HMI_UserAuthority": "Only the system administrator shall be able to add/remove users and change access rights.",
+   "HMI_SystemSupervision": "The SAS system shall be comprehensively self-monitored such that faults are immediately indicated to the operator, possibly before they develop into serious situations.",
+   "DR_AnalyseDisturbances": "The PC-based work station shall have necessary software to evaluate all the required information for proper fault analysis.",
+   "DR_CollectDisturbanceFiles": "All recorded data from the IEDs with integrated disturbance recorder as well as dedicated disturbance recording systems shall be automatically uploaded (event triggered or once per day) to a dedicated computer and be stored on the hard disc.",
+   "DR_ManageNetwork": "The NMS shall monitor all the devices in the SAS and report if there is any fault in the monitored devices.",
+   "GW_LinkControlCentres": "The communication gateways shall facilitate the information flow to remote control centres & Load despatch Centre.",
+   "GW_TransmitData": "(a) Redundant link for data transmission to MCC/RCC/SLDC on IEC 104.",
+   "GW_ForwardCommands": "Software of Gateway should be suitable for controlling s/s remotely.",
+   "GW_IntegrateIEDs": "It must (SCADA) support to integrate at least 250 IEDs in single ring.",
+   "GW_SyncTime": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "GW_SyncFromGPS": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "GW_SyncFromMaster": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "SW_CarryLANTraffic": "Substation LAN data exchange is to be realized using IEC 61850 standard having minimum speed of 100 mbps with a redundant managed switched Ethernet communication infrastructure having priority tagging.",
+   "SW_RedundantPRP": "The communication shall be made in 1+1 mode, including the links between individual bay IEDs to switch in PRP mode, such that failure of one set of fiber/Ethernet link shall not affect the normal operation of the SAS.",
+   "SW_AlarmFailures": "Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator.",
+   "GPS_SyncTime": "A time accuracy of 1ms shall be achieved for all the devices within SAS.",
+   "GPS_ReceiveUTC": "The Bidder shall offer necessary time synchronisation equipment complete in all respects including antenna, all cables, processing equipment etc. required to receive co-ordinated universal time (UTC), transmitted through GEO Positioning Satellite System (GPS).",
+   "GPS_DistributeTime": "The time synchronising system should be compatible for synchronisation with event loggers, disturbance recorders, relays, computer systems and all other equipment provided in the protection, control and metering system of the substation wherever required.",
+   "Prn_PrintEventsReports": "Following printouts shall be available from the printer and shall be printed on demand:",
+   "Inv_SupplySCADAPower": "Inverter of suitable capacity shall be provided for station HMIs, DR work station, Gateways and its peripheral devices e.g. printers etc.",
+   "Inv_AutoChangeover": "In case of failure of one Inverter supply should automatically switched over to second one.",
+   "Inv_DrawBattery": "An arrangement should be made such that it should be always connected with the inverter which provides load to SCADA equipment.",
+   "Bat_StoreBackupEnergy": "Redundant ,SCADA Compatible, Output: 230 V Stabilized AC with 30 X 12V, 26 AH battery set ,Capable of handling all SCADA equipment containing HMI PCs, DR Work station, Gateways, modems, all Printers, etc. installed in C/R.",
+   "PLCC_Teleprotection": "Yards‟ IED should communicate with PLCC /end equipment of OPGW panels through GOOSE commands.",
+   "Aux_MonitorAuxiliaries": "The status and control of auxiliaries shall be done through separate one or more IED and all alarm and analogue values shall be monitored and recorded through this IED.",
+   "RCC_RemoteControlMonitor": "Remote control and monitoring of the substation shall be from Main Sub Station i. e. Master Control Centre through OPGW communication link unless specified otherwise.",
+   "RCC_IssueRemoteCommands": "The substation automation system shall simultaneously respond to independent scans and commands from employer's control centers.",
+   "RCC_ReceiveStationData": "The SAS shall also allow all necessary RTU data transfer to SLDC main RTU system.",
+   "RCC_SendTimeSync": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol."
+  },
+  "decomp": {
+   "BCU_ControlBay": "They shall perform all bay related functions, such as control commands, bay interlocking, data acquisition, data storage, event recording and shall provide inputs for status indication and outputs for commands.",
+   "BCU_BayTypeFunction": "implied: the line, transformer and tie/bus coupler bay clauses each give the BCU a different one of these functions",
+   "BCPU_ProtectControlBay": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration.",
+   "BCPU_Protect": "The BCPU should be capable of following feeder protection functions.",
+   "Dist_ProtectLine": "implied: collected from the 4.2.2 Distance Protection Relay requirements",
+   "Dist_HighSpeedTrip": "In case the carrier channel fails, one out of the non-carrier based schemes cited above should come into operation automatically to ensure high speed and simultaneous opening of breakers at both ends of the line.",
+   "OC_BackupProtect": "implied: collected from 4.2.4 BACKUP RELAYS functional description",
+   "TD_ProtectTransformer": "implied: collected from 4.2.2 Numerical transformer differential relay requirements",
+   "REF_ProtectEarthFault": "implied: REF function plus IEC 61850 connection required of all relays",
+   "BB_ProtectBus": "Each bus-bar protection scheme shall:",
+   "HMI_ControlSuperviseStation": "implied: collected from XII.B System level functions and iv. Substation HMI",
+   "DR_AnalyseDisturbances": "implied: disturbance file transfer (XII.6.B.d) and NMS loaded in DR work-station (XVII.1.e)",
+   "GW_LinkControlCentres": "implied: collected from XIII Gateway requirements",
+   "GW_SyncTime": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "SW_CarryLANTraffic": "Data exchange is to be realized using IEC 61850 protocol with a redundant managed switched Ethernet communication infrastructure.",
+   "GPS_SyncTime": "implied: GPS clause 4.2.6",
+   "Inv_SupplySCADAPower": "implied: XV and XX power supply clauses",
+   "RCC_RemoteControlMonitor": "implied: remote control and data reception by MCC/RCC/SLDC; time sync from the master is an option of the gateway clause, see notes"
+  },
+  "deps": {
+   "BCU_InterfaceStationHMI -> HMI_IntegrateIEDs": "Between bay level control units and HMI center, the acceptable communication protocol is IEC-61850. (demand implied: the HMI capacity is stated as a number of IEDs, so each IED takes one unit)",
+   "BCPU_InterfaceStationHMI -> HMI_IntegrateIEDs": "The unit should be capable of protection, measurement, control & record and shall have IEC 61850 protocols for full system integration. (demand implied: one IED = one unit of integration capacity)",
+   "Dist_ReportToHMI -> HMI_IntegrateIEDs": "Between protection relays and HMI center, the communication protocol is IEC- 61850. (demand implied: one IED = one unit)",
+   "OC_ReportToHMI -> HMI_IntegrateIEDs": "Between protection relays and HMI center, the communication protocol is IEC- 61850. (demand implied: one IED = one unit)",
+   "TD_ReportToHMI -> HMI_IntegrateIEDs": "Between protection relays and HMI center, the communication protocol is IEC- 61850. (demand implied: one IED = one unit)",
+   "REF_ReportToHMI -> HMI_IntegrateIEDs": "Between protection relays and HMI center, the communication protocol is IEC- 61850. (demand implied: one IED = one unit)",
+   "BB_ReportToHMI -> HMI_IntegrateIEDs": "Note: Dedicated Bus-Bar protection for 400 KV system, which shall also to be connected to SAS. (demand implied: one IED = one unit)",
+   "BCU_InterfaceGateway -> GW_IntegrateIEDs": "Should interface with Gateway for Remote Control facility (demand implied: gateway capacity is stated as a number of IEDs)",
+   "BCU_InterfaceStationHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "BCPU_InterfaceStationHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "Dist_ReportToHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "OC_ReportToHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "TD_ReportToHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "REF_ReportToHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "BB_ReportToHMI -> SW_CarryLANTraffic": "The Bay Control Unit (BCU), Bay Control Protection Unit (BCPU), protective relays etc. shall be connected to Ethernet Fiber Switch EFS through fiber optic /Ethernet cable with PRP (Parallel Redundancy Protocol) configuration (to be selected based on system design requirement).",
+   "HMI_IntegrateIEDs -> SW_CarryLANTraffic": "The station HMI & DR Work station should be located in Control Room building connecting bay level unit through optical cables /Ethernet cable for overall optimization in respect of cabling and control room building.",
+   "HMI_DisplaySLD -> BCU_AcquireData": "The bay unit shall acquire and process all data for the bay (Equipment status, fault indications, measured values, alarms etc.) and transmit these to the other devices in sub-station automation system.",
+   "HMI_DisplaySLD -> BCPU_Measure": "The measured values shall be displayed locally on the station HMI and in the control centre.",
+   "HMI_MonitorAuxiliaries -> Aux_MonitorAuxiliaries": "The status and control of auxiliaries shall be done through separate one or more IED and all alarm and analogue values shall be monitored and recorded through this IED.",
+   "HMI_PrintRecords -> Prn_PrintEventsReports": "All, or a freely selectable group of events and alarms shall also be printed out on an event printer.",
+   "HMI_EventList -> GPS_SyncTime": "implied: \"The alarms and events shall be time-tagged with a time resolution of 1 ms.\" combined with \"The GPS time synchronizing signal for the synchronization of the entire system shall be provided.\"",
+   "BCU_RecordEvents -> GPS_SyncTime": "Time synchronisation : External Time Synchronization from IRIG B BNC plug, Amplitude modulated/ Ethernet SNTP Time Server (<1ms accuracy)",
+   "GW_SyncFromGPS -> GPS_SyncTime": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "GW_SyncFromMaster -> RCC_SendTimeSync": "Gateway shall be able to receive time synchronize packets from the master station over IEC-60870-5-104 protocol or from the slave clock provided in the respective substation on SNTP Protocol.",
+   "GW_TransmitData -> BCU_AcquireData": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA.",
+   "GW_TransmitData -> SW_CarryLANTraffic": "j) Communication ports shall supported PRP onboard for IED communication.",
+   "RCC_IssueRemoteCommands -> GW_ForwardCommands": "The offered SAS shall support remote control and monitoring from Master Control Center via gateway.",
+   "RCC_ReceiveStationData -> GW_TransmitData": "The communication gateways shall facilitate the information flow to remote control centres & Load despatch Centre.",
+   "Dist_CarrierAidedScheme -> PLCC_Teleprotection": "PLCC panels /end equipment of OPGW fortele-protection features are to be installed in Carrier Room near Control Room.",
+   "DR_CollectDisturbanceFiles -> Dist_RecordFaults": "All recorded data from the IEDs with integrated disturbance recorder as well as dedicated disturbance recording systems shall be automatically uploaded (event triggered or once per day) to a dedicated computer and be stored on the hard disc.",
+   "DR_CollectDisturbanceFiles -> OC_RecordFaults": "All recorded data from the IEDs with integrated disturbance recorder as well as dedicated disturbance recording systems shall be automatically uploaded (event triggered or once per day) to a dedicated computer and be stored on the hard disc.",
+   "DR_CollectDisturbanceFiles -> TD_RecordDisturbances": "All recorded data from the IEDs with integrated disturbance recorder as well as dedicated disturbance recording systems shall be automatically uploaded (event triggered or once per day) to a dedicated computer and be stored on the hard disc.",
+   "HMI_ControlSuperviseStation -> Inv_SupplySCADAPower": "Inverter of suitable capacity shall be provided for station HMIs, DR work station, Gateways and its peripheral devices e.g. printers etc.",
+   "DR_AnalyseDisturbances -> Inv_SupplySCADAPower": "Inverter of suitable capacity shall be provided for station HMIs, DR work station, Gateways and its peripheral devices e.g. printers etc.",
+   "GW_LinkControlCentres -> Inv_SupplySCADAPower": "Inverter of suitable capacity shall be provided for station HMIs, DR work station, Gateways and its peripheral devices e.g. printers etc.",
+   "Prn_PrintEventsReports -> Inv_SupplySCADAPower": "Inverter of suitable capacity shall be provided for station HMIs, DR work station, Gateways and its peripheral devices e.g. printers etc.",
+   "Inv_DrawBattery -> Bat_StoreBackupEnergy": "One battery set will be common for both the inverters.",
+   "GW_TransmitData -> Aux_MonitorAuxiliaries": "Gateway (RTU) Software of Gateway should be suitable for controlling s/s remotely and sending station monitoring data and station Auxiliary data. ... The status and control of auxiliaries shall be done through separate one or more IED and all alarm and analogue values shall be monitored and recorded through this IED.",
+   "HMI_EventList -> BCU_AcquireData": "Events and alarms are generated either by the switchgear, by the control IEDs, or by the station level unit. They shall be recorded in an event list in the station HMI. ... The bay unit shall acquire and process all data for the bay (Equipment status, fault indications, measured values, alarms etc.) and transmit these to the other devices in sub-station automation system.",
+   "HMI_SystemSupervision -> SW_AlarmFailures": "Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator. ... This display shall cover the status of the entire substation including all switchgear, IEDs, communication infrastructure and remote communication links",
+   "BCU_CarrierSupervision -> PLCC_Teleprotection": "The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit. ... The PLCC panels' status, Inter-tripping signals exchange between BCU and PLCC panel BCU should work on IEC 61850 protocols through GOOSE concept.",
+   "GW_ForwardCommands -> BCU_ExecuteCommands": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA. ... Gateway support :Should interface with Gateway for Remote Control facility ... this shall receive the operation commands from station HMI and control centre."
+  },
+  "notes": [
+   "TIME UNIT: every duration and deadline is in SECONDS. No goal duration is filled in. The figures the text gives are response-time upper limits, update periods or test periods, not durations once prerequisites are met. Examples: analogue values updated every 2 s, command execute < 1 s, display of binary change < 0.5 s, 50 simultaneous alarms reported in max 5 s, 100-hour integrated system test, 1000-hour availability test. A reviewer may want some of these as deadlines.",
+   "DEADLINES: BusBarRelay deadline 0.015 s comes from 'maximum operating time up to trip impulse to trip relay for all types of faults of 15 milli seconds at 5 times setting value'. TransformerDifferentialRelay deadline 0.03 s comes from 'Its operating time shall not exceed 30 ms at 5 times rated current'. Both hold only at the stated fault level. DistanceRelay deadline is left null because the limit depends on SIR and line end (40/60 ms for SIR 0.01-4, 45/65 ms for SIR 4-15).",
+   "The fault clearing time clause says 'One millisecond for all electrical elements...'. That is physically implausible and probably a typo for a larger figure, so it was not used as a deadline.",
+   "PER-BAY vs PER-STATION COUNTS: the relay hi values (DistanceRelay 2, TransformerDifferentialRelay 2, REFRelay 2, OvercurrentEarthFaultRelay 2, BusBarRelay 2) are counts PER BAY, PER TRANSFORMER PANEL or PER BUS, not per substation. The number of bays is only in the SLDs, which are not attached. The station-wide count is therefore unknown. A per-bay sub-model may suit the solver better.",
+   "Specifically: 400 kV and 220 kV line bays have two distance relays (Main-I and Main-II), 132 kV has one, and 33 kV uses the BCPU. Transformers have two differential relays for 400 kV and 220/132 kV, one for 220/33 kV and 132 kV. OC/EF is one per bay but '2 sets' in the bus sectionaliser panel, which is where hi=2 comes from. REF is '2 set' for the 400/220 HV panel and 1 elsewhere.",
+   "BayControlUnit and BayControlProtectionUnit hi=1 is NOT a real maximum. The text gives one per bay, and the number of bays is not stated (hi_stated=false). The 200/100/250 IED figures are integration capacities, not BCU counts.",
+   "BCU lo=1 because every listed substation type has 400/220/132 kV bays. BCPU lo=0 because a 400/220/132 kV substation has no 33 kV bays. TransformerDifferentialRelay, REFRelay and DistanceRelay lo=1 on the same reasoning (every listed substation type has transformer and line bays). These are my reading, not stated.",
+   "BusBarRelay lo=0: bus-bar protection is 'Not required' for 132 kV and 33 kV, so a 132/33 kV substation has none.",
+   "BUS-BAR CONTRADICTION: 4.2.5 says tripping needs 'operation of both main and check features', but 4.2.5(a) says 'operation of any one out of two schemes connected to main faulty bus shall result in tripping'. Only one scheme is needed for the transfer bus. Also '200 KV' in 4.2.5 is presumably 220 kV.",
+   "CAPACITIES: StationHMI capacity 200 is from 'integration of 200 IEDs for 400/220 KV SS & 220/132/33 KV SS and 100 IED‟s for 220/33 KV & 132/33 KV SS'. Use 100 for 220/33 and 132/33 substations. Gateway capacity 250 is from 'at least 250 IEDs in single ring'. Both are minimum figures ('at least', 'must support'). Demand 1 per IED on the IED-to-HMI/gateway dependencies is my inference that an IED counts as one unit; the text does not say this literally.",
+   "Relay capacity 4 is from 'The offered relay must support at least 4 no's or more of 61850 clients'. Its partner demand (how many client slots each HMI/gateway/DR station uses) is NOT stated, so this capacity pairs with nothing. Modelling it would need a dependency from clients to relays, which would form a cycle with the IED-to-HMI dependency I chose.",
+   "Ethernet switch capacity is NOT filled in. The text gives 'One set of switches ... all IEDs of one bay of 400KV/220KV, all of IED 2 bays 132kV and for 33kV multiple bays(4 bays)', a capacity in bays that varies by voltage level. Switch hi is also unstated, and '100% spare capacity' is noted but not modelled.",
+   "Other unmodelled numbers: web access 'support up to 5 web client' (user sessions, not actors), 'support up to 4 high resolution screen', 'maximum of 10 trends per screen', IED event storage 200 / BCU 'up to 2000 200' (garbled), BCU 24-hour data storage, HMI 30-day storage, inverter 3 kVA, availability 99.98% vs 99.9% (the two clauses conflict), processor load ≤30% / 40% / 60% free time, network 50% spare, GPS 'six output ports', 1 ms time accuracy, gateway clock ±5 ppm.",
+   "CONTROL PRIORITY: commands may come from exactly one control level at a time (local switch, BCU, HMI, RCC), with priority to the lowest enabled level. That is a mutual exclusion across four actors/places, which XOR (exactly two children) and dependencies cannot express. It is not modelled.",
+   "HMI lo=1, but the text says bay-level control must still work 'in case of contingencies when the Station HMI is out of service'. Bay control (BCU) therefore does not depend on the HMI, and no BCU-to-HMI command dependency was added. Station-level supervision does need at least one HMI.",
+   "Gateway time sync is modelled as an OR between the substation GPS/SNTP clock and the master station. Clause XIII(a) also lists 'direct GPS clock connectivity, through SNTP server'. I put RCC_SendTimeSync under the RCC root AND, but the text only says the gateway can receive it. A reviewer may want it optional.",
+   "RemoteControlCentre covers MCC, RCC, NCC/Network Control Centre, SLDC and DCC as one kind of remote master. lo=0 because the text requires the ability to 'independently run slave S/S'. hi=2 is my reading of 'two or more independent remote master (redundant) stations', which states no maximum.",
+   "Gateway hi=2 is my reading: Gateway (RCC) and Gateway (RTU) are named separately, and 'communication gateways' is plural. No count is stated. Processor, power supply and communication redundancy are inside one rack.",
+   "Printer lo=0: printouts are required on every position change, but 'Failure of the printer shall be indicated in the Station HMI' implies the system keeps running without it. Event printer, hard copy printer and laser jet colour printer are merged into Printer.",
+   "PLCCEquipment lo=0: 'PLCC (If required & specifically asked for in the tender)'. It is supplied by OPTCL, not the contractor. The distance relay's non-carrier scheme is the fallback when the carrier fails, which is why the carrier dependency sits under an OR.",
+   "The BCU bay-specific functions (carrier supervision, AVR, station DC regulation) are modelled as OR because each bay type has one of them. Strictly, the correct one depends on bay type, which this notation cannot condition on.",
+   "DR work station hi=1 is inferred from the three display units (one for the DR work station). The 'dedicated computer' for disturbance files and the 'dedicated monitoring computer' are assumed to be the DR work station.",
+   "CANDIDATES MERGED INTO ACTORS: Operator work station (main & standby), HMI view node, Station HMI -> StationHMI. Numerical protection relay is split into DistanceRelay, OvercurrentEarthFaultRelay, TransformerDifferentialRelay, REFRelay and BusBarRelay. Bus-bar protection and Bus-bar differential relay -> BusBarRelay. Transformer REF relay -> REFRelay. Feeder management relay -> treated as the 33 kV protection function, see BCPU (unclear whether it is a separate device). Intelligent electronic device (IED) -> generic term split across BCU/BCPU/relays. Communication gateway, Remote transmission unit, RTU (for SLDC) -> Gateway. RTU for station auxiliaries -> AuxiliaryIED. Ethernet fiber switch, Ethernet switch, Redundant managed switched Ethernet LAN -> EthernetSwitch. GPS time synchronization equipment, GPS antenna, SNTP server, Slave clock, Time display unit -> GPSTimeSync. UPS and Inverter -> UPSInverter. Battery set -> BatterySet. PLCC panel/end equipment and OPGW terminal equipment -> PLCCEquipment. DR work station, Dedicated computer for disturbance files, Monitoring computer -> DRWorkStation. Event printer, Hard copy printer, Laser jet colour printer, Printer -> Printer.",
+   "CANDIDATES THAT ARE FUNCTIONS OF ANOTHER ACTOR, not separate participants: Disturbance recorder, Event recorder, Event logger, Fault locator (inside relays/BCU per the spec; a separate disturbance recorder or fault locator is required only 'if not available' in the relays). Voltage relay, Over flux & frequency relay, Under frequency relay (built into OC/EF or main relays per the tables: 'if not available in the main-I& II and Back-up protection relay'). Firewall (security function). Network management system software, HMI software, Gateway software, Application software, Fault data analysis software, Relay configuration tool, Antivirus software (software of the HMI/DR/gateway/relays, not separate participants).",
+   "CANDIDATES EXCLUDED AS PROCESS PLANT being controlled rather than SAS participants: Switchgear, Circuit breaker, Disconnector/isolator, Earthing switch, OLTC, Autotransformer, Power transformer, Reactor, Capacitor bank, Bus bar, VT, CT, CVT, Transformer pumps and fans, Hydraulic pump/air compressor, Transformer protective devices (MOG, WTI, OTI, Buchholz, PRV, OSR), Auxiliary switch (NO/NC), Local control switch. These are things the SAS controls and supervises. Local control at apparatus level is one of the control positions, but its presence is not a condition for the SAS to function.",
+   "CANDIDATES EXCLUDED AS AUXILIARY / ELECTROMECHANICAL RELAYS AND PANEL ACCESSORIES whose count does not independently decide whether the SAS works (each is listed as '1 set' per panel in the tables): Electro-mechanical trip relay, Auxiliary relay, Lockout relay, Carrier receive lockout relay, Trip circuit supervision relay, DC/AC supply supervision relay, SCADA compatibility supervision relay, Electrical reset relay, Flag relay, CVT/VT selection relay, CT switching relay, Multitap auxiliary CT, Carrier in/out selector switch, Protection in/out switch ('at least six contacts' is a contact count), Timer, Stabilising resistor, Metrosil, Multifunction meter (optional alternative to BCPU measurement: 'may be provided ... if monitoring of measurement is not available in BCPU'), Annunciator (only for GIS signals over Modbus). A reviewer may want trip relays or trip circuit supervision modelled if trip paths are in scope.",
+   "CANDIDATES EXCLUDED AS PERIPHERALS, SUB-COMPONENTS OR MATERIALS: Engineering station (named once, no function that the system depends on), Large video screen/video wall, Display unit, VDU/TFT, Keyboard, Mouse/cursor positioning device, Speakers and microphone, IP video camera, Mass storage unit, Hard disk drive, DVD-ROM drive, Removable flash memory, Crypto chip, Processor, Power supply (module), Communication card/plug-in module, Rack-mount chassis, Cooling fan, Modem, Protocol converter ('may require'), Interface equipment, Router, Failover switch, Configuration control panel, Optical/Ethernet cable, Control cable, I/O module, Ethernet module, LC connector, Printed circuit board, LCD display and keypad, LED indicator, Watchdog contact, Analog transducer, PC/laptop (for parameterisation only), Input circuit breaker (inside the UPS).",
+   "CANDIDATES EXCLUDED AS PANEL HARDWARE, WIRING AND TOOLS: Relay panel, Control and relay (CR) panel, Simplex panel, Hinged rack, Relay kiosk, Local bay mimic panel, Terminal block/terminal board, Test terminal block, Test block, Test plug/test handle, Anti-vibration strip, Cable gland and shroud, Cable gland plate, Braided copper conductor, Ventilating louvre, Push button, Indicating lamp, Meters and recorders, Blanking plate, Supporting steel/anchor bolts, Internal wiring, Wiring gutters and troughs, Cable lug, Ferrule, Nuts/lock nuts/washers, Space heater, DC distribution board (DCDB), AC distribution board, MCB, HRC fuse, Fuse switch, DC illumination lamp, Earth bus, CFL tube light, Door operated switch, Socket outlet, Relay test kit, Hand tools. The DC supply from the DCDB feeds BCUs and relays, but the text gives no condition under which it is absent, so no dependency was added.",
+   "HUMAN ROLES not modelled: operators, system administrator, engineers, trainees, web clients. 'Operation shall be possible by only one operator at a time' constrains commands, not a headcount the system needs.",
+   "Qualifying, testing, training, documentation, guarantee and panel-construction sections define procurement and acceptance, not runtime goals. They were not modelled.",
+   "Merged dependencies to review: HMI_DisplaySLD depends on every BCU and every BCPU (*..*). Gateway data transmission depends on every BCU (*..*). DR file collection depends on every distance, OC and differential relay (*..*). If zero BCPUs are present, the *..* dependency on BCPU_Measure should hold vacuously; check that the solver treats it that way."
+  ]
+ },
+ "gaps": [
+  {
+   "actor": "PLCCEquipment",
+   "label": "PLCC panel / OPGW end equipment (tele-protection)",
+   "severity": "critical",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "PLCC panel / OPGW end equipment (tele-protection) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical distance protection relay (Main-I / Main-II), and the specification allows there to be none at all.",
+   "what_the_document_says": "nothing, the sentence gives only where the equipment is installed",
+   "note": "The sentence gives no count of PLCC equipment, so the bound is unknown.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "PLCC panels /end equipment of OPGW fortele-protection features are to be installed in Carrier Room near Control Room.",
+   "kind": "cardinality",
+   "rests_on": [
+    {
+     "why": "added-then-rejected",
+     "what": "BCU_CarrierSupervision -> PLCC_Teleprotection",
+     "note": "The extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: The PLCC clause only gives the GOOSE protocol for the BCU and PLCC link, and PLCC is optional, so the document never says carrier supervision fails without tele-protection signalling.",
+     "quote": "The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit. ... The PLCC panels' status, Inter-tripping signals exchange between BCU and PLCC panel BCU should work on IEC 61850 protocols through GOOSE concept.",
+     "page": 16
+    }
+   ],
+   "rests_on_scope": "severity",
+   "confirmed": true,
+   "page": 12
+  },
+  {
+   "actor": "Printer",
+   "label": "Event / hard-copy printer (laser colour)",
+   "severity": "high",
+   "verdict": "wrong_unit",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Event / hard-copy printer (laser colour) supplies Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.",
+   "what_the_document_says": "the printer's noise level in decibels (55 dB)",
+   "note": "55 is a noise limit in dB, not a count of printers.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "It shall be laser jet color printer & the printing operation shall be quiet with a noise level of less than 55 dB suitable for location in the control room.",
+   "kind": "cardinality",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 33
+  },
+  {
+   "actor": "UPSInverter",
+   "label": "UPS inverter (redundant)",
+   "severity": "high",
+   "verdict": "wrong_unit",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "UPS inverter (redundant) supplies Communication gateway (RCC / RTU gateway), Disturbance Recorder (DR) work station, Event / hard-copy printer (laser colour), Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.",
+   "what_the_document_says": "the single inverter that fails in the failover case",
+   "note": "\"One\" names the inverter that fails, not the total number of inverters.",
+   "claimed_bound_that_failed": 2,
+   "source_the_number_came_from": "There must be redundant Inverter to feed power in case of one inverter fails.",
+   "kind": "cardinality",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 49
+  },
+  {
+   "kind": "capacity",
+   "actor": "BayControlProtectionUnit",
+   "label": "Bay Control & Protection Unit (BCPU) for 33 kV bays",
+   "rests_on_deps": [
+    "HMI_DisplaySLD -> BCPU_Measure"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Bay Control & Protection Unit (BCPU) for 33 kV bays can serve at once.",
+   "to_decide": "State the capacity of one Bay Control & Protection Unit (BCPU) for 33 kV bays, and write it into the specification.",
+   "why_it_matters": "Bay Control & Protection Unit (BCPU) for 33 kV bays supplies Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "Each bay shall be provided with on Bay controller & protection Unit (BCPU).",
+   "rests_on": [
+    {
+     "why": "unsupported",
+     "what": "HMI_DisplaySLD -> BCPU_Measure",
+     "note": "The document lets a multifunction meter supply 33 kV measurements if the BCPU does not, so the HMI display is never made to depend on the BCPU's measurement function specifically.",
+     "quote": "The measured values shall be displayed locally on the station HMI and in the control centre.",
+     "page": 20
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 5
+  },
+  {
+   "kind": "capacity",
+   "actor": "BayControlUnit",
+   "label": "Bay Control Unit (BCU) for 400/220/132 kV bays",
+   "rests_on_deps": [
+    "HMI_DisplaySLD -> BCU_AcquireData",
+    "GW_TransmitData -> BCU_AcquireData",
+    "HMI_EventList -> BCU_AcquireData",
+    "GW_ForwardCommands -> BCU_ExecuteCommands"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Bay Control Unit (BCU) for 400/220/132 kV bays can serve at once.",
+   "to_decide": "State the capacity of one Bay Control Unit (BCU) for 400/220/132 kV bays, and write it into the specification.",
+   "why_it_matters": "Bay Control Unit (BCU) for 400/220/132 kV bays supplies Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "One No. Bay level unit shall be provided for supervision and control of each 400, 220 and 132 KV bay (a bay comprises of one circuit breaker and associated disconnectors, earth switches, instrument transformers etc).",
+   "rests_on": [
+    {
+     "why": "added",
+     "what": "HMI_EventList -> BCU_AcquireData",
+     "note": "The extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.",
+     "quote": "Events and alarms are generated either by the switchgear, by the control IEDs, or by the station level unit. They shall be recorded in an event list in the station HMI. ... The bay unit shall acquire and process all data for the bay (Equipment status, fault indications, measured values, alarms etc.) and transmit these to the other devices in sub-station automation system.",
+     "page": 20
+    },
+    {
+     "why": "added-then-rejected",
+     "what": "GW_ForwardCommands -> BCU_ExecuteCommands",
+     "note": "The extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: These passages describe the interface between gateway and BCU, and the stated need runs the other way, since the BCU needs the gateway for remote control. Nothing says the gateway cannot forward commands unless BCUs execute them.",
+     "quote": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA. ... Gateway support :Should interface with Gateway for Remote Control facility ... this shall receive the operation commands from station HMI and control centre.",
+     "page": 27
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 35
+  },
+  {
+   "actor": "Gateway",
+   "label": "Communication gateway (RCC / RTU gateway)",
+   "severity": "high",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Communication gateway (RCC / RTU gateway) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Remote master station (MCC / RCC / SLDC), so how many exist decides whether that work can be done.",
+   "what_the_document_says": "nothing, the sentence describes what the gateway does and gives no number",
+   "note": "The sentence gives no count of gateways, so the bound is unknown.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA.",
+   "kind": "cardinality",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 27
+  },
+  {
+   "kind": "capacity",
+   "actor": "Printer",
+   "label": "Event / hard-copy printer (laser colour)",
+   "rests_on_deps": [
+    "HMI_PrintRecords -> Prn_PrintEventsReports"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Event / hard-copy printer (laser colour) can serve at once.",
+   "to_decide": "State the capacity of one Event / hard-copy printer (laser colour), and write it into the specification.",
+   "why_it_matters": "Event / hard-copy printer (laser colour) supplies Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "It shall be laser jet color printer & the printing operation shall be quiet with a noise level of less than 55 dB suitable for location in the control room.",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 33
+  },
+  {
+   "kind": "capacity",
+   "actor": "GPSTimeSync",
+   "label": "GPS time synchronisation equipment",
+   "rests_on_deps": [
+    "HMI_EventList -> GPS_SyncTime",
+    "BCU_RecordEvents -> GPS_SyncTime",
+    "GW_SyncFromGPS -> GPS_SyncTime"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one GPS time synchronisation equipment can serve at once.",
+   "to_decide": "State the capacity of one GPS time synchronisation equipment, and write it into the specification.",
+   "why_it_matters": "GPS time synchronisation equipment supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "The GPS time synchronizing signal for the synchronization of the entire system shall be provided.",
+   "rests_on": [
+    {
+     "why": "unsupported",
+     "what": "HMI_EventList -> GPS_SyncTime",
+     "note": "The document requires 1 ms time tagging and requires GPS to be provided, but it never says the event list cannot be kept without GPS. The link is inferred, not stated.",
+     "quote": "implied: \"The alarms and events shall be time-tagged with a time resolution of 1 ms.\" combined with \"The GPS time synchronizing signal for the synchronization of the entire system shall be provided.\"",
+     "page": null
+    },
+    {
+     "why": "unsupported",
+     "what": "BCU_RecordEvents -> GPS_SyncTime",
+     "note": "The sentence only lists the BCU's time synchronisation inputs. Nothing says the BCU cannot record events without the GPS equipment.",
+     "quote": "Time synchronisation : External Time Synchronization from IRIG B BNC plug, Amplitude modulated/ Ethernet SNTP Time Server (<1ms accuracy)",
+     "page": 37
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 16
+  },
+  {
+   "actor": "EthernetSwitch",
+   "label": "Managed Ethernet (fibre) switch, redundant PRP LAN",
+   "severity": "high",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Managed Ethernet (fibre) switch, redundant PRP LAN supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.",
+   "what_the_document_says": "nothing, the sentence says \"redundant\" but gives no number",
+   "note": "The sentence gives no count of switches, so the bound is unknown.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "The bidder shall provide the redundant switched optical Ethernet communication infrastructure for SAS.",
+   "kind": "cardinality",
+   "rests_on": [
+    {
+     "why": "added",
+     "what": "HMI_SystemSupervision -> SW_AlarmFailures",
+     "note": "The extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.",
+     "quote": "Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator. ... This display shall cover the status of the entire substation including all switchgear, IEDs, communication infrastructure and remote communication links",
+     "page": 22
+    }
+   ],
+   "rests_on_scope": "severity",
+   "confirmed": true,
+   "page": 34
+  },
+  {
+   "kind": "capacity",
+   "actor": "EthernetSwitch",
+   "label": "Managed Ethernet (fibre) switch, redundant PRP LAN",
+   "rests_on_deps": [
+    "BCU_InterfaceStationHMI -> SW_CarryLANTraffic",
+    "BCPU_InterfaceStationHMI -> SW_CarryLANTraffic",
+    "Dist_ReportToHMI -> SW_CarryLANTraffic",
+    "OC_ReportToHMI -> SW_CarryLANTraffic",
+    "TD_ReportToHMI -> SW_CarryLANTraffic",
+    "REF_ReportToHMI -> SW_CarryLANTraffic",
+    "BB_ReportToHMI -> SW_CarryLANTraffic",
+    "HMI_IntegrateIEDs -> SW_CarryLANTraffic",
+    "GW_TransmitData -> SW_CarryLANTraffic",
+    "HMI_SystemSupervision -> SW_AlarmFailures"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Managed Ethernet (fibre) switch, redundant PRP LAN can serve at once.",
+   "to_decide": "State the capacity of one Managed Ethernet (fibre) switch, redundant PRP LAN, and write it into the specification.",
+   "why_it_matters": "Managed Ethernet (fibre) switch, redundant PRP LAN supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "The bidder shall provide the redundant switched optical Ethernet communication infrastructure for SAS.",
+   "rests_on": [
+    {
+     "why": "added",
+     "what": "HMI_SystemSupervision -> SW_AlarmFailures",
+     "note": "The extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.",
+     "quote": "Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator. ... This display shall cover the status of the entire substation including all switchgear, IEDs, communication infrastructure and remote communication links",
+     "page": 22
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 34
+  },
+  {
+   "kind": "capacity",
+   "actor": "PLCCEquipment",
+   "label": "PLCC panel / OPGW end equipment (tele-protection)",
+   "rests_on_deps": [
+    "Dist_CarrierAidedScheme -> PLCC_Teleprotection",
+    "BCU_CarrierSupervision -> PLCC_Teleprotection"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one PLCC panel / OPGW end equipment (tele-protection) can serve at once.",
+   "to_decide": "State the capacity of one PLCC panel / OPGW end equipment (tele-protection), and write it into the specification.",
+   "why_it_matters": "PLCC panel / OPGW end equipment (tele-protection) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical distance protection relay (Main-I / Main-II). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "PLCC panels /end equipment of OPGW fortele-protection features are to be installed in Carrier Room near Control Room.",
+   "rests_on": [
+    {
+     "why": "added-then-rejected",
+     "what": "BCU_CarrierSupervision -> PLCC_Teleprotection",
+     "note": "The extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: The PLCC clause only gives the GOOSE protocol for the BCU and PLCC link, and PLCC is optional, so the document never says carrier supervision fails without tele-protection signalling.",
+     "quote": "The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit. ... The PLCC panels' status, Inter-tripping signals exchange between BCU and PLCC panel BCU should work on IEC 61850 protocols through GOOSE concept.",
+     "page": 16
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 12
+  },
+  {
+   "actor": "RemoteControlCentre",
+   "label": "Remote master station (MCC / RCC / SLDC)",
+   "severity": "high",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Remote master station (MCC / RCC / SLDC) supplies Communication gateway (RCC / RTU gateway), so how many exist decides whether that work can be done.",
+   "what_the_document_says": "the minimum number of remote master stations the gateway must talk to at the same time (\"two or more\")",
+   "note": "Two is a minimum (\"two or more\"), so the sentence sets no maximum and the bound is unknown.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "The proposed Gateway shall have the capability to support simultaneous communications with two or more independent remote master (redundant) stations.",
+   "kind": "cardinality",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 28
+  },
+  {
+   "actor": "StationHMI",
+   "label": "Station HMI / operator work station (main & hot standby)",
+   "severity": "high",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Station HMI / operator work station (main & hot standby) supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, so how many exist decides whether that work can be done.",
+   "what_the_document_says": "nothing, the sentence says \"redundant\" but gives no number",
+   "note": "Redundancy is stated, but the sentence gives no count of HMIs, so the bound is unknown.",
+   "claimed_bound_that_failed": 2,
+   "source_the_number_came_from": "The contractor shall provide redundant station HMI in hot standby mode.",
+   "kind": "cardinality",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 32
+  },
+  {
+   "kind": "capacity",
+   "actor": "StationHMI",
+   "label": "Station HMI / operator work station (main & hot standby)",
+   "rests_on_deps": [
+    "BCU_InterfaceStationHMI -> HMI_IntegrateIEDs",
+    "BCPU_InterfaceStationHMI -> HMI_IntegrateIEDs",
+    "Dist_ReportToHMI -> HMI_IntegrateIEDs",
+    "OC_ReportToHMI -> HMI_IntegrateIEDs",
+    "TD_ReportToHMI -> HMI_IntegrateIEDs",
+    "REF_ReportToHMI -> HMI_IntegrateIEDs",
+    "BB_ReportToHMI -> HMI_IntegrateIEDs"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Station HMI / operator work station (main & hot standby) can serve at once.",
+   "to_decide": "State the capacity of one Station HMI / operator work station (main & hot standby), and write it into the specification.",
+   "why_it_matters": "Station HMI / operator work station (main & hot standby) supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay. Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "The contractor shall provide redundant station HMI in hot standby mode.",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 32
+  },
+  {
+   "kind": "capacity",
+   "actor": "AuxiliaryIED",
+   "label": "Station auxiliaries BCU / RTU / IED",
+   "rests_on_deps": [
+    "HMI_MonitorAuxiliaries -> Aux_MonitorAuxiliaries",
+    "GW_TransmitData -> Aux_MonitorAuxiliaries"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Station auxiliaries BCU / RTU / IED can serve at once.",
+   "to_decide": "State the capacity of one Station auxiliaries BCU / RTU / IED, and write it into the specification.",
+   "why_it_matters": "Station auxiliaries BCU / RTU / IED supplies Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "Separate BCU / RTU for station auxiliaries shall be provided.",
+   "rests_on": [
+    {
+     "why": "added",
+     "what": "GW_TransmitData -> Aux_MonitorAuxiliaries",
+     "note": "The extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.",
+     "quote": "Gateway (RTU) Software of Gateway should be suitable for controlling s/s remotely and sending station monitoring data and station Auxiliary data. ... The status and control of auxiliaries shall be done through separate one or more IED and all alarm and analogue values shall be monitored and recorded through this IED.",
+     "page": 42
+    }
+   ],
+   "rests_on_scope": "existence",
+   "confirmed": false,
+   "page": 15
+  },
+  {
+   "kind": "capacity",
+   "actor": "BatterySet",
+   "label": "UPS battery set",
+   "rests_on_deps": [
+    "Inv_DrawBattery -> Bat_StoreBackupEnergy"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one UPS battery set can serve at once.",
+   "to_decide": "State the capacity of one UPS battery set, and write it into the specification.",
+   "why_it_matters": "UPS battery set supplies UPS inverter (redundant). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "One battery set will be common for both the inverters.",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 39
+  },
+  {
+   "kind": "capacity",
+   "actor": "UPSInverter",
+   "label": "UPS inverter (redundant)",
+   "rests_on_deps": [
+    "HMI_ControlSuperviseStation -> Inv_SupplySCADAPower",
+    "DR_AnalyseDisturbances -> Inv_SupplySCADAPower",
+    "GW_LinkControlCentres -> Inv_SupplySCADAPower",
+    "Prn_PrintEventsReports -> Inv_SupplySCADAPower"
+   ],
+   "severity": "high",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one UPS inverter (redundant) can serve at once.",
+   "to_decide": "State the capacity of one UPS inverter (redundant), and write it into the specification.",
+   "why_it_matters": "UPS inverter (redundant) supplies Communication gateway (RCC / RTU gateway), Disturbance Recorder (DR) work station, Event / hard-copy printer (laser colour), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "There must be redundant Inverter to feed power in case of one inverter fails.",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 49
+  },
+  {
+   "kind": "capacity",
+   "actor": "Gateway",
+   "label": "Communication gateway (RCC / RTU gateway)",
+   "rests_on_deps": [
+    "BCU_InterfaceGateway -> GW_IntegrateIEDs",
+    "RCC_IssueRemoteCommands -> GW_ForwardCommands",
+    "RCC_ReceiveStationData -> GW_TransmitData"
+   ],
+   "severity": "medium",
+   "verdict": "half_pair",
+   "question": "The document never states how many units one Communication gateway (RCC / RTU gateway) can serve at once.",
+   "to_decide": "State the capacity of one Communication gateway (RCC / RTU gateway), and write it into the specification.",
+   "why_it_matters": "Communication gateway (RCC / RTU gateway) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Remote master station (MCC / RCC / SLDC). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.",
+   "what_the_document_says": "",
+   "note": "",
+   "claimed_bound_that_failed": null,
+   "source_the_number_came_from": "Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA.",
+   "rests_on": [],
+   "rests_on_scope": null,
+   "confirmed": true,
+   "page": 27
+  }
+ ],
+ "gaps_lead": [
+  {
+   "actor": "PLCCEquipment",
+   "label": "PLCC panel / OPGW end equipment (tele-protection)",
+   "supplies": "Bay Control Unit (BCU) for 400/220/132 kV bays and Numerical distance protection relay (Main-I / Main-II)",
+   "tail": "The specification allows there to be none at all.",
+   "severity": "critical",
+   "quote": "nothing, the sentence gives only where the equipment is installed",
+   "source": "PLCC panels /end equipment of OPGW fortele-protection features are to be installed in Carrier Room near Control Room.",
+   "page": 12
+  }
+ ],
+ "gaps_markdown": "# What optcl_substation_automation.pdf does not specify\n\n**18 unstated quantities** (1 critical, 16 high, 1 medium).\n\nEach one is a number the analysis needs, that the document does not give. Somebody decides each of these during design. Right now that decision is not written down.\n\n## Start here\n\nIf you read nothing else, read these one. Each names a part something else needs, that the document allows to be absent entirely.\n\n**PLCC panel / OPGW end equipment (tele-protection)** supplies Bay Control Unit (BCU) for 400/220/132 kV bays and Numerical distance protection relay (Main-I / Main-II). The specification allows there to be none at all.\n\n> The document says: nothing, the sentence gives only where the equipment is installed\n\nThe remaining 17 are listed in full below, grouped by how much the absence can break.\n\n> **What this list promises.** Every participant was checked for a missing count, so the cardinality entries below are the complete set the analysis could find. The capacity, demand and timing entries are different. Each one is raised only where the document stated a related number, so this list reports the ones it found and cannot promise it found them all. Each entry is worth reading on its own. A short list is not a clean bill of health.\n\n## Critical\n\n### PLCC panel / OPGW end equipment (tele-protection)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nPLCC panel / OPGW end equipment (tele-protection) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical distance protection relay (Main-I / Main-II), and the specification allows there to be none at all.\n\n> The document says: nothing, the sentence gives only where the equipment is installed\n\nThe sentence gives no count of PLCC equipment, so the bound is unknown.\n\n**Its ranking rests on a dependency the audits doubted** (one audit added it and another rejected it): `BCU_CarrierSupervision -> PLCC_Teleprotection`\n\nThe extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: The PLCC clause only gives the GOOSE protocol for the BCU and PLCC link, and PLCC is optional, so the document never says carrier supervision fails without tele-protection signalling.\n\n> The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit. ... The PLCC panels' status, Inter-tripping signals exchange between BCU and PLCC panel BCU should work on IEC 61850 protocols through GOOSE concept.\n\nThe missing number is still missing, and you can check that by searching the document. What is in doubt is how much it matters, because the severity comes from what needs this participant.\n\n## High\n\n### Event / hard-copy printer (laser colour)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nEvent / hard-copy printer (laser colour) supplies Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.\n\n> A number *was* taken from the document for this, `1`, but it counts the printer's noise level in decibels (55 dB). Anyone reading quickly could make the same mistake.\n\n55 is a noise limit in dB, not a count of printers.\n\n### UPS inverter (redundant)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nUPS inverter (redundant) supplies Communication gateway (RCC / RTU gateway), Disturbance Recorder (DR) work station, Event / hard-copy printer (laser colour), Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.\n\n> A number *was* taken from the document for this, `2`, but it counts the single inverter that fails in the failover case. Anyone reading quickly could make the same mistake.\n\n\"One\" names the inverter that fails, not the total number of inverters.\n\n### Bay Control & Protection Unit (BCPU) for 33 kV bays\n\n**The document never states how many units one Bay Control & Protection Unit (BCPU) for 33 kV bays can serve at once.** State the capacity of one Bay Control & Protection Unit (BCPU) for 33 kV bays, and write it into the specification.\n\nBay Control & Protection Unit (BCPU) for 33 kV bays supplies Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (no sentence states it): `HMI_DisplaySLD -> BCPU_Measure`\n\nThe document lets a multifunction meter supply 33 kV measurements if the BCPU does not, so the HMI display is never made to depend on the BCPU's measurement function specifically.\n\n> The measured values shall be displayed locally on the station HMI and in the control centre.\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### Bay Control Unit (BCU) for 400/220/132 kV bays\n\n**The document never states how many units one Bay Control Unit (BCU) for 400/220/132 kV bays can serve at once.** State the capacity of one Bay Control Unit (BCU) for 400/220/132 kV bays, and write it into the specification.\n\nBay Control Unit (BCU) for 400/220/132 kV bays supplies Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (an audit added it): `HMI_EventList -> BCU_AcquireData`\n\nThe extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.\n\n> Events and alarms are generated either by the switchgear, by the control IEDs, or by the station level unit. They shall be recorded in an event list in the station HMI. ... The bay unit shall acquire and process all data for the bay (Equipment status, fault indications, measured values, alarms etc.) and transmit these to the other devices in sub-station automation system.\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n**This gap exists only because of a dependency the audits doubted** (one audit added it and another rejected it): `GW_ForwardCommands -> BCU_ExecuteCommands`\n\nThe extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: These passages describe the interface between gateway and BCU, and the stated need runs the other way, since the BCU needs the gateway for remote control. Nothing says the gateway cannot forward commands unless BCUs execute them.\n\n> Gateway shall be utilized in substation Automation application to interface between the IEDs and the Master (control & monitoring) devices viz. SCADA. ... Gateway support :Should interface with Gateway for Remote Control facility ... this shall receive the operation commands from station HMI and control centre.\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### Communication gateway (RCC / RTU gateway)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nCommunication gateway (RCC / RTU gateway) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Remote master station (MCC / RCC / SLDC), so how many exist decides whether that work can be done.\n\n> The document says: nothing, the sentence describes what the gateway does and gives no number\n\nThe sentence gives no count of gateways, so the bound is unknown.\n\n### Event / hard-copy printer (laser colour)\n\n**The document never states how many units one Event / hard-copy printer (laser colour) can serve at once.** State the capacity of one Event / hard-copy printer (laser colour), and write it into the specification.\n\nEvent / hard-copy printer (laser colour) supplies Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n### GPS time synchronisation equipment\n\n**The document never states how many units one GPS time synchronisation equipment can serve at once.** State the capacity of one GPS time synchronisation equipment, and write it into the specification.\n\nGPS time synchronisation equipment supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (no sentence states it): `HMI_EventList -> GPS_SyncTime`\n\nThe document requires 1 ms time tagging and requires GPS to be provided, but it never says the event list cannot be kept without GPS. The link is inferred, not stated.\n\n> implied: \"The alarms and events shall be time-tagged with a time resolution of 1 ms.\" combined with \"The GPS time synchronizing signal for the synchronization of the entire system shall be provided.\"\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n**This gap exists only because of a dependency the audits doubted** (no sentence states it): `BCU_RecordEvents -> GPS_SyncTime`\n\nThe sentence only lists the BCU's time synchronisation inputs. Nothing says the BCU cannot record events without the GPS equipment.\n\n> Time synchronisation : External Time Synchronization from IRIG B BNC plug, Amplitude modulated/ Ethernet SNTP Time Server (<1ms accuracy)\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### Managed Ethernet (fibre) switch, redundant PRP LAN\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nManaged Ethernet (fibre) switch, redundant PRP LAN supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, Station HMI / operator work station (main & hot standby), so how many exist decides whether that work can be done.\n\n> The document says: nothing, the sentence says \"redundant\" but gives no number\n\nThe sentence gives no count of switches, so the bound is unknown.\n\n**Its ranking rests on a dependency the audits doubted** (an audit added it): `HMI_SystemSupervision -> SW_AlarmFailures`\n\nThe extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.\n\n> Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator. ... This display shall cover the status of the entire substation including all switchgear, IEDs, communication infrastructure and remote communication links\n\nThe missing number is still missing, and you can check that by searching the document. What is in doubt is how much it matters, because the severity comes from what needs this participant.\n\n### Managed Ethernet (fibre) switch, redundant PRP LAN\n\n**The document never states how many units one Managed Ethernet (fibre) switch, redundant PRP LAN can serve at once.** State the capacity of one Managed Ethernet (fibre) switch, redundant PRP LAN, and write it into the specification.\n\nManaged Ethernet (fibre) switch, redundant PRP LAN supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Communication gateway (RCC / RTU gateway), Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (an audit added it): `HMI_SystemSupervision -> SW_AlarmFailures`\n\nThe extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.\n\n> Each component/module of SAS including entire communication link shall be provided with built-in supervision and self-diagnostic features and any failures shall be alarmed to the operator. ... This display shall cover the status of the entire substation including all switchgear, IEDs, communication infrastructure and remote communication links\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### PLCC panel / OPGW end equipment (tele-protection)\n\n**The document never states how many units one PLCC panel / OPGW end equipment (tele-protection) can serve at once.** State the capacity of one PLCC panel / OPGW end equipment (tele-protection), and write it into the specification.\n\nPLCC panel / OPGW end equipment (tele-protection) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical distance protection relay (Main-I / Main-II). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (one audit added it and another rejected it): `BCU_CarrierSupervision -> PLCC_Teleprotection`\n\nThe extraction never drew this dependency. The recall audit proposed it, a second pass confirmed it, and a third and stricter reading then rejected it and it was kept only so the disagreement is visible. Three passes disagree about whether the document states this at all, and a finding rests on it. Treat it as the least trustworthy thing in this report. The rejection reads: The PLCC clause only gives the GOOSE protocol for the BCU and PLCC link, and PLCC is optional, so the document never says carrier supervision fails without tele-protection signalling.\n\n> The trip circuit supervision, electrical reset of the tripping relays & carrier supervision function will be performed by Bay Controller Unit. ... The PLCC panels' status, Inter-tripping signals exchange between BCU and PLCC panel BCU should work on IEC 61850 protocols through GOOSE concept.\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### Remote master station (MCC / RCC / SLDC)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nRemote master station (MCC / RCC / SLDC) supplies Communication gateway (RCC / RTU gateway), so how many exist decides whether that work can be done.\n\n> The document says: the minimum number of remote master stations the gateway must talk to at the same time (\"two or more\")\n\nTwo is a minimum (\"two or more\"), so the sentence sets no maximum and the bound is unknown.\n\n### Station HMI / operator work station (main & hot standby)\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nStation HMI / operator work station (main & hot standby) supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay, so how many exist decides whether that work can be done.\n\n> The document says: nothing, the sentence says \"redundant\" but gives no number\n\nRedundancy is stated, but the sentence gives no count of HMIs, so the bound is unknown.\n\n### Station HMI / operator work station (main & hot standby)\n\n**The document never states how many units one Station HMI / operator work station (main & hot standby) can serve at once.** State the capacity of one Station HMI / operator work station (main & hot standby), and write it into the specification.\n\nStation HMI / operator work station (main & hot standby) supplies Backup directional overcurrent & earth fault relay, Bay Control & Protection Unit (BCPU) for 33 kV bays, Bay Control Unit (BCU) for 400/220/132 kV bays, Numerical bus-bar differential protection scheme, Numerical distance protection relay (Main-I / Main-II), Numerical transformer differential relay, Restricted earth fault (REF) relay. Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n### Station auxiliaries BCU / RTU / IED\n\n**The document never states how many units one Station auxiliaries BCU / RTU / IED can serve at once.** State the capacity of one Station auxiliaries BCU / RTU / IED, and write it into the specification.\n\nStation auxiliaries BCU / RTU / IED supplies Communication gateway (RCC / RTU gateway), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n**This gap exists only because of a dependency the audits doubted** (an audit added it): `GW_TransmitData -> Aux_MonitorAuxiliaries`\n\nThe extraction did not draw this dependency. The recall audit proposed it and a second pass confirmed it against the document.\n\n> Gateway (RTU) Software of Gateway should be suitable for controlling s/s remotely and sending station monitoring data and station Auxiliary data. ... The status and control of auxiliaries shall be done through separate one or more IED and all alarm and analogue values shall be monitored and recorded through this IED.\n\nWithout that dependency there is no pair to complete, so this question may not need answering at all.\n\n### UPS battery set\n\n**The document never states how many units one UPS battery set can serve at once.** State the capacity of one UPS battery set, and write it into the specification.\n\nUPS battery set supplies UPS inverter (redundant). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n### UPS inverter (redundant)\n\n**The document never states how many units one UPS inverter (redundant) can serve at once.** State the capacity of one UPS inverter (redundant), and write it into the specification.\n\nUPS inverter (redundant) supplies Communication gateway (RCC / RTU gateway), Disturbance Recorder (DR) work station, Event / hard-copy printer (laser colour), Station HMI / operator work station (main & hot standby). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n## Medium\n\n### Communication gateway (RCC / RTU gateway)\n\n**The document never states how many units one Communication gateway (RCC / RTU gateway) can serve at once.** State the capacity of one Communication gateway (RCC / RTU gateway), and write it into the specification.\n\nCommunication gateway (RCC / RTU gateway) supplies Bay Control Unit (BCU) for 400/220/132 kV bays, Remote master station (MCC / RCC / SLDC). Without a capacity, the real limit on how many of those the system can carry cannot be worked out, and the declared maximum may not be the real one.\n\n---\n\nEvery item above reports something the document does **not** contain. That is checkable: search the document and see.\n",
+ "audit": {
+  "results": [
+   {
+    "actor": "BayControlProtectionUnit",
+    "counts": "BCPUs per 33kV bay (\"on\" is a typo for \"one\")",
+    "verdict": "ok",
+    "correct_hi": 1,
+    "note": null
+   },
+   {
+    "actor": "DistanceRelay",
+    "counts": "distance protection relays per line bay",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": null
+   },
+   {
+    "actor": "OvercurrentEarthFaultRelay",
+    "counts": "sets of composite directional overcurrent and earth fault relays in the bus sectionalizer panel",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": null
+   },
+   {
+    "actor": "TransformerDifferentialRelay",
+    "counts": "differential protection relays per 400kV transformer bay",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": null
+   },
+   {
+    "actor": "REFRelay",
+    "counts": "sets of numerical restricted earth fault protection for the 400/220kV transformer panel",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": null
+   },
+   {
+    "actor": "BusBarRelay",
+    "counts": "bus-bar protection schemes connected to a main bus",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": null
+   },
+   {
+    "actor": "StationHMI",
+    "counts": "nothing, the sentence says \"redundant\" but gives no number",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "Redundancy is stated, but the sentence gives no count of HMIs, so the bound is unknown."
+   },
+   {
+    "actor": "Gateway",
+    "counts": "nothing, the sentence describes what the gateway does and gives no number",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "The sentence gives no count of gateways, so the bound is unknown."
+   },
+   {
+    "actor": "EthernetSwitch",
+    "counts": "nothing, the sentence says \"redundant\" but gives no number",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "The sentence gives no count of switches, so the bound is unknown."
+   },
+   {
+    "actor": "Printer",
+    "counts": "the printer's noise level in decibels (55 dB)",
+    "verdict": "wrong_unit",
+    "correct_hi": null,
+    "note": "55 is a noise limit in dB, not a count of printers."
+   },
+   {
+    "actor": "UPSInverter",
+    "counts": "the single inverter that fails in the failover case",
+    "verdict": "wrong_unit",
+    "correct_hi": null,
+    "note": "\"One\" names the inverter that fails, not the total number of inverters."
+   },
+   {
+    "actor": "PLCCEquipment",
+    "counts": "nothing, the sentence gives only where the equipment is installed",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "The sentence gives no count of PLCC equipment, so the bound is unknown."
+   },
+   {
+    "actor": "RemoteControlCentre",
+    "counts": "the minimum number of remote master stations the gateway must talk to at the same time (\"two or more\")",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "Two is a minimum (\"two or more\"), so the sentence sets no maximum and the bound is unknown."
+   }
+  ],
+  "checked": 13
+ },
+ "doc_name": "optcl_substation_automation.pdf",
+ "page_count": 83,
+ "pages_known": true,
+ "words": 25672
+}

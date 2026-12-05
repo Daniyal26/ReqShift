@@ -116,6 +116,58 @@ You need one way to reach Claude:
 Pick one with `--backend cli` or `--backend sdk`. The default, `auto`, prefers the SDK
 when a credential exists and falls back to the CLI.
 
+## Frontend development (no Claude subscription needed)
+
+The AI step needs a Claude login or an API key. Everything else does not. **Fixture
+mode** replays saved analyses instead of calling the AI, so the whole app can be built
+and tested without one. Step 2 (the solver) and the downloads still run for real.
+
+You need Python 3.12, Node.js 20 or newer, and git.
+
+**1. Get both repositories, side by side.** The solver lives in GoalShift, which ReqShift
+expects in a sibling folder called `GoalModelTool`:
+
+```
+git clone https://github.com/Daniyal26/ReqShift.git
+git clone -b smt-and-threshold-cardinalities https://github.com/Daniyal26/GoalShift.git GoalModelTool
+```
+
+**2. Install and build.**
+
+```
+cd ReqShift
+pip install -r requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+**3. Start in fixture mode** and open http://localhost:8020/#analyze:
+
+```
+py -3 app.py --fixtures
+```
+
+Upload any PDF, paste text, or pick an example. The page shows a yellow "Fixture mode"
+banner and replays one of the saved analyses in `fixtures/`:
+
+| Fixture | What it shows | Picked when |
+| -- | -- | -- |
+| `bottling` | Small full analysis. The solver proves 2 problems, step 2 runs. | the text mentions bottling or filling heads, or you paste text that matches nothing |
+| `charging` | Medium full analysis with 5 solver findings. | the text mentions a charging site |
+| `tender` | 83 page public tender: 18 gaps with quotes and page numbers. | you upload a PDF that matches nothing else |
+
+To force one, open **Advanced settings** and choose it under "Saved analysis to replay".
+
+**4. Day-to-day work** with hot reload: keep `py -3 app.py --fixtures` running, and in a
+second terminal run `npm run dev` inside `frontend/`. Open the address it prints. Calls
+to `/api` go to the server on port 8020.
+
+To add a fixture, copy a finished job from `out_jobs/` into `fixtures/` (only the fields
+listed in `FIXTURE_KEEP` in `app.py` are used) and add an entry to `fixtures/index.json`.
+Never add a customer's document: fixtures are public in this repository.
+
 ## Use
 
 ```

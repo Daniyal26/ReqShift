@@ -417,3 +417,8 @@
 .on-request h2,.progress-head h2,.result-msg h2,.solver-card h2,.step2-head h2{font-size:1.3rem;font-weight:500}
 .dropzone b{font-weight:500}
 .wsx{box-shadow:0 16px 36px rgba(41,38,56,.06)}
+
+/* Fixture mode (app.py --fixtures): a developer setting, so plain and unmissable. */
+.fixture-banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--line);color:var(--ink2);font-size:14px;line-height:1.5}
+.fixture-banner b{color:var(--ink)}
+.fixture-pick{margin-top:10px}

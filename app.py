@@ -466,6 +466,73 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
                   kept_model=kept, errors=[traceback.format_exc(limit=3)])
 
 
+# ---- fixture mode ---------------------------------------------------------------
+# `app.py --fixtures` replays saved analyses instead of calling the AI, so anyone can
+# build and test the frontend without a Claude subscription. Everything after the AI
+# step is real: step 2 runs the solver, and exports are rendered from the job.
+
+FIXTURES_DIR = os.path.join(HERE, "fixtures")
+FIXTURE_STEP_SECONDS = 1.0          # per progress stage, so the progress screen shows
+FIXTURE_KEEP = ("state", "engine", "gaps_only", "screen", "spec", "trace", "gaps",
+                "gaps_lead", "gaps_markdown", "audit", "findings", "summary", "result",
+                "markdown", "writeup", "doc_name", "page_count", "pages_known", "words")
+
+
+def fixture_list():
+    try:
+        with open(os.path.join(FIXTURES_DIR, "index.json"), encoding="utf-8") as f:
+            items = json.load(f)
+        return [i for i in items
+                if os.path.exists(os.path.join(FIXTURES_DIR, os.path.basename(i["file"])))]
+    except Exception:
+        return []
+
+
+def pick_fixture(name, text, page_texts):
+    """The fixture the reader chose, else one whose keywords the text contains,
+    else the tender for an uploaded PDF and the bottling line for anything else."""
+    items = fixture_list()
+    by_name = {i["name"]: i for i in items}
+    if name in by_name:
+        return by_name[name]
+    # Count keyword hits rather than taking the first: a substation tender mentions
+    # battery chargers, and must still replay the tender, not the charging site.
+    low = (text or "").lower()
+    scored = [(sum(low.count(w) for w in i.get("match", [])), i) for i in items]
+    best = max(scored, key=lambda t: t[0], default=(0, None))
+    if best[0] > 0:
+        return best[1]
+    fallback = by_name.get("tender" if page_texts else "bottling")
+    return fallback or (items[0] if items else None)
+
+
+def replay_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
+               screening=True, verifying=True, gaps_only=False, page_texts=None,
+               doc_name=None, fixture=None):
+    """Stand-in for run_job in fixture mode. Same stages, a saved result."""
+    try:
+        item = pick_fixture(fixture, text, page_texts)
+        if not item:
+            set_stage(job_id, "done", state="error", error_kind="crash",
+                      errors=["Fixture mode is on, but fixtures/index.json lists no "
+                              "saved analyses."])
+            return
+        with open(os.path.join(FIXTURES_DIR, os.path.basename(item["file"])),
+                  encoding="utf-8") as f:
+            saved = json.load(f)
+        with JOBS_LOCK:
+            stages = [s["id"] for s in (JOBS.get(job_id) or {}).get("stages", [])]
+        for st in stages:
+            set_stage(job_id, st)
+            time.sleep(FIXTURE_STEP_SECONDS)
+        extra = {k: saved[k] for k in FIXTURE_KEEP if k in saved}
+        extra.setdefault("state", "gaps_only")
+        set_stage(job_id, "done", fixture=item["name"], **extra)
+    except Exception:
+        set_stage(job_id, "done", state="error", error_kind="crash",
+                  errors=[traceback.format_exc(limit=3)])
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "ReqShift"
 
@@ -539,6 +606,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "not found"}, 404)
             return self._file(path, kind + "; charset=utf-8")
         if u.path == "/api/backends":
+            if getattr(self.server, "fixtures", False):
+                return self._json({"backends": ["fixtures"], "model": "saved analyses",
+                                   "smt": analyze_smt.available(),
+                                   "fixtures": [{"name": i["name"], "title": i["title"],
+                                                 "about": i.get("about", "")}
+                                                for i in fixture_list()]})
             return self._json({"backends": extractor.available_backends(),
                                "model": extractor.MODEL,
                                "smt": analyze_smt.available()})
@@ -621,11 +694,15 @@ class Handler(BaseHTTPRequestHandler):
                                 "pages_known": bool(page_texts),
                                 "page_count": (len(page_texts) if page_texts else None),
                                 "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
-            t = threading.Thread(target=run_job, daemon=True, args=(
-                job_id, text, bool(body.get("explain")),
-                body.get("backend") or "auto", self.server.goalshift_dir,
-                body.get("engine") or "sat", screening, verifying,
-                gaps_only, page_texts, doc_name))
+            args = (job_id, text, bool(body.get("explain")),
+                    body.get("backend") or "auto", self.server.goalshift_dir,
+                    body.get("engine") or "sat", screening, verifying,
+                    gaps_only, page_texts, doc_name)
+            if getattr(self.server, "fixtures", False):
+                t = threading.Thread(target=replay_job, daemon=True, args=args,
+                                     kwargs={"fixture": str(body.get("fixture") or "")})
+            else:
+                t = threading.Thread(target=run_job, daemon=True, args=args)
             t.start()
             return self._json({"id": job_id})
 
@@ -775,6 +852,9 @@ def main():
     ap.add_argument("--port", type=int, default=8020)
     ap.add_argument("--goalshift", default=None)
     ap.add_argument("--no-open", action="store_true")
+    ap.add_argument("--fixtures", action="store_true",
+                    help="replay saved analyses from fixtures/ instead of calling the "
+                         "AI. For frontend work without a Claude subscription.")
     a = ap.parse_args()
 
     # Refuse to start on a port something else already holds. The default here allows
@@ -791,12 +871,18 @@ def main():
 
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
     srv.goalshift_dir = a.goalshift
+    srv.fixtures = a.fixtures
     url = "http://localhost:%d" % a.port
-    backends = extractor.available_backends()
     print("=" * 60)
     print("  ReqShift  ->  " + url)
-    print("  backend:  " + (", ".join(backends) if backends else
-                            "NONE. Sign in to Claude Code or set ANTHROPIC_API_KEY."))
+    if a.fixtures:
+        names = ", ".join(i["name"] for i in fixture_list()) or "NONE FOUND"
+        print("  backend:  FIXTURE MODE. Saved analyses are replayed, no AI is called.")
+        print("            fixtures: " + names)
+    else:
+        backends = extractor.available_backends()
+        print("  backend:  " + (", ".join(backends) if backends else
+                                "NONE. Sign in to Claude Code or set ANTHROPIC_API_KEY."))
     print("  engines:  GoalShift (SAT)" +
           ("  and  z3 (SMT)" if analyze_smt.available() else
            "   [z3 missing, SMT unavailable]"))
