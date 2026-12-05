@@ -10,6 +10,7 @@ function HeroDemo() {
         <span className="hd-orb orb-b" aria-hidden="true" />
         <span className="hd-chip chip-a" aria-hidden="true">Quote stays on the line</span>
         <span className="hd-chip chip-b" aria-hidden="true">You set 35%</span>
+        <span className="hd-chip chip-c" aria-hidden="true">2 setups checked</span>
         <div className="hd-window hd-run">
         <header className="hd-bar">
           <span className="hd-name">Batch mixer spec</span>

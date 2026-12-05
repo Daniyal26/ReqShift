@@ -4,7 +4,7 @@ export function Mark({ size = 28 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" strokeWidth="2.3" strokeDasharray="54 16" />
-      <circle cx="23.2" cy="8.8" r="3.1" fill="#8B7CF6" />
+      <circle cx="16" cy="16" r="3.2" fill="currentColor" />
     </svg>
   )
 }
