@@ -38,7 +38,95 @@ function Doubts({ doubts }) {
   )
 }
 
-function GapCard({ gap, id }) {
+function FixBlock({ fix, onSet, check, checking }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  if (!fix) return null
+  const lo = Number(fix.lo)
+  const hi = Number(fix.hi)
+  const badNumbers = fix.checkable && (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi < lo || hi > 20)
+  const placeholder = /\[[^\]]+\]/.test(fix.sentence || '')
+
+  if (fix.status === 'dismissed') {
+    return (
+      <div className="fix fix-dismissed">
+        <span>Proposed fix dismissed.</span>
+        <button type="button" className="link-btn" onClick={() => onSet({ status: 'open' })}>Show it again</button>
+      </div>
+    )
+  }
+
+  if (fix.status === 'accepted') {
+    const closed = check?.closed?.length || 0
+    const remaining = check?.remaining?.length || 0
+    return (
+      <div className="fix fix-accepted">
+        <div className="fix-head">
+          <span className="fix-tag ok">✓ Fix accepted</span>
+          <button type="button" className="link-btn" onClick={() => onSet({ status: 'open' })}>Undo</button>
+        </div>
+        <p className="fix-sentence">{fix.sentence}</p>
+        {fix.checkable ? (
+          <p className="fix-result">
+            {checking ? <><span className="spin tiny" /> The solver is checking every accepted fix…</>
+              : check ? (remaining === 0
+                ? <>Solver: with every accepted fix, <b>no problems remain</b>{closed ? ` (${closed} closed)` : ''}.</>
+                : <>Solver: with every accepted fix, {closed ? `${closed} problem${closed === 1 ? ' is' : 's are'} closed and ` : ''}<b>{remaining} remain{remaining === 1 ? 's' : ''}</b>. See Solver.</>)
+                : null}
+          </p>
+        ) : (
+          <p className="fix-result muted">A wording change. The solver cannot check capacities or times, only counts.</p>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="fix">
+      <div className="fix-head">
+        <span className="fix-tag">Proposed fix</span>
+        {fix.checkable && <span className="fix-hint">Checked by the solver when you accept it</span>}
+      </div>
+      {editing ? (
+        <div className="clar-edit">
+          <textarea className="input" rows={3} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} />
+          <div className="clar-edit-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { onSet({ sentence: draft.trim() || null }); setEditing(false) }}>Save</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <p className="fix-sentence">{fix.sentence}</p>
+      )}
+      {fix.checkable && !editing && (
+        <div className="fix-numbers">
+          <label>Fewest
+            <input className="input" type="number" min="0" step="1" value={fix.lo ?? ''}
+                   onChange={(e) => onSet({ lo: e.target.value === '' ? '' : Number(e.target.value), sentence: null })} />
+          </label>
+          <label>Most
+            <input className="input" type="number" min="0" step="1" value={fix.hi ?? ''}
+                   onChange={(e) => onSet({ hi: e.target.value === '' ? '' : Number(e.target.value), sentence: null })} />
+          </label>
+          {badNumbers && <span className="row-error">Whole numbers, the most at least the fewest, and at most 20.</span>}
+        </div>
+      )}
+      {!editing && (
+        <div className="fix-actions">
+          <button type="button" className="btn btn-primary btn-sm" disabled={badNumbers}
+                  title={placeholder ? 'Replace the part in [brackets] first' : undefined}
+                  onClick={() => (placeholder ? (setDraft(fix.sentence), setEditing(true)) : onSet({ status: 'accepted' }))}>
+            {placeholder ? 'Fill in and accept' : 'Accept'}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setDraft(fix.sentence); setEditing(true) }}>Edit wording</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSet({ status: 'dismissed' })}>Dismiss</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function GapCard({ gap, id, fix, onFix, check, checking }) {
   const kind = gap.kind || 'cardinality'
   const wrongUnit = gap.verdict === 'wrong_unit'
   return (
@@ -78,6 +166,7 @@ function GapCard({ gap, id }) {
         <p><b>To decide.</b> {gap.to_decide}</p>
       </div>
       <Doubts doubts={gap.doubts} />
+      <FixBlock fix={fix} onSet={onFix} check={check} checking={checking} />
     </article>
   )
 }
@@ -143,7 +232,7 @@ function DocIcon() {
   )
 }
 
-export function GapReport({ job, downloads, onNew, bare = false, focus = null }) {
+export function GapReport({ job, downloads, onNew, bare = false, focus = null, review = null }) {
   const gaps = job.gaps || []
   const means = job.severity_means || {}
   const [filter, setFilter] = useState(null)
@@ -263,7 +352,20 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null })
                 </div>
                 {expanded ? (
                   <div className="gap-list">
-                    {list.map(([g, i]) => <GapCard key={ids[i]} id={ids[i]} gap={g} />)}
+                    {list.map(([g, i]) => {
+                      const proposal = job.fixes?.[i]
+                      return (
+                        <GapCard
+                          key={ids[i]}
+                          id={ids[i]}
+                          gap={g}
+                          fix={review && proposal ? review.fixFor(proposal.id, proposal) : null}
+                          onFix={(v) => review.setFix(proposal.id, v)}
+                          check={review?.check}
+                          checking={review?.checking}
+                        />
+                      )
+                    })}
                   </div>
                 ) : (
                   <button

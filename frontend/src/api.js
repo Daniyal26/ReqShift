@@ -71,13 +71,20 @@ export const reanalyze = (body) => apiFetch('/api/reanalyze', {
 })
 
 // The customer's copy. The server builds the file, the browser saves it.
-export async function downloadReport(id, format, proof) {
+// Accepted fixes from the gap cards: the solver proves the model with them applied.
+export const fixCheck = (id, fixes) => apiFetch('/api/fix-check', {
+  method: 'POST',
+  body: JSON.stringify({ id, fixes }),
+})
+
+// extras: { questions: [{id, question, include}], fixes: [{sentence}] } from the review.
+export async function downloadReport(id, format, proof, extras) {
   let response
   try {
     response = await fetch('/api/export', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, format, proof: proof || null }),
+      body: JSON.stringify({ id, format, proof: proof || null, ...(extras || {}) }),
     })
   } catch (err) {
     throw wrap(err)
@@ -89,7 +96,7 @@ export async function downloadReport(id, format, proof) {
   }
   const blob = await response.blob()
   const disposition = response.headers.get('Content-Disposition') || ''
-  const name = (disposition.match(/filename="([^"]+)"/) || [])[1] || `ReqShift_report.${format}`
+  const name = (disposition.match(/filename="([^"]+)"/) || [])[1] || `ReqShift_report.${format.replace('letter-', '')}`
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

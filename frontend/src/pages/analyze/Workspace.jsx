@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Step2 from '../Step2.jsx'
+import Clarifications from './Clarifications.jsx'
 import { FindingsList, GapReport, SeverityPill } from './Report.jsx'
+import { useReview } from './review.js'
 import { KIND_LABEL, SEVERITIES, fmt, plural, prettyDate } from './format.js'
 
 // Same limit app.py enforces. Used for the "set-ups" meter on the overview.
@@ -9,11 +11,12 @@ const MAX_CONFIGURATIONS = 20000
 const NAV = [
   { id: 'overview', label: 'Overview', icon: 'home' },
   { id: 'gaps', label: 'Gaps', icon: 'list' },
+  { id: 'letter', label: 'Clarifications', icon: 'mail' },
   { id: 'model', label: 'Model', icon: 'grid' },
   { id: 'solver', label: 'Solver', icon: 'check' },
 ]
 
-const TITLES = { overview: 'Overview', gaps: 'Gaps', model: 'Model', solver: 'Solver' }
+const TITLES = { overview: 'Overview', gaps: 'Gaps', letter: 'Clarifications', model: 'Model', solver: 'Solver' }
 
 function Icon({ name }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -24,6 +27,7 @@ function Icon({ name }) {
       {name === 'grid' && <path {...p} d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />}
       {name === 'check' && <path {...p} d="M12 3 4 7v5c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V7zM8.5 12l2.5 2.5 4.5-5" />}
       {name === 'plus' && <path {...p} d="M12 5v14M5 12h14" />}
+      {name === 'mail' && <path {...p} d="M4 6h16v12H4zM4 7l8 6 8-6" />}
       {name === 'file' && <path {...p} d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5" />}
     </svg>
   )
@@ -99,7 +103,7 @@ function Stat({ label, value, sub, tone, meter }) {
   )
 }
 
-function Overview({ job, proof, model, go, openGap }) {
+function Overview({ job, proof, model, go, openGap, review }) {
   const gaps = job.gaps || []
   const actors = model.actors
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, gaps.filter((g) => g.severity === s).length]))
@@ -108,7 +112,8 @@ function Overview({ job, proof, model, go, openGap }) {
   const paged = gaps.filter((g) => g.page).length
   const missing = actors.filter((a) => a.hi_unknown).length
 
-  const result = proof || (job.state === 'done' ? { findings: job.findings || [], summary: job.summary || {} } : null)
+  const fixed = review.check?.after ? { findings: review.check.after.findings, summary: review.check.after.summary } : null
+  const result = proof || fixed || (job.state === 'done' ? { findings: job.findings || [], summary: job.summary || {} } : null)
   const checked = result?.summary?.configurations
   const space = actors.reduce((n, a) => n * (Math.max(0, (a.hi ?? 0) - (a.lo ?? 0)) + 1), 1)
 
@@ -190,6 +195,27 @@ function Overview({ job, proof, model, go, openGap }) {
         </section>
 
         <div className="wsx-side-col">
+          {gaps.length > 0 && (
+            <section className="wsx-card wsx-letter-card">
+              <div className="wsx-cardhead"><b>Clarification letter</b><span>Ready to send</span></div>
+              <p className="wsx-letter-n">
+                <b>{review.questions.filter((q) => q.include).length}</b> questions to the customer, with section and page.
+              </p>
+              {(() => {
+                const fixable = review.allFixes.filter((f) => !f.id.startsWith('finding-'))
+                const done = fixable.filter((f) => f.status === 'accepted').length
+                return (
+                  <div className="wsx-fixes">
+                    <span>{done} of {fixable.length} gaps fixed</span>
+                    <span className="wsx-meter"><i style={{ width: `${Math.max(3, fixable.length ? (done / fixable.length) * 100 : 0)}%` }} /></span>
+                  </div>
+                )
+              })()}
+              <button type="button" className="wsx-more" onClick={() => go('letter')}>
+                Review the questions <span aria-hidden="true">→</span>
+              </button>
+            </section>
+          )}
           <section className="wsx-card">
             <div className="wsx-cardhead"><b>Model</b><span>{plural(actors.length, 'part')} · {plural(model.links, 'link')}</span></div>
             {shownActors.map((a) => (
@@ -216,7 +242,7 @@ function Overview({ job, proof, model, go, openGap }) {
                       </>}
                   {checked ? <span className="chip">{plural(checked, 'set-up')}</span> : null}
                 </div>
-                <p className="wsx-note">{proof ? 'With the numbers you supplied.' : 'On the system as the document specifies it.'}</p>
+                <p className="wsx-note">{proof ? 'With the numbers you supplied.' : fixed ? 'With your accepted fixes.' : 'On the system as the document specifies it.'}</p>
               </>
             ) : (
               <>
@@ -282,7 +308,62 @@ function ModelView({ job, model }) {
   )
 }
 
-function SolverView({ job, proof, setProof, onProofChange, go }) {
+function FixesCard({ review, go }) {
+  const { accepted, check, checking, checkError, setFix } = review
+  const suggested = (check?.suggested || []).filter((s) => !accepted.some((a) => a.actor === s.actor))
+  if (!accepted.length && !suggested.length) {
+    return (
+      <section className="wsx-card wsx-pad">
+        <div className="wsx-cardhead"><b>Your accepted fixes</b><span>None yet</span></div>
+        <p className="wsx-empty">Accept a proposed fix on any gap card and the solver proves the system again with it.</p>
+        <button type="button" className="wsx-more" onClick={() => go('gaps')}>Go to the gaps <span aria-hidden="true">→</span></button>
+      </section>
+    )
+  }
+  const remaining = check?.remaining || []
+  return (
+    <section className={`wsx-card wsx-pad fixes-card${check && !remaining.length ? ' all-clear' : ''}`}>
+      <div className="wsx-cardhead">
+        <b>Your accepted fixes</b>
+        <span>{checking ? 'Checking…' : check ? `${(check.after?.summary?.configurations || 0).toLocaleString()} set-ups checked` : ''}</span>
+      </div>
+      {checkError && <div className="alert alert-bad show">{checkError}</div>}
+      <ul className="fixes-list">
+        {accepted.map((f) => (
+          <li key={f.id}>
+            <span className="fix-tag ok">✓</span>
+            <span>{f.sentence}{!f.checkable && <em className="muted"> (wording only)</em>}</span>
+            <button type="button" className="link-btn" onClick={() => setFix(f.id, { status: 'open' })}>Undo</button>
+          </li>
+        ))}
+      </ul>
+      {check && (
+        remaining.length === 0
+          ? <div className="finding-ok"><span aria-hidden="true">✓</span> With these fixes, every part can do its job in every set-up. {check.closed?.length ? `${check.closed.length} problem${check.closed.length === 1 ? ' is' : 's are'} closed.` : ''}</div>
+          : <div className="fixes-remaining">
+              <b>{remaining.length} problem{remaining.length === 1 ? '' : 's'} remain{remaining.length === 1 ? 's' : ''}:</b>
+              <ul>{remaining.map((r) => <li key={r}>{r}</li>)}</ul>
+            </div>
+      )}
+      {suggested.length > 0 && (
+        <div className="fixes-suggested">
+          <b>Suggested by the solver</b>
+          {suggested.map((s) => (
+            <div key={s.id} className="fix">
+              <p className="fix-sentence">{s.sentence}</p>
+              <p className="fix-result muted">Because: {s.because}</p>
+              <div className="fix-actions">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setFix(s.id, { status: 'accepted', proposal: s })}>Accept</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function SolverView({ job, proof, setProof, onProofChange, go, review }) {
   return (
     <>
       <div className="wsx-heading">
@@ -293,6 +374,7 @@ function SolverView({ job, proof, setProof, onProofChange, go }) {
           in this step, so every result is a proof, not an opinion.
         </p>
       </div>
+      {job.spec && <FixesCard review={review} go={go} />}
       {job.state === 'done' && (
         <section className="wsx-card wsx-pad">
           <div className="wsx-cardhead"><b>The system as the document specifies it</b><span>{job.engine === 'smt' ? 'z3 SMT' : 'GoalShift SAT'}</span></div>
@@ -327,6 +409,8 @@ export default function Workspace({
   job, finished, statusText, proof, setProof, onDownload, downloading, downloadNote, onProofChange, onNew, children,
 }) {
   const [section, setSection] = useState('overview')
+  const review = useReview(finished ? job : null)
+  const download = (format) => onDownload(format, review.extras)
   const [focus, setFocus] = useState(null)
   const mainRef = useRef(null)
 
@@ -385,6 +469,7 @@ export default function Workspace({
               <Icon name={n.icon} />
               <span>{n.label}</span>
               {n.id === 'gaps' && finished && gapCount > 0 && <em className={urgent ? 'hot' : ''}>{gapCount}</em>}
+              {n.id === 'letter' && finished && gapCount > 0 && <em>{review.questions.filter((q) => q.include).length}</em>}
               {n.id === 'solver' && finished && proof && <em className="ok">✓</em>}
             </button>
           ))}
@@ -402,18 +487,19 @@ export default function Workspace({
             <b>{finished ? TITLES[section] : 'Analysing'}</b>
           </div>
           {finished
-            ? <ExportMenu onDownload={onDownload} busy={downloading} />
+            ? <ExportMenu onDownload={download} busy={downloading} />
             : statusText && <span className="wsx-status-live">{statusText}</span>}
         </div>
         {downloadNote && finished && <div className="wsx-download-note">{downloadNote}</div>}
 
         <div className="wsx-content">
           {!finished && children}
-          {finished && section === 'overview' && <Overview job={job} proof={proof} model={model} go={go} openGap={openGap} />}
-          {finished && section === 'gaps' && <GapReport job={job} bare focus={focus} />}
+          {finished && section === 'overview' && <Overview job={job} proof={proof} model={model} go={go} openGap={openGap} review={review} />}
+          {finished && section === 'gaps' && <GapReport job={job} bare focus={focus} review={review} />}
+          {finished && section === 'letter' && <Clarifications job={job} review={review} onDownload={download} downloading={downloading} />}
           {finished && section === 'model' && <ModelView job={job} model={model} />}
           {finished && section === 'solver' && (
-            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} />
+            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} review={review} />
           )}
         </div>
       </main>
