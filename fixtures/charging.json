@@ -1,0 +1,2231 @@
+{
+ "state": "done",
+ "engine": "sat",
+ "screen": {
+  "in_scope": true,
+  "reason": "The document describes several cooperating kinds of part, and it states explicit numeric bounds for two of them, charge points and transformers.",
+  "varying_parts": [
+   {
+    "what": "charge points",
+    "stated_bound": "at least two and at most six",
+    "quote": "A depot shall be equipped with at least two and at\nmost six charge points."
+   },
+   {
+    "what": "transformers",
+    "stated_bound": "up to two",
+    "quote": "The site is fed by up to two transformers."
+   }
+  ],
+  "confidence": "high"
+ },
+ "spec": {
+  "actors": [
+   {
+    "type": "SiteController",
+    "lo": 1,
+    "hi": 1,
+    "label": "Site Controller",
+    "hi_stated": true
+   },
+   {
+    "type": "ChargePoint",
+    "lo": 1,
+    "hi": 6,
+    "label": "Charge Point",
+    "hi_stated": true
+   },
+   {
+    "type": "Transformer",
+    "lo": 0,
+    "hi": 2,
+    "label": "Transformer",
+    "hi_stated": true
+   },
+   {
+    "type": "Meter",
+    "lo": 0,
+    "hi": 1,
+    "label": "Meter",
+    "hi_stated": false,
+    "hi_unknown": true
+   },
+   {
+    "type": "AuthTerminal",
+    "lo": 0,
+    "hi": 1,
+    "label": "Authentication Terminal",
+    "hi_stated": false,
+    "hi_unknown": true
+   }
+  ],
+  "roots": {
+   "SiteController": "SC_CompletedSession",
+   "ChargePoint": "CP_ServeSession",
+   "Transformer": "TX_ServeFeeder",
+   "Meter": "MT_ServeFeeder",
+   "AuthTerminal": "AT_ConfirmDriver"
+  },
+  "goals": [
+   {
+    "name": "SC_CompletedSession",
+    "owner": "SiteController",
+    "kind": "goal",
+    "root": true,
+    "label": "Deliver a completed charging session"
+   },
+   {
+    "name": "SC_VehicleAuthenticated",
+    "owner": "SiteController",
+    "kind": "goal",
+    "root": false,
+    "label": "Vehicle has been authenticated"
+   },
+   {
+    "name": "SC_EnergyDelivered",
+    "owner": "SiteController",
+    "kind": "goal",
+    "root": false,
+    "label": "Energy has been delivered"
+   },
+   {
+    "name": "SC_EnergyRecorded",
+    "owner": "SiteController",
+    "kind": "goal",
+    "root": false,
+    "label": "Delivered energy has been recorded"
+   },
+   {
+    "name": "CP_ServeSession",
+    "owner": "ChargePoint",
+    "kind": "goal",
+    "root": true,
+    "label": "Charge a connected vehicle and report the session"
+   },
+   {
+    "name": "CP_DeliverEnergy",
+    "owner": "ChargePoint",
+    "kind": "task",
+    "root": false,
+    "label": "Deliver energy to a connected vehicle"
+   },
+   {
+    "name": "CP_ReportSession",
+    "owner": "ChargePoint",
+    "kind": "task",
+    "root": false,
+    "label": "Report the session as finished to the site controller"
+   },
+   {
+    "name": "CP_SupplyAvailable",
+    "owner": "ChargePoint",
+    "kind": "goal",
+    "root": false,
+    "label": "Have supply available before starting a session"
+   },
+   {
+    "name": "TX_ServeFeeder",
+    "owner": "Transformer",
+    "kind": "goal",
+    "root": true,
+    "label": "Supply and report on its feeder"
+   },
+   {
+    "name": "TX_SupplyFeeder",
+    "owner": "Transformer",
+    "kind": "task",
+    "root": false,
+    "label": "Supply its feeder"
+   },
+   {
+    "name": "TX_ReportLoading",
+    "owner": "Transformer",
+    "kind": "task",
+    "root": false,
+    "label": "Report its loading to the site controller"
+   },
+   {
+    "name": "TX_ReportEnergised",
+    "owner": "Transformer",
+    "kind": "task",
+    "root": false,
+    "label": "Report the feeder as energised"
+   },
+   {
+    "name": "MT_ServeFeeder",
+    "owner": "Meter",
+    "kind": "goal",
+    "root": true,
+    "label": "Measure and report delivered energy on its feeder"
+   },
+   {
+    "name": "MT_MeasureEnergy",
+    "owner": "Meter",
+    "kind": "task",
+    "root": false,
+    "label": "Measure delivered energy on its feeder"
+   },
+   {
+    "name": "MT_ReportEnergy",
+    "owner": "Meter",
+    "kind": "task",
+    "root": false,
+    "label": "Report delivered energy for the session to the site controller"
+   },
+   {
+    "name": "AT_ConfirmDriver",
+    "owner": "AuthTerminal",
+    "kind": "goal",
+    "root": true,
+    "label": "Confirm the driver's identity"
+   }
+  ],
+  "decomp": [
+   {
+    "parent": "SC_CompletedSession",
+    "op": "AND",
+    "children": [
+     "SC_VehicleAuthenticated",
+     "SC_EnergyDelivered",
+     "SC_EnergyRecorded"
+    ]
+   },
+   {
+    "parent": "CP_ServeSession",
+    "op": "AND",
+    "children": [
+     "CP_DeliverEnergy",
+     "CP_ReportSession",
+     "CP_SupplyAvailable"
+    ]
+   },
+   {
+    "parent": "TX_ServeFeeder",
+    "op": "AND",
+    "children": [
+     "TX_SupplyFeeder",
+     "TX_ReportLoading",
+     "TX_ReportEnergised"
+    ]
+   },
+   {
+    "parent": "MT_ServeFeeder",
+    "op": "AND",
+    "children": [
+     "MT_MeasureEnergy",
+     "MT_ReportEnergy"
+    ]
+   }
+  ],
+  "deps": [
+   {
+    "from": "SC_VehicleAuthenticated",
+    "to": "AT_ConfirmDriver",
+    "mult": "1..*"
+   },
+   {
+    "from": "SC_EnergyDelivered",
+    "to": "CP_ReportSession",
+    "mult": "1..*"
+   },
+   {
+    "from": "SC_EnergyRecorded",
+    "to": "MT_ReportEnergy",
+    "mult": "1..*"
+   },
+   {
+    "from": "CP_SupplyAvailable",
+    "to": "TX_ReportEnergised",
+    "mult": "1..*"
+   }
+  ]
+ },
+ "trace": {
+  "actors": {
+   "SiteController": "The site is managed by one site controller, which is available whenever the depot has power.",
+   "ChargePoint": "A depot shall be equipped with at least two and at most six charge points.",
+   "Transformer": "The site is fed by up to two transformers.",
+   "Meter": "A meter is fitted per feeder, and the feeder layout is decided during site design.",
+   "AuthTerminal": "Drivers identify themselves at authentication terminals before a charging session starts. Terminals are installed according to the depot layout."
+  },
+  "goals": {
+   "SC_CompletedSession": "The site controller shall deliver a completed charging session.",
+   "SC_VehicleAuthenticated": "A session is complete when the vehicle has been authenticated, energy has been delivered and the delivered energy has been recorded.",
+   "SC_EnergyDelivered": "A session is complete when the vehicle has been authenticated, energy has been delivered and the delivered energy has been recorded.",
+   "SC_EnergyRecorded": "A session is complete when the vehicle has been authenticated, energy has been delivered and the delivered energy has been recorded.",
+   "CP_ServeSession": "Each charge point shall deliver energy to a connected vehicle and report the session to the site controller.",
+   "CP_DeliverEnergy": "Each charge point shall deliver energy to a connected vehicle and report the session to the site controller.",
+   "CP_ReportSession": "Each charge point shall deliver energy to a connected vehicle and report the session to the site controller.",
+   "CP_SupplyAvailable": "A charge point shall only start a session while supply is available.",
+   "TX_ServeFeeder": "Each transformer shall supply its feeder and report its loading to the site controller.",
+   "TX_SupplyFeeder": "Each transformer shall supply its feeder and report its loading to the site controller.",
+   "TX_ReportLoading": "Each transformer shall supply its feeder and report its loading to the site controller.",
+   "TX_ReportEnergised": "implied: section 4 says 'Supply is available only while at least one transformer reports the feeder as energised', so the transformer must perform this reporting, but section 5 does not list it among the transformer's stated duties.",
+   "MT_ServeFeeder": "Each meter shall measure delivered energy on its feeder and report it to the site controller.",
+   "MT_MeasureEnergy": "Each meter shall measure delivered energy on its feeder and report it to the site controller.",
+   "MT_ReportEnergy": "Each meter shall measure delivered energy on its feeder and report it to the site controller.",
+   "AT_ConfirmDriver": "Drivers identify themselves at authentication terminals before a charging session starts."
+  },
+  "decomp": {
+   "SC_CompletedSession": "A session is complete when the vehicle has been authenticated, energy has been delivered and the delivered energy has been recorded.",
+   "CP_ServeSession": "Each charge point shall deliver energy to a connected vehicle and report the session to the site controller. / A charge point shall only start a session while supply is available.",
+   "TX_ServeFeeder": "Each transformer shall supply its feeder and report its loading to the site controller.",
+   "MT_ServeFeeder": "Each meter shall measure delivered energy on its feeder and report it to the site controller."
+  },
+  "deps": {
+   "SC_VehicleAuthenticated -> AT_ConfirmDriver": "The site controller shall treat a vehicle as authenticated only once at least one authentication terminal confirms the driver.",
+   "SC_EnergyDelivered -> CP_ReportSession": "The site controller shall treat energy as delivered only once at least one charge point reports the session as finished.",
+   "SC_EnergyRecorded -> MT_ReportEnergy": "The site controller shall treat a session as recorded only once at least one meter reports the delivered energy for that session.",
+   "CP_SupplyAvailable -> TX_ReportEnergised": "Supply is available only while at least one transformer reports the feeder as energised."
+  },
+  "notes": [
+   "No time figure of any kind appears in this document — no durations, no deadlines. Every duration and deadline field is therefore null and no time unit was chosen for the model.",
+   "No capacity or demand figures appear either. The text never says how many vehicles or sessions one charge point, transformer or meter can serve, nor how much a charge point draws from a transformer, so both halves of every capacity/demand pair are missing rather than one half.",
+   "Charge point lower bound is under-expressed. The text says 'at least two' charge points, but lo only supports 0 or 1, so lo=1. A reviewer should record the real minimum of 2 somewhere the solver can see it; as encoded, a one-charge-point site would look admissible.",
+   "Transformer lo=0 is my reading of 'up to two transformers', which states a maximum and no minimum. The text does not say a site must have a transformer; the need for one is expressed only through the charge point's supply-availability dependency.",
+   "Meter hi=2 is NOT stated. The text says only 'a meter is fitted per feeder' and that feeder layout is decided at site design. I inferred at most two feeders from 'the site is fed by up to two transformers' combined with 'each transformer shall supply its feeder'. That chain is an inference, not a statement, so hi_stated is false and the real maximum is open.",
+   "Authentication terminal hi=1 is NOT stated and is the weakest number in the model. 'Terminals are installed according to the depot layout' gives no count at all; the plural 'terminals' and 'at least one authentication terminal' state no maximum. I set hi=1 as the smallest reading consistent with the dependency rather than guessing a larger figure.",
+   "Including the site controller as an actor is arguable. It is stated as exactly one and 'available whenever the depot has power', so its presence never varies and it arguably is the system rather than a participant in it. I kept it because it owns the completed-session goal and is the endpoint of three stated dependencies; a reviewer may prefer to fold it into the model as the system boundary instead.",
+   "Drivers are deliberately not modelled. They identify themselves at terminals, but they are users, and the text gives no number of drivers that must be present for the site to function.",
+   "Sessions, energy readings and reports are not modelled as actors. They are things the system handles.",
+   "TX_ReportEnergised is not listed in section 5 among the transformer's duties. Section 5 gives only 'supply its feeder' and 'report its loading'. I added the energised-report goal because section 4 makes supply availability depend on exactly that report. If the reviewer considers 'reports the feeder as energised' to be the same act as 'report its loading', these two goals should be merged.",
+   "The transformer's loading report goes to the site controller, but no site controller goal is stated to need it. I did not create a dependency for it, because the text never says the completed session or anything else requires loading data. It currently hangs as an unconsumed obligation.",
+   "The relationship between charge points, feeders and meters is left open by the document. 'A meter is fitted per feeder' and 'each transformer shall supply its feeder' imply a per-feeder partition, but nothing says which charge points sit on which feeder. The dependency from CP_SupplyAvailable to TX_ReportEnergised is therefore modelled as 1..* over all transformers, which is looser than a per-feeder reading would be; under a strict per-feeder reading a charge point would need its own feeder's transformer specifically, which this notation cannot express.",
+   "Similarly, SC_EnergyRecorded depends on any one meter reporting, per the verbatim wording 'at least one meter reports the delivered energy for that session'. Whether that must be the meter on the feeder that actually carried the energy is not stated."
+  ]
+ },
+ "gaps": [
+  {
+   "actor": "AuthTerminal",
+   "label": "Authentication Terminal",
+   "severity": "critical",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Authentication Terminal supplies Site Controller, and the specification allows there to be none at all.",
+   "what_the_document_says": "nothing, the sentences give no quantity for terminals",
+   "note": "Terminals follow the depot layout, and the single confirming terminal in section 3 is a rule for authentication, not an upper bound.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "Drivers identify themselves at authentication terminals before a charging session starts. Terminals are installed according to the depot layout."
+  },
+  {
+   "actor": "Meter",
+   "label": "Meter",
+   "severity": "critical",
+   "verdict": "no_number",
+   "question": "The document never states how many of these can be present at once.",
+   "to_decide": "Decide a minimum and a maximum, and write them into the specification.",
+   "why_it_matters": "Meter supplies Site Controller, and the specification allows there to be none at all.",
+   "what_the_document_says": "nothing, the sentence gives a per-feeder ratio and no feeder count",
+   "note": "The feeder layout is decided during site design, so the meter count is unknown.",
+   "claimed_bound_that_failed": 1,
+   "source_the_number_came_from": "A meter is fitted per feeder, and the feeder layout is decided during site design."
+  }
+ ],
+ "gaps_markdown": "# What this specification does not specify\n\n**2 unstated quantities** (2 critical).\n\nEach one is a number the analysis needs, that the document does not give. Somebody decides each of these during design. Right now that decision is not written down.\n\n## Critical\n\n### Authentication Terminal\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nAuthentication Terminal supplies Site Controller, and the specification allows there to be none at all.\n\n> The document says: nothing, the sentences give no quantity for terminals\n\nTerminals follow the depot layout, and the single confirming terminal in section 3 is a rule for authentication, not an upper bound.\n\n### Meter\n\n**The document never states how many of these can be present at once.** Decide a minimum and a maximum, and write them into the specification.\n\nMeter supplies Site Controller, and the specification allows there to be none at all.\n\n> The document says: nothing, the sentence gives a per-feeder ratio and no feeder count\n\nThe feeder layout is decided during site design, so the meter count is unknown.\n\n---\n\nEvery item above reports something the document does **not** contain. That is checkable: search the document and see.\n",
+ "audit": {
+  "results": [
+   {
+    "actor": "ChargePoint",
+    "counts": "charge points at a depot",
+    "verdict": "ok",
+    "correct_hi": 6,
+    "note": ""
+   },
+   {
+    "actor": "Transformer",
+    "counts": "transformers feeding the site",
+    "verdict": "ok",
+    "correct_hi": 2,
+    "note": ""
+   },
+   {
+    "actor": "Meter",
+    "counts": "nothing, the sentence gives a per-feeder ratio and no feeder count",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "The feeder layout is decided during site design, so the meter count is unknown."
+   },
+   {
+    "actor": "AuthTerminal",
+    "counts": "nothing, the sentences give no quantity for terminals",
+    "verdict": "no_number",
+    "correct_hi": null,
+    "note": "Terminals follow the depot layout, and the single confirming terminal in section 3 is a rule for authentication, not an upper bound."
+   }
+  ],
+  "checked": 4
+ },
+ "findings": [
+  {
+   "kind": "blocked",
+   "actor": "SiteController",
+   "headline": "Site Controller can be present and still unable to meet its goal",
+   "classes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "configs": 54,
+   "example": "{sitecontroller1, chargepoint1}",
+   "absent": [
+    "Authentication Terminal",
+    "Meter",
+    "Transformer"
+   ],
+   "causes": [
+    {
+     "provider": "Authentication Terminal",
+     "from": "Vehicle has been authenticated",
+     "to": "Confirm the driver's identity",
+     "mult": "1..*",
+     "why": "absent"
+    },
+    {
+     "provider": "Charge Point",
+     "from": "Energy has been delivered",
+     "to": "Report the session as finished to the site controller",
+     "mult": "1..*",
+     "why": "present but unsatisfied"
+    },
+    {
+     "provider": "Meter",
+     "from": "Delivered energy has been recorded",
+     "to": "Report delivered energy for the session to the site controller",
+     "mult": "1..*",
+     "why": "absent"
+    }
+   ]
+  },
+  {
+   "kind": "blocked",
+   "actor": "ChargePoint",
+   "headline": "Charge Point can be present and still unable to meet its goal",
+   "classes": [
+    1,
+    3,
+    4,
+    7
+   ],
+   "configs": 24,
+   "example": "{sitecontroller1, chargepoint1}",
+   "absent": [
+    "Authentication Terminal",
+    "Meter",
+    "Transformer"
+   ],
+   "causes": [
+    {
+     "provider": "Transformer",
+     "from": "Have supply available before starting a session",
+     "to": "Report the feeder as energised",
+     "mult": "1..*",
+     "why": "absent"
+    }
+   ]
+  },
+  {
+   "kind": "initial-degraded",
+   "headline": "The minimum configuration does not satisfy every present actor",
+   "present": "{sitecontroller1, chargepoint1}",
+   "pattern": [
+    "X",
+    "X",
+    "-",
+    "-",
+    "-"
+   ],
+   "unmet": [
+    "Site Controller",
+    "Charge Point"
+   ]
+  },
+  {
+   "kind": "inert-cardinality",
+   "actor": "ChargePoint",
+   "headline": "Nothing changes between 1 and 6 Charge Point instances",
+   "range": [
+    1,
+    6
+   ]
+  },
+  {
+   "kind": "inert-cardinality",
+   "actor": "Transformer",
+   "headline": "Nothing changes between 1 and 2 Transformer instances",
+   "range": [
+    0,
+    2
+   ]
+  }
+ ],
+ "summary": {
+  "ok": true,
+  "variables": 51,
+  "clauses": 179,
+  "configurations": 72,
+  "sat_calls": 336,
+  "classes": 8,
+  "states": 8,
+  "transitions": 24,
+  "problems": 3
+ },
+ "result": {
+  "ok": true,
+  "order": [
+   "SiteController",
+   "ChargePoint",
+   "Transformer",
+   "Meter",
+   "AuthTerminal"
+  ],
+  "stats": {
+   "variables": 51,
+   "clauses": 179,
+   "configurations": 72,
+   "sat_calls": 336,
+   "instances": 72,
+   "classes": 8
+  },
+  "instances": [
+   {
+    "id": "I1",
+    "present": "{sitecontroller1, chargepoint1}",
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I2",
+    "present": "{sitecontroller1, chargepoint1, authterminal1}",
+    "counts": [
+     1,
+     1,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I3",
+    "present": "{sitecontroller1, chargepoint1, meter1}",
+    "counts": [
+     1,
+     1,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I4",
+    "present": "{sitecontroller1, chargepoint1, meter1, authterminal1}",
+    "counts": [
+     1,
+     1,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I5",
+    "present": "{sitecontroller1, chargepoint1, transformer1}",
+    "counts": [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I6",
+    "present": "{sitecontroller1, chargepoint1, transformer1, authterminal1}",
+    "counts": [
+     1,
+     1,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I7",
+    "present": "{sitecontroller1, chargepoint1, transformer1, meter1}",
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I8",
+    "present": "{sitecontroller1, chargepoint1, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I9",
+    "present": "{sitecontroller1, chargepoint1, transformer1, transformer2}",
+    "counts": [
+     1,
+     1,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I10",
+    "present": "{sitecontroller1, chargepoint1, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     1,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I11",
+    "present": "{sitecontroller1, chargepoint1, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     1,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I12",
+    "present": "{sitecontroller1, chargepoint1, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     1,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I13",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2}",
+    "counts": [
+     1,
+     2,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I14",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, authterminal1}",
+    "counts": [
+     1,
+     2,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I15",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, meter1}",
+    "counts": [
+     1,
+     2,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I16",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, meter1, authterminal1}",
+    "counts": [
+     1,
+     2,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I17",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1}",
+    "counts": [
+     1,
+     2,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I18",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, authterminal1}",
+    "counts": [
+     1,
+     2,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I19",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, meter1}",
+    "counts": [
+     1,
+     2,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I20",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     2,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I21",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2}",
+    "counts": [
+     1,
+     2,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I22",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     2,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I23",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     2,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I24",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     2,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I25",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3}",
+    "counts": [
+     1,
+     3,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I26",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, authterminal1}",
+    "counts": [
+     1,
+     3,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I27",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, meter1}",
+    "counts": [
+     1,
+     3,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I28",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, meter1, authterminal1}",
+    "counts": [
+     1,
+     3,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I29",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1}",
+    "counts": [
+     1,
+     3,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I30",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, authterminal1}",
+    "counts": [
+     1,
+     3,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I31",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, meter1}",
+    "counts": [
+     1,
+     3,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I32",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     3,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I33",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2}",
+    "counts": [
+     1,
+     3,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I34",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     3,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I35",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     3,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I36",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     3,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I37",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4}",
+    "counts": [
+     1,
+     4,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I38",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, authterminal1}",
+    "counts": [
+     1,
+     4,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I39",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, meter1}",
+    "counts": [
+     1,
+     4,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I40",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, meter1, authterminal1}",
+    "counts": [
+     1,
+     4,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I41",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1}",
+    "counts": [
+     1,
+     4,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I42",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, authterminal1}",
+    "counts": [
+     1,
+     4,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I43",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, meter1}",
+    "counts": [
+     1,
+     4,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I44",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     4,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I45",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2}",
+    "counts": [
+     1,
+     4,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I46",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     4,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I47",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     4,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I48",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     4,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I49",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5}",
+    "counts": [
+     1,
+     5,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I50",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, authterminal1}",
+    "counts": [
+     1,
+     5,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I51",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, meter1}",
+    "counts": [
+     1,
+     5,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I52",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, meter1, authterminal1}",
+    "counts": [
+     1,
+     5,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I53",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1}",
+    "counts": [
+     1,
+     5,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I54",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, authterminal1}",
+    "counts": [
+     1,
+     5,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I55",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, meter1}",
+    "counts": [
+     1,
+     5,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I56",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     5,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I57",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2}",
+    "counts": [
+     1,
+     5,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I58",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     5,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I59",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     5,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I60",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     5,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I61",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6}",
+    "counts": [
+     1,
+     6,
+     0,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "class": 1
+   },
+   {
+    "id": "I62",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, authterminal1}",
+    "counts": [
+     1,
+     6,
+     0,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "class": 4
+   },
+   {
+    "id": "I63",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, meter1}",
+    "counts": [
+     1,
+     6,
+     0,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "class": 3
+   },
+   {
+    "id": "I64",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, meter1, authterminal1}",
+    "counts": [
+     1,
+     6,
+     0,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "class": 7
+   },
+   {
+    "id": "I65",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1}",
+    "counts": [
+     1,
+     6,
+     1,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I66",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, authterminal1}",
+    "counts": [
+     1,
+     6,
+     1,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I67",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, meter1}",
+    "counts": [
+     1,
+     6,
+     1,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I68",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, meter1, authterminal1}",
+    "counts": [
+     1,
+     6,
+     1,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   },
+   {
+    "id": "I69",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2}",
+    "counts": [
+     1,
+     6,
+     2,
+     0,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "class": 2
+   },
+   {
+    "id": "I70",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, authterminal1}",
+    "counts": [
+     1,
+     6,
+     2,
+     0,
+     1
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "class": 6
+   },
+   {
+    "id": "I71",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, meter1}",
+    "counts": [
+     1,
+     6,
+     2,
+     1,
+     0
+    ],
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "class": 5
+   },
+   {
+    "id": "I72",
+    "present": "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, meter1, authterminal1}",
+    "counts": [
+     1,
+     6,
+     2,
+     1,
+     1
+    ],
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "class": 8
+   }
+  ],
+  "classes": [
+   {
+    "class": 1,
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1}",
+     "{sitecontroller1, chargepoint1, chargepoint2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6}"
+    ]
+   },
+   {
+    "class": 2,
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, transformer1}",
+     "{sitecontroller1, chargepoint1, transformer1, transformer2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2}"
+    ]
+   },
+   {
+    "class": 3,
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, meter1}"
+    ]
+   },
+   {
+    "class": 4,
+    "pattern": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, authterminal1}"
+    ]
+   },
+   {
+    "class": 5,
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, transformer1, transformer2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, meter1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, meter1}"
+    ]
+   },
+   {
+    "class": 6,
+    "pattern": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, transformer1, transformer2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, authterminal1}"
+    ]
+   },
+   {
+    "class": 7,
+    "pattern": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, meter1, authterminal1}"
+    ]
+   },
+   {
+    "class": 8,
+    "pattern": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ],
+    "members": [
+     "{sitecontroller1, chargepoint1, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, transformer1, transformer2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, transformer1, transformer2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, transformer1, transformer2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, transformer1, transformer2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, transformer1, transformer2, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, meter1, authterminal1}",
+     "{sitecontroller1, chargepoint1, chargepoint2, chargepoint3, chargepoint4, chargepoint5, chargepoint6, transformer1, transformer2, meter1, authterminal1}"
+    ]
+   }
+  ],
+  "statechart": {
+   "initial": 1,
+   "states": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "patterns": {
+    "1": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "-"
+    ],
+    "2": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "-"
+    ],
+    "3": [
+     "X",
+     "X",
+     "-",
+     "OK",
+     "-"
+    ],
+    "4": [
+     "X",
+     "X",
+     "-",
+     "-",
+     "OK"
+    ],
+    "5": [
+     "X",
+     "OK",
+     "OK",
+     "OK",
+     "-"
+    ],
+    "6": [
+     "X",
+     "OK",
+     "OK",
+     "-",
+     "OK"
+    ],
+    "7": [
+     "OK",
+     "X",
+     "-",
+     "OK",
+     "OK"
+    ],
+    "8": [
+     "OK",
+     "OK",
+     "OK",
+     "OK",
+     "OK"
+    ]
+   },
+   "edges": [
+    [
+     1,
+     "AuthTerminal joins",
+     4
+    ],
+    [
+     1,
+     "Meter joins",
+     3
+    ],
+    [
+     1,
+     "Transformer joins",
+     2
+    ],
+    [
+     2,
+     "AuthTerminal joins",
+     6
+    ],
+    [
+     2,
+     "Meter joins",
+     5
+    ],
+    [
+     2,
+     "Transformer leaves",
+     1
+    ],
+    [
+     3,
+     "AuthTerminal joins",
+     7
+    ],
+    [
+     3,
+     "Meter leaves",
+     1
+    ],
+    [
+     3,
+     "Transformer joins",
+     5
+    ],
+    [
+     4,
+     "AuthTerminal leaves",
+     1
+    ],
+    [
+     4,
+     "Meter joins",
+     7
+    ],
+    [
+     4,
+     "Transformer joins",
+     6
+    ],
+    [
+     5,
+     "AuthTerminal joins",
+     8
+    ],
+    [
+     5,
+     "Meter leaves",
+     2
+    ],
+    [
+     5,
+     "Transformer leaves",
+     3
+    ],
+    [
+     6,
+     "AuthTerminal leaves",
+     2
+    ],
+    [
+     6,
+     "Meter joins",
+     8
+    ],
+    [
+     6,
+     "Transformer leaves",
+     4
+    ],
+    [
+     7,
+     "AuthTerminal leaves",
+     3
+    ],
+    [
+     7,
+     "Meter leaves",
+     4
+    ],
+    [
+     7,
+     "Transformer joins",
+     8
+    ],
+    [
+     8,
+     "AuthTerminal leaves",
+     5
+    ],
+    [
+     8,
+     "Meter leaves",
+     6
+    ],
+    [
+     8,
+     "Transformer leaves",
+     7
+    ]
+   ]
+  }
+ },
+ "markdown": "# Requirements analysis: pasted requirements\n\n## Summary\n\n- **72 configurations** collapse into **8 behavior classes**\n- Behavioral model: 8 states, 24 join/leave transitions\n- Encoding: 51 Boolean variables, 179 CNF clauses, 336 SAT checks\n- **3 problems found**\n\nEvery statement below was proved by the solver. The language model only read the requirements and proposed the model. It did not decide any of this.\n\n## Findings\n\n### 1. Site Controller can be present and still unable to meet its goal\n\nSite Controller is present and provably cannot meet its root goal in behavior classes 1, 2, 3, 4, 5, 6, covering 54 of the 72 configurations. For example `{sitecontroller1, chargepoint1}`.\n\n- Cause: \"Vehicle has been authenticated\" depends on \"Confirm the driver's identity\" provided by Authentication Terminal with multiplicity `1..*`, and the requirements permit zero of them.\n- Cause: \"Energy has been delivered\" depends on \"Report the session as finished to the site controller\" provided by Charge Point with multiplicity `1..*`, and it is itself unsatisfied there, so the failure cascades.\n- Cause: \"Delivered energy has been recorded\" depends on \"Report delivered energy for the session to the site controller\" provided by Meter with multiplicity `1..*`, and the requirements permit zero of them.\n\n### 2. Charge Point can be present and still unable to meet its goal\n\nCharge Point is present and provably cannot meet its root goal in behavior classes 1, 3, 4, 7, covering 24 of the 72 configurations. For example `{sitecontroller1, chargepoint1}`.\n\n- Cause: \"Have supply available before starting a session\" depends on \"Report the feeder as energised\" provided by Transformer with multiplicity `1..*`, and the requirements permit zero of them.\n\n### 3. The minimum configuration does not satisfy every present actor\n\nThe system starts as `{sitecontroller1, chargepoint1}`, its minimum configuration. In that state Site Controller, Charge Point is present but unsatisfied.\n\n### Worth a look\n\n- Nothing changes between 1 and 6 Charge Point instances. The range is allowed by the requirements but does not change any outcome in the model.\n- Nothing changes between 1 and 2 Transformer instances. The range is allowed by the requirements but does not change any outcome in the model.\n\n## Behavior classes\n\n| Class | Site Controller | Charge Point | Transformer | Meter | Authentication Terminal | Configurations | Example |\n|---|---|---|---|---|---|---|---|\n| 1 | no | no | absent | absent | absent | 6 | `{sitecontroller1, chargepoint1}` |\n| 2 | no | yes | yes | absent | absent | 12 | `{sitecontroller1, chargepoint1, transformer1}` |\n| 3 | no | no | absent | yes | absent | 6 | `{sitecontroller1, chargepoint1, meter1}` |\n| 4 | no | no | absent | absent | yes | 6 | `{sitecontroller1, chargepoint1, authterminal1}` |\n| 5 | no | yes | yes | yes | absent | 12 | `{sitecontroller1, chargepoint1, transformer1, meter1}` |\n| 6 | no | yes | yes | absent | yes | 12 | `{sitecontroller1, chargepoint1, transformer1, authterminal1}` |\n| 7 | yes | no | absent | yes | yes | 6 | `{sitecontroller1, chargepoint1, meter1, authterminal1}` |\n| 8 | yes | yes | yes | yes | yes | 12 | `{sitecontroller1, chargepoint1, transformer1, meter1, authterminal1}` |\n\nThese are equivalence classes. Every configuration inside one behaves identically, so 8 test scenarios cover all 72 configurations.\n\n## Behavioral model\n\nHow the system moves between classes as actors join and leave.\n\n```mermaid\nstateDiagram-v2\n    [*] --> C1\n    C1 --> C4: AuthTerminal joins\n    C1 --> C3: Meter joins\n    C1 --> C2: Transformer joins\n    C2 --> C6: AuthTerminal joins\n    C2 --> C5: Meter joins\n    C2 --> C1: Transformer leaves\n    C3 --> C7: AuthTerminal joins\n    C3 --> C1: Meter leaves\n    C3 --> C5: Transformer joins\n    C4 --> C1: AuthTerminal leaves\n    C4 --> C7: Meter joins\n    C4 --> C6: Transformer joins\n    C5 --> C8: AuthTerminal joins\n    C5 --> C2: Meter leaves\n    C5 --> C3: Transformer leaves\n    C6 --> C2: AuthTerminal leaves\n    C6 --> C8: Meter joins\n    C6 --> C4: Transformer leaves\n    C7 --> C3: AuthTerminal leaves\n    C7 --> C4: Meter leaves\n    C7 --> C8: Transformer joins\n    C8 --> C5: AuthTerminal leaves\n    C8 --> C6: Meter leaves\n    C8 --> C7: Transformer leaves\n```\n\n## Traceability\n\nWhere each part of the model came from in the source text.\n\n| Element | Requirement |\n|---|---|\n| Actor Site Controller `1..1` | The site is managed by one site controller, which is available whenever the depot has power. |\n| Actor Charge Point `1..6` | A depot shall be equipped with at least two and at most six charge points. |\n| Actor Transformer `0..2` | The site is fed by up to two transformers. |\n| Actor Meter `0..1` | A meter is fitted per feeder, and the feeder layout is decided during site design. |\n| Actor Authentication Terminal `0..1` | Drivers identify themselves at authentication terminals before a charging session starts. Terminals are installed according to the depot layout. |\n| Dependency SC_VehicleAuthenticated to AT_ConfirmDriver `1..*` | The site controller shall treat a vehicle as authenticated only once at least one authentication terminal confirms the driver. |\n| Dependency SC_EnergyDelivered to CP_ReportSession `1..*` | The site controller shall treat energy as delivered only once at least one charge point reports the session as finished. |\n| Dependency SC_EnergyRecorded to MT_ReportEnergy `1..*` | The site controller shall treat a session as recorded only once at least one meter reports the delivered energy for that session. |\n| Dependency CP_SupplyAvailable to TX_ReportEnergised `1..*` | Supply is available only while at least one transformer reports the feeder as energised. |\n\n## Extraction caveats\n\nRaised by the model that read the requirements. These are its own uncertainties about the extraction, not solver results.\n\n- No time figure of any kind appears in this document — no durations, no deadlines. Every duration and deadline field is therefore null and no time unit was chosen for the model.\n- No capacity or demand figures appear either. The text never says how many vehicles or sessions one charge point, transformer or meter can serve, nor how much a charge point draws from a transformer, so both halves of every capacity/demand pair are missing rather than one half.\n- Charge point lower bound is under-expressed. The text says 'at least two' charge points, but lo only supports 0 or 1, so lo=1. A reviewer should record the real minimum of 2 somewhere the solver can see it; as encoded, a one-charge-point site would look admissible.\n- Transformer lo=0 is my reading of 'up to two transformers', which states a maximum and no minimum. The text does not say a site must have a transformer; the need for one is expressed only through the charge point's supply-availability dependency.\n- Meter hi=2 is NOT stated. The text says only 'a meter is fitted per feeder' and that feeder layout is decided at site design. I inferred at most two feeders from 'the site is fed by up to two transformers' combined with 'each transformer shall supply its feeder'. That chain is an inference, not a statement, so hi_stated is false and the real maximum is open.\n- Authentication terminal hi=1 is NOT stated and is the weakest number in the model. 'Terminals are installed according to the depot layout' gives no count at all; the plural 'terminals' and 'at least one authentication terminal' state no maximum. I set hi=1 as the smallest reading consistent with the dependency rather than guessing a larger figure.\n- Including the site controller as an actor is arguable. It is stated as exactly one and 'available whenever the depot has power', so its presence never varies and it arguably is the system rather than a participant in it. I kept it because it owns the completed-session goal and is the endpoint of three stated dependencies; a reviewer may prefer to fold it into the model as the system boundary instead.\n- Drivers are deliberately not modelled. They identify themselves at terminals, but they are users, and the text gives no number of drivers that must be present for the site to function.\n- Sessions, energy readings and reports are not modelled as actors. They are things the system handles.\n- TX_ReportEnergised is not listed in section 5 among the transformer's duties. Section 5 gives only 'supply its feeder' and 'report its loading'. I added the energised-report goal because section 4 makes supply availability depend on exactly that report. If the reviewer considers 'reports the feeder as energised' to be the same act as 'report its loading', these two goals should be merged.\n- The transformer's loading report goes to the site controller, but no site controller goal is stated to need it. I did not create a dependency for it, because the text never says the completed session or anything else requires loading data. It currently hangs as an unconsumed obligation.\n- The relationship between charge points, feeders and meters is left open by the document. 'A meter is fitted per feeder' and 'each transformer shall supply its feeder' imply a per-feeder partition, but nothing says which charge points sit on which feeder. The dependency from CP_SupplyAvailable to TX_ReportEnergised is therefore modelled as 1..* over all transformers, which is looser than a per-feeder reading would be; under a strict per-feeder reading a charge point would need its own feeder's transformer specifically, which this notation cannot express.\n- Similarly, SC_EnergyRecorded depends on any one meter reporting, per the verbatim wording 'at least one meter reports the delivered energy for that session'. Whether that must be the meter on the feeder that actually carried the energy is not stated.\n\n---\n\nModel drafted by AI, analysed by GoalShift. The extraction is a draft for review. The analysis is proved.",
+ "writeup": null,
+ "doc_name": "Charging site (example)",
+ "words": 291,
+ "pages_known": false
+}

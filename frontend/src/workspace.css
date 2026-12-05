@@ -388,3 +388,8 @@
   .wsx-stat b{font-size:24px}
   .wsx-crumb span,.wsx-crumb i{display:none}
 }
+
+/* Fixture mode (app.py --fixtures): a developer setting, so plain and unmissable. */
+.fixture-banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--amber-soft);border:1px solid #EBDDB5;color:var(--amber);font-size:14px;line-height:1.5}
+.fixture-banner b{color:#6E4A00}
+.fixture-pick{margin-top:10px}

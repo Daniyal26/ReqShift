@@ -1,0 +1,35 @@
+[
+ {
+  "name": "bottling",
+  "file": "bottling.json",
+  "title": "Bottling line (example)",
+  "about": "Small. Full analysis: the solver proves problems, and step 2 runs.",
+  "match": [
+   "bottl",
+   "filling head"
+  ]
+ },
+ {
+  "name": "charging",
+  "file": "charging.json",
+  "title": "Charging site (example)",
+  "about": "Medium. Full analysis with five solver findings.",
+  "match": [
+   "charging site",
+   "charging point",
+   "charge point",
+   "wallbox"
+  ]
+ },
+ {
+  "name": "tender",
+  "file": "tender.json",
+  "title": "OPTCL substation automation tender (83 pages)",
+  "about": "Large public tender. Gap report with 18 gaps, quotes and page numbers.",
+  "match": [
+   "substation",
+   "optcl",
+   "bay control"
+  ]
+ }
+]

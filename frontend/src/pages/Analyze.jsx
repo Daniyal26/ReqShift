@@ -189,6 +189,7 @@ export default function AnalyzePage({ section }) {
   const [verify, setVerify] = useState(true)
   const [explain, setExplain] = useState(false)
   const [engine, setEngine] = useState('sat')
+  const [fixture, setFixture] = useState('')  // fixture mode only: '' picks one by the document
   const [job, setJob] = useState(null)
   const [proof, setProof] = useState(null)
   const [starting, setStarting] = useState(false)
@@ -359,6 +360,7 @@ export default function AnalyzePage({ section }) {
         explain,
         doc_name: name,
         pages: doc?.page_texts || null,
+        fixture: fixture || undefined,
       })
       const pending = { id: started.id, state: 'running', stage: 'read', stages: [],
                         doc_name: name, words: wordCount(text), gaps_only: only,
@@ -402,6 +404,7 @@ export default function AnalyzePage({ section }) {
 
   /* ---------- derived ---------- */
   const extractor = backends?.backends?.[0] || ''
+  const fixtures = backends?.fixtures || []
   const words = doc?.words || wordCount(text)
   const [estLo, estHi] = estimateMinutes(job?.words || words, job ? job.gaps_only !== false : gapsOnly)
   const stages = job?.stages || []
@@ -420,6 +423,13 @@ export default function AnalyzePage({ section }) {
 
       <section className="block workspace-block ws" style={{ paddingTop: 12 }}>
         <div className={`wrap${view === 'result' ? ' wrap-wide' : ''}`}>
+          {fixtures.length > 0 && (
+            <div className="fixture-banner" role="status">
+              <b>Fixture mode.</b> Results are replayed from saved analyses, not analysed. Step 2 and the
+              downloads run for real.
+              {job?.fixture && <span> Showing: {fixtures.find((f) => f.name === job.fixture)?.title || job.fixture}.</span>}
+            </div>
+          )}
           {view === 'input' && (
             <div className="workspace-grid">
               {offline ? <OnRequest /> : <div className="workspace-controls card-flat">
@@ -570,6 +580,15 @@ export default function AnalyzePage({ section }) {
                       </select>
                     </label>
                   </div>
+                  {fixtures.length > 0 && (
+                    <label className="checkline fixture-pick">
+                      Saved analysis to replay
+                      <select className="input" value={fixture} onChange={(e) => setFixture(e.target.value)}>
+                        <option value="">Match the document</option>
+                        {fixtures.map((f) => <option key={f.name} value={f.name}>{f.title}</option>)}
+                      </select>
+                    </label>
+                  )}
                   <p className="server-facts">
                     Server: AI service {extractor ? <b>connected ({extractor})</b> : <b>not connected</b>}
                     {' · '}z3 {backends?.smt ? 'available' : 'not installed'}
