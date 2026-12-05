@@ -36,6 +36,7 @@ import gaps
 import intake
 import locate
 import prescreen
+import readings as readings_mod
 import solve_isolated
 import verify
 import report
@@ -141,9 +142,46 @@ def _keep_model(job_id, spec, trace):
         return None
 
 
+def _side_reading(text, backend, gaps_only):
+    """One more independent reading of the document, for the gap report only.
+
+    It runs the passes that decide WHICH counts are gaps: naming, extraction, the
+    main audit and the maximum audit. The other audits shape the model the solver
+    proves things about, and the side readings never reach the solver."""
+    parts = []
+    if gaps_only:
+        try:
+            parts = extractor.enumerate_parts(text, backend=backend)
+        except Exception:
+            parts = []
+    extracted = extractor.extract(text, backend=backend, parts=parts)
+    if schema.shape_errors(extracted):
+        return None
+    spec, trace = schema.to_spec(extracted)
+    audit = None
+    try:
+        audit = verify.verify(spec, trace, text, backend=backend)
+        if any(r.get("verdict") != "ok" for r in audit["results"]):
+            spec, _ = verify.apply_verdicts(spec, audit["results"])
+    except Exception:
+        pass
+    try:
+        xaudit = verify.verify_maximums(spec, trace, text, backend=backend)
+        if xaudit["results"]:
+            spec, *_ = verify.apply_maximum_verdicts(spec, xaudit["results"])
+    except Exception:
+        pass
+    return gaps.build(spec, (audit or {}).get("results"), trace)
+
+
+SIDE_READING_WAIT = 1800     # seconds the report waits for the extra readings
+
+
 def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
             screening=True, verifying=True, gaps_only=False, page_texts=None,
-            doc_name=None):
+            doc_name=None, readings=1):
+    side = {"lists": [], "errors": []}
+    side_thread = None
     try:
         set_stage(job_id, "read")
 
@@ -170,6 +208,19 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
                 return
 
         set_stage(job_id, "extract", screen=screen)
+        # Further readings run beside the main one, one at a time: each starts a
+        # `claude` process, and two at once on a small machine is how a run dies.
+        if readings > 1:
+            def _work():
+                for _ in range(readings - 1):
+                    try:
+                        got = _side_reading(text, backend, gaps_only)
+                        if got is not None:
+                            side["lists"].append(got)
+                    except Exception as e:
+                        side["errors"].append(str(e)[:300])
+            side_thread = threading.Thread(target=_work, daemon=True)
+            side_thread.start()
         # The naming pass finds about three times the participants, measured on two
         # documents from different genres. It is confined to the gap report because
         # those participants take the solver to 237 trillion configurations against a
@@ -354,12 +405,21 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
         # After the ranking, and outside the try, because a ranking that failed is
         # still a gap list that must carry its marks.
         gaps.attach_provenance(gap_list, spec, trace)
+        if side_thread is not None:
+            set_stage(job_id, "gaps" if gaps_only else "solve", waiting_for_readings=True)
+            side_thread.join(SIDE_READING_WAIT)
+            gap_list = readings_mod.merge(gap_list, list(side["lists"]))
+            set_stage(job_id, "gaps" if gaps_only else "solve",
+                      readings_done=1 + len(side["lists"]), readings_asked=readings,
+                      reading_errors=side["errors"] or None, waiting_for_readings=False)
         gaps_md = (gaps.to_markdown(gap_list, doc_name or "this specification", screen)
                    if gap_list else None)
         # Computed here, never in the page. The choice prefers gaps carrying no audit
         # doubt, and a second copy of that rule in JavaScript would be the third time
-        # logic in this project drifted away from its duplicate.
-        gaps_lead = gaps.lead_items(gap_list) if gap_list else []
+        # logic in this project drifted away from its duplicate. Only gaps more than
+        # one reading agrees on can lead the report.
+        sure = [g for g in gap_list if g.get("confidence", "confirmed") != "possible"]
+        gaps_lead = gaps.lead_items(sure) if sure else []
         _place_quotes(gap_list, gaps_lead, page_texts)
 
         if gaps_only:
@@ -621,6 +681,92 @@ def fix_check(job, fixes, goalshift_dir):
             "suggested": suggested}
 
 
+# ---- what-if -------------------------------------------------------------------
+
+_WHATIF_CACHE = {}           # (job id, counts) -> answer; sliders go back and forth
+_WHATIF_MAX = 512
+
+
+def whatif(job, counts, goalshift_dir):
+    """Counts in, broken parts out. Fast enough to call on every slider move.
+
+    `counts` maps a part type to {lo, hi}. Parts not named keep the document's
+    numbers. The answer names each part that cannot do its job in some set-up the
+    numbers allow, says why in one line, and gives one example set-up."""
+    import copy
+    spec = copy.deepcopy(job["spec"])
+    by = {a["type"]: a for a in spec.get("actors", [])}
+    clean = {}
+    for t, v in (counts or {}).items():
+        if t not in by or not isinstance(v, dict):
+            continue
+        try:
+            lo, hi = int(v.get("lo")), int(v.get("hi"))
+        except (TypeError, ValueError):
+            return {"state": "error", "errors": ["Counts must be whole numbers."]}
+        if lo < 0 or hi < lo:
+            return {"state": "error",
+                    "errors": [f"{by[t].get('label') or t}: the most cannot be fewer "
+                               f"than the fewest."]}
+        if hi < 1:
+            # The solver models a part that may be absent as 'fewest 0', so 'most 0'
+            # would remove the part from the system rather than test its absence.
+            return {"state": "error",
+                    "errors": [f"{by[t].get('label') or t}: the most must be at least 1. "
+                               f"Set the fewest to 0 to test a system without it."]}
+        clean[t] = (lo, hi)
+        by[t]["lo"], by[t]["hi"] = lo, hi
+        by[t]["lo_stated"] = by[t]["hi_stated"] = True
+        by[t].pop("hi_unknown", None)
+    key = (job.get("id"), json.dumps(sorted(clean.items())))
+    if key in _WHATIF_CACHE:
+        return _WHATIF_CACHE[key]
+    engine = job.get("engine") or "sat"
+    if any(lo > 1 for lo, _hi in clean.values()):
+        if not analyze_smt.available():
+            return {"state": "error", "errors": [
+                "At least 2 can only be checked when z3 is installed."]}
+        engine = "smt"
+    proof = prove(spec, engine, job.get("trace") or {}, goalshift_dir)
+    if proof.get("state") != "done":
+        return {"state": "error",
+                "errors": proof.get("errors") or [proof.get("bad_request") or "failed"]}
+    label = {a["type"]: a.get("label") or a["type"] for a in spec["actors"]}
+    broken = {}
+
+    def why(c):
+        state = {"absent": "none is present",
+                 "present but unsatisfied": "it is there but cannot do its own job",
+                 "unsatisfiable": "it can never do its job"}.get(c.get("why"), c.get("why"))
+        return "Needs %s to %s, and %s." % (c.get("provider"),
+                                            (c.get("to") or "").lower(), state)
+
+    for f in proof["findings"]:
+        if f.get("tag") == "note":
+            continue
+        actors = ([f["actor"]] if f.get("actor") else []) + list(f.get("unmet_types") or [])
+        for t in actors:
+            b = broken.setdefault(t, {"actor": t, "label": label.get(t, t),
+                                      "reasons": [], "headlines": [],
+                                      "example": f.get("example") or f.get("present") or ""})
+            b["headlines"].append(f.get("headline"))
+            for c in f.get("causes") or []:
+                if c.get("depender") in (None, t):
+                    r = why(c)
+                    if r not in b["reasons"]:
+                        b["reasons"].append(r)
+    summ = proof.get("summary") or {}
+    out = {"state": "done", "engine": engine, "ok": not broken,
+           "configurations": summ.get("configurations"),
+           "problems": len([f for f in proof["findings"] if f.get("tag") != "note"]),
+           "broken": list(broken.values()),
+           "counts": {t: {"lo": a["lo"], "hi": a["hi"]} for t, a in by.items()}}
+    if len(_WHATIF_CACHE) >= _WHATIF_MAX:
+        _WHATIF_CACHE.pop(next(iter(_WHATIF_CACHE)))
+    _WHATIF_CACHE[key] = out
+    return out
+
+
 # ---- fixture mode ---------------------------------------------------------------
 # `app.py --fixtures` replays saved analyses instead of calling the AI, so anyone can
 # build and test the frontend without a Claude subscription. Everything after the AI
@@ -829,9 +975,15 @@ class Handler(BaseHTTPRequestHandler):
                         and all(isinstance(t, str) for t in page_texts)):
                     page_texts = None
                 doc_name = str(body.get("doc_name") or "").strip()[:200] or None
+                try:
+                    n_read = max(1, min(3, int(body.get("readings") or 1)))
+                except (TypeError, ValueError):
+                    n_read = 1
                 for st in stages:
                     if st["id"] == "solve" and engine == "smt":
                         st["label"] = "z3 proves what follows"
+                    if st["id"] == "extract" and n_read > 1:
+                        st["label"] = f"AI reads the document {n_read} times"
                 if not screening:
                     stages = [st for st in stages if st["id"] != "screen"]
                 if not verifying:
@@ -848,6 +1000,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "explain": bool(body.get("explain")),
                                 "engine": engine,
                                 "gaps_only": gaps_only,
+                                "readings_asked": n_read,
                                 "doc_name": doc_name,
                                 "words": len(text.split()),
                                 "pages_known": bool(page_texts),
@@ -862,7 +1015,8 @@ class Handler(BaseHTTPRequestHandler):
                 t = threading.Thread(target=replay_job, daemon=True, args=args,
                                      kwargs={"fixture": str(body.get("fixture") or "")})
             else:
-                t = threading.Thread(target=run_job, daemon=True, args=args)
+                t = threading.Thread(target=run_job, daemon=True, args=args,
+                                     kwargs={"readings": n_read})
             t.start()
             return self._json({"id": job_id})
 
@@ -911,6 +1065,13 @@ class Handler(BaseHTTPRequestHandler):
             if out.get("bad_request"):
                 return self._json({"error": out["bad_request"]}, 400)
             return self._json(out)
+
+        if u.path == "/api/whatif":
+            job = load_job(str(body.get("id") or ""))
+            if not job or not job.get("spec"):
+                return self._json({"error": "That report is no longer available."}, 404)
+            return self._json(whatif(job, body.get("counts") or {},
+                                     self.server.goalshift_dir))
 
         if u.path == "/api/fix-check":
             # Accepted fixes from the gap cards: apply their counts to the model and

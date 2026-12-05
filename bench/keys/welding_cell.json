@@ -1,0 +1,14 @@
+{
+ "doc": "welding_cell.txt",
+ "note": "Every count is stated (one controller, up to four robots, up to three vehicles). Any gap reported here is invented.",
+ "required": [],
+ "optional": [
+  {
+   "name": "Transport vehicle capacity: how many robots one vehicle serves",
+   "match": [
+    "vehicle",
+    "agv"
+   ]
+  }
+ ]
+}

@@ -7,6 +7,18 @@ export function SeverityPill({ severity }) {
   return <span className={`sev-pill sev-${severity}`}>{SEVERITY_LABEL[severity] || severity}</span>
 }
 
+const CONF_LABEL = { confirmed: 'Confirmed', likely: 'Likely', possible: 'Possible' }
+
+// Shown only when the document was read more than once.
+export function ConfidenceBadge({ gap }) {
+  if (!gap?.confidence || (gap.readings || 1) < 2) return null
+  return (
+    <span className={`conf-badge c-${gap.confidence}`} title={`Found in ${gap.seen_in} of ${gap.readings} readings of the document.`}>
+      {CONF_LABEL[gap.confidence]} · {gap.seen_in}/{gap.readings}
+    </span>
+  )
+}
+
 export function Quote({ text, page }) {
   if (!text) return null
   return (
@@ -134,6 +146,7 @@ function GapCard({ gap, id, fix, onFix, check, checking }) {
       <header className="gap-card-head">
         <SeverityPill severity={gap.severity} />
         <span className="kind-tag">{KIND_LABEL[kind] || kind}</span>
+        <ConfidenceBadge gap={gap} />
       </header>
       <h4>{gap.label || gap.actor}</h4>
       <div className="gap-grid">
@@ -233,10 +246,14 @@ function DocIcon() {
 }
 
 export function GapReport({ job, downloads, onNew, bare = false, focus = null, review = null }) {
-  const gaps = job.gaps || []
+  const allGaps = job.gaps || []
   const means = job.severity_means || {}
   const [filter, setFilter] = useState(null)
   const [open, setOpen] = useState({ critical: true, high: true })
+  const [showPossible, setShowPossible] = useState(false)
+  const possibleCount = allGaps.filter((g) => g.confidence === 'possible').length
+  const visible = (g) => showPossible || g.confidence !== 'possible'
+  const gaps = allGaps.filter(visible)
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(SEVERITIES.map((s) => [s, 0]))
@@ -244,12 +261,13 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null, r
     return c
   }, [gaps])
 
-  const ids = useMemo(() => gaps.map((g, i) => gapId(g, i)), [gaps])
+  const ids = useMemo(() => allGaps.map((g, i) => gapId(g, i)), [allGaps])
 
   const jump = (actor) => {
-    const i = gaps.findIndex((g) => g.actor === actor)
+    const i = allGaps.findIndex((g) => g.actor === actor)
     if (i < 0) return
-    const sev = gaps[i].severity
+    if (!visible(allGaps[i])) setShowPossible(true)
+    const sev = allGaps[i].severity
     setFilter(null)
     setOpen((o) => ({ ...o, [sev]: true }))
     window.setTimeout(() => {
@@ -329,6 +347,18 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null, r
             document and see.
           </p>
 
+          {possibleCount > 0 && (
+            <div className="possible-toggle">
+              <span>
+                The document was read {allGaps[0]?.readings || 3} times. {possibleCount} gap{possibleCount === 1 ? '' : 's'} appeared
+                in one reading only, so {possibleCount === 1 ? 'it is' : 'they are'} less certain.
+              </span>
+              <button type="button" className="link-btn" onClick={() => setShowPossible((v) => !v)}>
+                {showPossible ? 'Hide them' : `Show ${possibleCount === 1 ? 'it' : 'them'}`}
+              </button>
+            </div>
+          )}
+
           {outOfScope && (
             <div className="scope-note">
               <b>Scope note.</b> This document does not read like a specification for a system whose parts can vary,
@@ -339,7 +369,7 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null, r
           {filter === null && <StartHere items={job.gaps_lead} onJump={jump} />}
 
           {SEVERITIES.filter((s) => counts[s] && (filter === null || filter === s)).map((s) => {
-            const list = gaps.map((g, i) => [g, i]).filter(([g]) => g.severity === s)
+            const list = allGaps.map((g, i) => [g, i]).filter(([g]) => visible(g) && g.severity === s)
             const expanded = open[s] || filter === s
             return (
               <section key={s} className="sev-group">

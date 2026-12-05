@@ -189,7 +189,8 @@ export default function AnalyzePage({ section }) {
   const [verify, setVerify] = useState(true)
   const [explain, setExplain] = useState(false)
   const [engine, setEngine] = useState('sat')
-  const [fixture, setFixture] = useState('')  // fixture mode only: '' picks one by the document
+  const [fixture, setFixture] = useState('')
+  const [readings, setReadings] = useState(3)        // independent readings, gap report  // fixture mode only: '' picks one by the document
   const [job, setJob] = useState(null)
   const [proof, setProof] = useState(null)
   const [starting, setStarting] = useState(false)
@@ -361,6 +362,7 @@ export default function AnalyzePage({ section }) {
         doc_name: name,
         pages: doc?.page_texts || null,
         fixture: fixture || undefined,
+        readings,
       })
       const pending = { id: started.id, state: 'running', stage: 'read', stages: [],
                         doc_name: name, words: wordCount(text), gaps_only: only,
@@ -406,7 +408,10 @@ export default function AnalyzePage({ section }) {
   const extractor = backends?.backends?.[0] || ''
   const fixtures = backends?.fixtures || []
   const words = doc?.words || wordCount(text)
-  const [estLo, estHi] = estimateMinutes(job?.words || words, job ? job.gaps_only !== false : gapsOnly)
+  const readFactor = (job ? (job.readings_asked || 1) : readings) > 1 ? 1.35 : 1
+  const [estLo0, estHi0] = estimateMinutes(job?.words || words, job ? job.gaps_only !== false : gapsOnly)
+  const estLo = Math.round(estLo0 * readFactor)
+  const estHi = Math.max(estLo + 1, Math.round(estHi0 * readFactor))
   const stages = job?.stages || []
   const currentStage = finished ? stages.length : stages.findIndex((s) => s.id === job?.stage)
 
@@ -580,6 +585,13 @@ export default function AnalyzePage({ section }) {
                       </select>
                     </label>
                   </div>
+                  <label className="checkline">
+                    Readings
+                    <select className="input" value={readings} onChange={(e) => setReadings(Number(e.target.value))}>
+                      <option value={3}>3 readings (recommended): marks how sure each gap is</option>
+                      <option value={1}>1 reading (faster)</option>
+                    </select>
+                  </label>
                   {fixtures.length > 0 && (
                     <label className="checkline fixture-pick">
                       Saved analysis to replay
@@ -635,6 +647,9 @@ export default function AnalyzePage({ section }) {
                       The report will be here when you come back.
                     </p>
                   </div>
+                  {job.waiting_for_readings && (
+                    <p className="muted">The main reading is finished. Waiting for the other readings to compare against.</p>
+                  )}
                   <ol className="run-stages">
                     {stages.map((item, index) => (
                       <li key={item.id} className={index < currentStage ? 'past' : index === currentStage ? 'now' : ''}>

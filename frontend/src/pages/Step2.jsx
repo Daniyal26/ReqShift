@@ -27,8 +27,11 @@ function compact(n) {
  * states. Here the reader supplies them and /api/reanalyze re-proves the SAME model
  * with those bounds. No language model is called, so it answers in seconds.
  */
-export default function Step2({ job, proof, onProved, onReset }) {
-  const [draft, setDraft] = useState({})
+export default function Step2({ job, proof, onProved, onReset, seed }) {
+  // Numbers carried over from the what-if diagram, as if the reader had typed them.
+  const [draft, setDraft] = useState(() => (seed
+    ? Object.fromEntries(Object.entries(seed).map(([t, v]) => [t, { lo: String(v.lo), hi: String(v.hi) }]))
+    : {}))
   const [bad, setBad] = useState({})
   const [error, setError] = useState('')
   const [running, setRunning] = useState(false)
@@ -43,12 +46,20 @@ export default function Step2({ job, proof, onProved, onReset }) {
   // One row per actor. The gap list can mention the same actor more than once.
   const askable = useMemo(() => {
     const seen = new Set()
-    return (job.gaps || []).filter((g) => {
-      if (!answerable(g) || !actors[g.actor] || seen.has(g.actor)) return false
+    const rows = (job.gaps || []).filter((g) => {
+      if (!answerable(g) || !actors[g.actor] || seen.has(g.actor) || g.from_other_reading) return false
       seen.add(g.actor)
       return true
     })
-  }, [job.gaps, actors])
+    // Parts the what-if changed that have no gap of their own still get a row.
+    for (const t of Object.keys(seed || {})) {
+      if (!seen.has(t) && actors[t]) {
+        seen.add(t)
+        rows.push({ actor: t, label: actors[t].label || t, severity: 'low', kind: 'cardinality', seeded: true })
+      }
+    }
+    return rows
+  }, [job.gaps, actors, seed])
   const askableTypes = useMemo(() => new Set(askable.map((g) => g.actor)), [askable])
 
   // The parsed value of every row the reader has touched, or an error for that row.
@@ -202,7 +213,7 @@ export default function Step2({ job, proof, onProved, onReset }) {
                 >
                   <div className="step2-text">
                     <div className="step2-title">
-                      <SeverityPill severity={g.severity} />
+                      {g.seeded ? <span className="kind-tag">From what-if</span> : <SeverityPill severity={g.severity} />}
                       <strong>{g.label || g.actor}</strong>
                     </div>
                     <small>

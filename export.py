@@ -141,7 +141,12 @@ def _gap_view(g):
         "page": g.get("page"),
         "extra": [],
         "doubts": [],
+        "confidence": None,
     }
+    if (g.get("readings") or 1) > 1:
+        v["confidence"] = "%s, found in %d of %d readings" % (
+            (g.get("confidence") or "confirmed").capitalize(), g.get("seen_in") or 1,
+            g.get("readings"))
     if v["quote"].lower().startswith("implied"):
         v["quote"] = ""
     if g.get("verdict") == "wrong_unit":
@@ -191,7 +196,10 @@ def _finding_view(f, total=None):
 
 def build_view(job, proof=None):
     job = decorate(job)
-    gaps = job.get("gaps") or []
+    all_gaps = job.get("gaps") or []
+    # Gaps only one of several readings found are reported apart, after the rest.
+    gaps = [g for g in all_gaps if g.get("confidence") != "possible"]
+    possible = [g for g in all_gaps if g.get("confidence") == "possible"]
     counts = {s: sum(1 for g in gaps if g.get("severity") == s) for s in SEVERITIES}
     created = job.get("created") or time.strftime("%Y-%m-%dT%H:%M:%S")
     view = {
@@ -204,6 +212,8 @@ def build_view(job, proof=None):
         "scope_note": None,
         "lead": [],
         "groups": [],
+        "possible": [_gap_view(g) for g in possible],
+        "readings": max([g.get("readings") or 1 for g in all_gaps] or [1]),
         "findings": None,
     }
     screen = job.get("screen") or {}
@@ -456,8 +466,10 @@ def _pdf(view):
                             st["h2"]),
                   Paragraph(E(grp["means"]), st["means"])]
         for g in grp["gaps"]:
-            inner = [Paragraph(E(g["title"]), st["card_title"]),
-                     Paragraph('<font name="%s" color="%s" size="7.5">WHAT IS MISSING'
+            inner = [Paragraph(E(g["title"]), st["card_title"])]
+            if g.get("confidence"):
+                inner.append(Paragraph(E(g["confidence"]), st["small"]))
+            inner += [Paragraph('<font name="%s" color="%s" size="7.5">WHAT IS MISSING'
                                '</font><br/>%s' % (bold, MUTED, E(g["missing"])),
                                st["body"]),
                      Spacer(1, 3),
@@ -473,6 +485,18 @@ def _pdf(view):
                 inner += [Spacer(1, 4), Paragraph("<b>Unconfirmed.</b> " + E(d["text"]),
                                                   st["warn"])]
             story.append(card(g["severity"], inner))
+
+    if view.get("possible"):
+        story += [Paragraph("Found by only one reading  (%d)" % len(view["possible"]),
+                            st["h2"]),
+                  Paragraph("The document was read %d times. These gaps appeared in one "
+                            "reading only, so they are less certain. Check them before "
+                            "acting on them." % view["readings"], st["means"])]
+        for g in view["possible"]:
+            inner = [Paragraph(E(g["title"]), st["card_title"]),
+                     Paragraph(E(g["missing"]), st["body"])]
+            inner += quote_block(g["quote"], g["page"])
+            story.append(card("low", inner))
 
     if view.get("changes"):
         story += [Paragraph("Proposed changes to the specification", st["h2"]),
@@ -651,6 +675,9 @@ def _docx(view):
         for g in grp["gaps"]:
             p = para(g["title"], 11.5, True, after=1)
             left_bar(p, color)
+            if g.get("confidence"):
+                p = para(g["confidence"], 9, color=MUTED, after=1)
+                left_bar(p, color)
             p = para(after=1)
             run(p, "What is missing: ", bold=True, color=MUTED, size=9.5)
             run(p, g["missing"])
@@ -669,6 +696,19 @@ def _docx(view):
             for d in g["doubts"]:
                 para("Unconfirmed. " + d["text"], 9.5, color="#7A4B00", indent=0.5)
             para(after=4)
+
+    if view.get("possible"):
+        doc.add_heading("Found by only one reading (%d)" % len(view["possible"]), level=1)
+        para("The document was read %d times. These gaps appeared in one reading only, "
+             "so they are less certain. Check them before acting on them."
+             % view["readings"], 9.5, italic=True, color=MUTED, after=6)
+        for g in view["possible"]:
+            p = para(g["title"], 11, True, after=1)
+            left_bar(p, LINE)
+            p = para(g["missing"], after=1)
+            left_bar(p, LINE)
+            quote(g["quote"], g["page"])
+            para(after=3)
 
     if view.get("changes"):
         doc.add_heading("Proposed changes to the specification", level=1)

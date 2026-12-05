@@ -184,8 +184,16 @@ def questions(job):
             "section": find_section(quote, g.get("page"), pages),
             "quote": quote,
             "question": question_text(g, spec),
-            "include": True,
+            "confidence": g.get("confidence"),
+            "seen_in": g.get("seen_in"),
+            "readings": g.get("readings"),
+            # Ask only what more than one reading agrees on, unless the reader adds it.
+            "include": g.get("confidence") != "possible",
         })
+    n = 0
+    for q in out:
+        n += 1 if q["include"] else 0
+        q["n"] = n if q["include"] else None
     return out
 
 
@@ -245,7 +253,8 @@ def fix_for(g, spec):
         return {"sentence": "Each step of %s shall complete within [time]." % label,
                 "lo": None, "hi": None, "checkable": False}
     actor = next((a for a in spec.get("actors", []) if a.get("type") == g.get("actor")), None)
-    if not actor:
+    if not actor or g.get("from_other_reading"):
+        # A gap only another reading found belongs to a model the solver never saw.
         return {"sentence": "The quantity of %s shall be stated." % label,
                 "lo": None, "hi": None, "checkable": False}
     lo = int(actor.get("lo") or 0)

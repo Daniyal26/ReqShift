@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SeverityPill } from './Report.jsx'
+import { ConfidenceBadge, SeverityPill } from './Report.jsx'
 
 function Row({ q, index, total, onChange, onMove }) {
   const [editing, setEditing] = useState(false)
@@ -20,6 +20,7 @@ function Row({ q, index, total, onChange, onMove }) {
       <div className="clar-body">
         <div className="clar-meta">
           <SeverityPill severity={q.severity} />
+          <ConfidenceBadge gap={{ confidence: q.confidence, seen_in: q.seen_in, readings: q.readings }} />
           <b>{q.label}</b>
           {(q.section || q.page) && (
             <span className="clar-where">

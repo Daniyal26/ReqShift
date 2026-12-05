@@ -1,0 +1,11 @@
+{
+ "doc": "charging_site.txt",
+ "note": "Charge points are stated (two to six). 'Up to two transformers' gives a maximum and no minimum.",
+ "required": [
+  {"name": "Meters: one per feeder, feeder layout undecided", "match": ["meter"]},
+  {"name": "Authentication terminals: 'according to the depot layout'", "match": ["terminal", "authentic"]}
+ ],
+ "optional": [
+  {"name": "Transformers: minimum not stated", "match": ["transformer"]}
+ ]
+}

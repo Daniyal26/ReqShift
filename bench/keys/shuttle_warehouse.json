@@ -1,0 +1,11 @@
+{
+ "doc": "shuttle_warehouse.txt",
+ "note": "Rack shuttles are stated (one to four). 'At most two lifts' gives no minimum.",
+ "required": [
+  {"name": "Charging stations: 'several', no number", "match": ["charging station", "charger", "charging"]},
+  {"name": "Pick stations: 'varies from site to site'", "match": ["pick"]}
+ ],
+ "optional": [
+  {"name": "Lifts: minimum not stated", "match": ["lift"]}
+ ]
+}

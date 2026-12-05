@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Step2 from '../Step2.jsx'
 import Clarifications from './Clarifications.jsx'
-import { FindingsList, GapReport, SeverityPill } from './Report.jsx'
+import ModelDiagram from './ModelDiagram.jsx'
+import { ConfidenceBadge, FindingsList, GapReport, SeverityPill } from './Report.jsx'
 import { useReview } from './review.js'
 import { KIND_LABEL, SEVERITIES, fmt, plural, prettyDate } from './format.js'
 
@@ -104,7 +105,11 @@ function Stat({ label, value, sub, tone, meter }) {
 }
 
 function Overview({ job, proof, model, go, openGap, review }) {
-  const gaps = job.gaps || []
+  // Gaps only one of several readings found stay out of the headline numbers.
+  const gaps = (job.gaps || []).filter((g) => g.confidence !== 'possible')
+  const possible = (job.gaps || []).length - gaps.length
+  const confirmed = gaps.filter((g) => g.confidence === 'confirmed').length
+  const readings = (job.gaps || [])[0]?.readings || 1
   const actors = model.actors
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, gaps.filter((g) => g.severity === s).length]))
   const urgent = counts.critical + counts.high
@@ -145,8 +150,10 @@ function Overview({ job, proof, model, go, openGap, review }) {
         <Stat
           label="Gaps found"
           value={fmt(gaps.length)}
-          sub={urgent ? [counts.critical && `${counts.critical} critical`, counts.high && `${counts.high} high`].filter(Boolean).join(' · ') : 'None critical or high'}
-          tone={urgent ? 'bad' : 'good'}
+          sub={readings > 1
+            ? `${confirmed} confirmed by all ${readings} readings`
+            : urgent ? [counts.critical && `${counts.critical} critical`, counts.high && `${counts.high} high`].filter(Boolean).join(' · ') : 'None critical or high'}
+          tone={readings > 1 ? '' : urgent ? 'bad' : 'good'}
         />
         <Stat
           label="Quotes linked"
@@ -184,12 +191,12 @@ function Overview({ job, proof, model, go, openGap, review }) {
                   {g.page ? `p. ${g.page} · ` : ''}{KIND_LABEL[g.kind || 'cardinality'] || 'Count'} · {g.quote ? `“${clip(g.quote, 90)}”` : clip(g.to_decide || g.question, 90)}
                 </small>
               </span>
-              <SeverityPill severity={g.severity} />
+              <span className="wsx-row-tags"><ConfidenceBadge gap={g} /><SeverityPill severity={g.severity} /></span>
             </button>
           ))}
-          {gaps.length > top.length && (
+          {(gaps.length > top.length || possible > 0) && (
             <button type="button" className="wsx-more" onClick={() => go('gaps')}>
-              See all {plural(gaps.length, 'gap')} <span aria-hidden="true">→</span>
+              See all {plural(gaps.length, 'gap')}{possible ? `, and ${possible} only one reading found` : ''} <span aria-hidden="true">→</span>
             </button>
           )}
         </section>
@@ -263,8 +270,13 @@ function Overview({ job, proof, model, go, openGap, review }) {
   )
 }
 
-function ModelView({ job, model }) {
+function ModelView({ job, model, onUseInStep2 }) {
   const sources = job.trace?.actors || {}
+  const [selected, setSelected] = useState(null)
+  const pick = (t) => {
+    setSelected((s) => (s === t ? null : t))
+    window.setTimeout(() => document.getElementById(`part-${t}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 30)
+  }
   return (
     <>
       <div className="wsx-heading">
@@ -275,6 +287,9 @@ function ModelView({ job, model }) {
           stated is a gap, and the solver assumes the widest range the text allows.
         </p>
       </div>
+      {model.actors.length > 0 && (
+        <ModelDiagram job={job} model={model} selected={selected} onSelect={pick} onUseInStep2={onUseInStep2} />
+      )}
       <div className="wsx-table-wrap">
         <table className="wsx-table">
           <thead>
@@ -285,7 +300,7 @@ function ModelView({ job, model }) {
               const [cls, word] = countStatus(a)
               const relies = model.relies[a.type] || []
               return (
-                <tr key={a.type}>
+                <tr key={a.type} id={`part-${a.type}`} className={selected === a.type ? 'sel' : ''} onClick={() => setSelected(a.type)}>
                   <td>
                     <b>{a.label || a.type}</b>
                     {sources[a.type] && <span className="wsx-src">“{clip(sources[a.type], 220)}”</span>}
@@ -363,7 +378,7 @@ function FixesCard({ review, go }) {
   )
 }
 
-function SolverView({ job, proof, setProof, onProofChange, go, review }) {
+function SolverView({ job, proof, setProof, onProofChange, go, review, seed }) {
   return (
     <>
       <div className="wsx-heading">
@@ -383,8 +398,9 @@ function SolverView({ job, proof, setProof, onProofChange, go, review }) {
       )}
       {job.spec ? (
         <Step2
-          key={job.id}
+          key={`${job.id}-${seed?.at || 0}`}
           job={job}
+          seed={seed?.counts}
           proof={proof}
           onProved={(r) => { setProof(r); onProofChange() }}
           onReset={() => { setProof(null); onProofChange() }}
@@ -409,6 +425,7 @@ export default function Workspace({
   job, finished, statusText, proof, setProof, onDownload, downloading, downloadNote, onProofChange, onNew, children,
 }) {
   const [section, setSection] = useState('overview')
+  const [step2Seed, setStep2Seed] = useState(null)
   const review = useReview(finished ? job : null)
   const download = (format) => onDownload(format, review.extras)
   const [focus, setFocus] = useState(null)
@@ -440,8 +457,9 @@ export default function Workspace({
   }
   const openGap = (actor) => { setSection('gaps'); setFocus({ actor, n: Date.now() }) }
 
-  const gapCount = (job.gaps || []).length
-  const urgent = (job.gaps || []).filter((g) => g.severity === 'critical' || g.severity === 'high').length
+  const sureGaps = (job.gaps || []).filter((g) => g.confidence !== 'possible')
+  const gapCount = sureGaps.length
+  const urgent = sureGaps.filter((g) => g.severity === 'critical' || g.severity === 'high').length
 
   return (
     <div className="wsx">
@@ -497,9 +515,12 @@ export default function Workspace({
           {finished && section === 'overview' && <Overview job={job} proof={proof} model={model} go={go} openGap={openGap} review={review} />}
           {finished && section === 'gaps' && <GapReport job={job} bare focus={focus} review={review} />}
           {finished && section === 'letter' && <Clarifications job={job} review={review} onDownload={download} downloading={downloading} />}
-          {finished && section === 'model' && <ModelView job={job} model={model} />}
+          {finished && section === 'model' && (
+            <ModelView job={job} model={model}
+                       onUseInStep2={(counts) => { setStep2Seed({ counts, at: Date.now() }); go('solver') }} />
+          )}
           {finished && section === 'solver' && (
-            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} review={review} />
+            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} review={review} seed={step2Seed} />
           )}
         </div>
       </main>

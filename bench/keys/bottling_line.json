@@ -1,0 +1,9 @@
+{
+ "doc": "bottling_line.txt",
+ "note": "Filling heads are stated (up to three); the solver problem they cause is not a missing count.",
+ "required": [
+  {"name": "Capping units: 'multiple may be fitted', no number", "match": ["capping", "capper"]},
+  {"name": "Pallet shuttles: 'varies with plant scheduling', no number", "match": ["pallet", "shuttle"]}
+ ],
+ "optional": []
+}
