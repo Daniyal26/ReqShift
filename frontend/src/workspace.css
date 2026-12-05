@@ -551,3 +551,20 @@
 @media (max-width:1100px){.diagram-wrap.with-panel{grid-template-columns:minmax(0,1fr)}.wi-panel{max-height:none}}
 .wi-broken{margin:-4px 0 12px;padding:0 0 0 18px;display:grid;gap:4px;font-size:13.5px;color:var(--ink2)}
 .wi-broken b{color:var(--red)}
+
+/* ---------- Compare revisions ---------- */
+.cmp-controls{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.cmp-controls .fieldf{display:grid;gap:4px;flex:1 1 320px;font-size:13px;color:var(--ink3)}
+.cmp-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:15px}
+.cmp-summary p{margin:0}
+.cmp-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cmp-col{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff;border-top:4px solid var(--line2)}
+.cmp-col.closed{border-top-color:var(--green)}
+.cmp-col.open{border-top-color:var(--sev-high)}
+.cmp-col.added{border-top-color:var(--red)}
+.cmp-col h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
+.cmp-col h3 span{color:var(--ink3);font-weight:500}
+.cmp-col ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cmp-item>button{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;line-height:1.4}
+.cmp-item>button:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.cmp-cols{grid-template-columns:minmax(0,1fr)}}

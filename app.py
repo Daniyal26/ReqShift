@@ -61,6 +61,15 @@ STAGES = [
 
 
 JOBS_DIR = os.path.join(HERE, "out_jobs")
+UPLOADS_DIR = os.path.join(HERE, "out_uploads")   # uploaded PDFs, for the annotated copy
+_UPLOAD_ID = re.compile(r"^[0-9a-f]{32}$")
+
+
+def upload_path(upload_id):
+    if not _UPLOAD_ID.match(upload_id or ""):
+        return None
+    p = os.path.join(UPLOADS_DIR, upload_id + ".pdf")
+    return p if os.path.exists(p) else None
 _JOB_ID = re.compile(r"^[0-9a-f]{12}$")
 
 
@@ -936,6 +945,26 @@ class Handler(BaseHTTPRequestHandler):
             if not fn.endswith(".txt") or not os.path.exists(p):
                 return self._json({"error": "not found"}, 404)
             return self._json({"text": open(p, encoding="utf-8").read()})
+        if u.path == "/api/jobs":
+            # Finished analyses on this server, newest first, for picking the other
+            # revision to compare with. Names and counts only, never the content.
+            out = []
+            try:
+                names = sorted(os.listdir(JOBS_DIR), reverse=True)
+            except FileNotFoundError:
+                names = []
+            for fn in names:
+                if not fn.endswith(".json"):
+                    continue
+                j = load_job(fn[:-5])
+                if not j or j.get("state") not in ("gaps_only", "done"):
+                    continue
+                out.append({"id": j["id"], "doc_name": j.get("doc_name") or "Pasted text",
+                            "created": j.get("created"),
+                            "gaps": sum(1 for g in j.get("gaps") or []
+                                        if g.get("confidence") != "possible")})
+            out.sort(key=lambda r: r.get("created") or "", reverse=True)
+            return self._json({"jobs": out[:200]})
         if u.path == "/api/job":
             job = load_job(q.get("id", [""])[0])
             if not job:
@@ -945,6 +974,7 @@ class Handler(BaseHTTPRequestHandler):
             # The per-page text stays on the server: it is only for finding sections,
             # and sending a whole tender back on every poll would be waste.
             job.pop("page_texts", None)
+            job["has_upload"] = bool(upload_path(job.get("upload_id")))
             return self._json(job)
         return self._json({"error": "not found"}, 404)
 
@@ -1006,6 +1036,8 @@ class Handler(BaseHTTPRequestHandler):
                                 "pages_known": bool(page_texts),
                                 "page_count": (len(page_texts) if page_texts else None),
                                 "page_texts": page_texts,
+                                "upload_id": (body.get("upload_id")
+                                              if upload_path(body.get("upload_id")) else None),
                                 "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
             args = (job_id, text, bool(body.get("explain")),
                     body.get("backend") or "auto", self.server.goalshift_dir,
@@ -1040,9 +1072,20 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": str(e)}, 400)
             except Exception as e:
                 return self._json({"error": f"That PDF could not be read: {e}"}, 400)
+            # Kept so the report can be handed back as the customer's own PDF with
+            # the gaps marked on it. Deleted with the analysis it belongs to.
+            upload_id = None
+            try:
+                os.makedirs(UPLOADS_DIR, exist_ok=True)
+                upload_id = uuid.uuid4().hex
+                with open(os.path.join(UPLOADS_DIR, upload_id + ".pdf"), "wb") as f:
+                    f.write(raw)
+            except OSError:
+                upload_id = None
             return self._json({"name": name, "text": got["text"],
                                "pages": got["pages"], "notes": got["notes"],
                                "page_texts": got.get("page_texts") or [],
+                               "upload_id": upload_id,
                                "words": len(got["text"].split())})
 
         if u.path == "/api/reanalyze":
@@ -1064,6 +1107,38 @@ class Handler(BaseHTTPRequestHandler):
             out = prove(spec, engine, trace, self.server.goalshift_dir, source)
             if out.get("bad_request"):
                 return self._json({"error": out["bad_request"]}, 400)
+            return self._json(out)
+
+        if u.path == "/api/compare":
+            # Rev A against Rev B of the same document: closed, still open, new.
+            a_job = load_job(str(body.get("a") or ""))
+            b_job = load_job(str(body.get("b") or ""))
+            if not a_job or not b_job:
+                return self._json({"error": "One of those reports is no longer "
+                                            "available."}, 404)
+            if (a_job.get("state") not in ("gaps_only", "done")
+                    or b_job.get("state") not in ("gaps_only", "done")):
+                return self._json({"error": "Both analyses must be finished."}, 400)
+            a_job, b_job = export.decorate(a_job), export.decorate(b_job)
+            out = readings_mod.compare(a_job.get("gaps"), b_job.get("gaps"))
+            out.update({"a": {"id": a_job.get("id"), "doc_name": a_job.get("doc_name"),
+                              "created": a_job.get("created")},
+                        "b": {"id": b_job.get("id"), "doc_name": b_job.get("doc_name"),
+                              "created": b_job.get("created")}})
+            if body.get("format") == "pdf":
+                try:
+                    data = export.compare_pdf(out)
+                except export.ExportError as e:
+                    return self._json({"error": str(e)}, 400)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="ReqShift_revision_comparison_%s.pdf"'
+                                 % time.strftime("%Y-%m-%d"))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             return self._json(out)
 
         if u.path == "/api/whatif":
@@ -1091,6 +1166,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "That report is no longer available. "
                                             "Run the analysis again."}, 404)
             fmt = body.get("format")
+            if fmt == "annotated-pdf":
+                src = upload_path(job.get("upload_id"))
+                if not src:
+                    return self._json({"error": "The original PDF is not kept for this "
+                                                "analysis, so it cannot be annotated. "
+                                                "Upload the PDF again."}, 404)
+                import annotate
+                try:
+                    job = export.decorate(job)
+                    edits = clarify.apply_edits(job.get("clarifications") or [],
+                                                body.get("questions"))
+                    data, _placed, _missed = annotate.annotate(
+                        open(src, "rb").read(), job.get("gaps") or [],
+                        job.get("doc_name") or "specification.pdf", edits)
+                except Exception as e:
+                    return self._json({"error": f"The PDF could not be annotated: {e}"}, 400)
+                stem = re.sub(r"[^A-Za-z0-9]+", "_",
+                              os.path.splitext(job.get("doc_name") or "document")[0]).strip("_")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/pdf")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Content-Disposition",
+                                 'attachment; filename="%s_annotated_by_ReqShift.pdf"' % (stem[:60] or "document"))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(data)
+                return
             try:
                 data, ctype, filename = export.render(
                     job, body.get("proof"), fmt,

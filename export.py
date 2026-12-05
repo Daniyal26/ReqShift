@@ -954,3 +954,73 @@ def _letter_pdf(lv):
                       title="Request for clarification: " + lv["doc"]).build(
         story, onFirstPage=footer, onLaterPages=footer)
     return buf.getvalue()
+
+
+# --------------------------------------------------------------------------------
+# Revision B against revision A
+# --------------------------------------------------------------------------------
+
+def compare_pdf(cmp):
+    """One page a project manager can forward: what the new revision fixed."""
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    except ImportError:
+        raise ExportError("PDF export needs reportlab. Install it with "
+                          "`pip install reportlab`.")
+    regular, bold, italic = _fonts()
+    C = colors.HexColor
+    E = lambda x: escape(str(x or ""))
+    body = ParagraphStyle("b", fontName=regular, fontSize=9.5, leading=13, textColor=C(INK))
+    small = ParagraphStyle("s", parent=body, fontSize=8.5, leading=11.5, textColor=C(MUTED))
+    h1 = ParagraphStyle("h1", parent=body, fontName=bold, fontSize=18, leading=22, spaceAfter=4)
+    h2 = ParagraphStyle("h2", parent=body, fontName=bold, fontSize=12, leading=16,
+                        spaceBefore=10, spaceAfter=4)
+    a, b = cmp["a"], cmp["b"]
+    closed, still, new = cmp["closed"], cmp["still_open"], cmp["new"]
+    story = [Paragraph("REQSHIFT  \u00b7  REVISION COMPARISON", ParagraphStyle(
+                 "e", parent=small, fontName=bold, textColor=C(FOREST))),
+             Paragraph(E(b.get("doc_name") or "New revision"), h1),
+             Paragraph("Compared with %s, analysed %s" % (E(a.get("doc_name") or "the earlier "
+                       "revision"), E((a.get("created") or "")[:10])), small),
+             Spacer(1, 10)]
+    stats = Table([[Paragraph("<b>%d</b>" % len(closed), body), Paragraph("<b>%d</b>" % len(still), body),
+                    Paragraph("<b>%d</b>" % len(new), body)],
+                   [Paragraph("CLOSED", small), Paragraph("STILL OPEN", small), Paragraph("NEW", small)]],
+                  colWidths=[55 * mm] * 3)
+    stats.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), C(PAPER)),
+                               ("TEXTCOLOR", (0, 0), (0, 0), C("#177245")),
+                               ("TOPPADDING", (0, 0), (-1, -1), 6),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    story += [stats, Spacer(1, 4),
+              Paragraph("The new revision closes %d of the %d gaps in the earlier one, "
+                        "leaves %d open and introduces %d." % (len(closed), cmp["old_total"],
+                                                              len(still), len(new)), body)]
+
+    def block(title, items, side, color):
+        if not items:
+            return
+        story.append(Paragraph("%s (%d)" % (title, len(items)), h2))
+        for it in items:
+            g = it[side]
+            line = "<font color='%s'>\u25cf</font> <b>%s</b>  <font color='%s'>%s, %s</font>" % (
+                color, E(g.get("label")), MUTED, E(g.get("severity")),
+                E(g.get("kind") or "count"))
+            story.append(Paragraph(line, body))
+            q = _clean(g.get("source_the_number_came_from"))
+            if q and not q.lower().startswith("implied"):
+                ref = ("  (page %s)" % g["page"]) if g.get("page") else ""
+                story.append(Paragraph("\u201c%s\u201d%s" % (E(q[:220]), ref), small))
+            story.append(Spacer(1, 3))
+
+    block("Closed by the new revision", closed, "old", "#177245")
+    block("Still open", still, "new", "#B45309")
+    block("New in this revision", new, "new", "#C4314B")
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
+                      topMargin=16 * mm, bottomMargin=16 * mm,
+                      title="Revision comparison").build(story)
+    return buf.getvalue()

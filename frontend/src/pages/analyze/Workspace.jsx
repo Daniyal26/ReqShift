@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Step2 from '../Step2.jsx'
 import Clarifications from './Clarifications.jsx'
+import Compare from './Compare.jsx'
 import ModelDiagram from './ModelDiagram.jsx'
 import { ConfidenceBadge, FindingsList, GapReport, SeverityPill } from './Report.jsx'
 import { useReview } from './review.js'
@@ -15,9 +16,10 @@ const NAV = [
   { id: 'letter', label: 'Clarifications', icon: 'mail' },
   { id: 'model', label: 'Model', icon: 'grid' },
   { id: 'solver', label: 'Solver', icon: 'check' },
+  { id: 'compare', label: 'Compare revisions', icon: 'swap' },
 ]
 
-const TITLES = { overview: 'Overview', gaps: 'Gaps', letter: 'Clarifications', model: 'Model', solver: 'Solver' }
+const TITLES = { overview: 'Overview', gaps: 'Gaps', letter: 'Clarifications', model: 'Model', solver: 'Solver', compare: 'Compare revisions' }
 
 function Icon({ name }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
@@ -29,6 +31,7 @@ function Icon({ name }) {
       {name === 'check' && <path {...p} d="M12 3 4 7v5c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V7zM8.5 12l2.5 2.5 4.5-5" />}
       {name === 'plus' && <path {...p} d="M12 5v14M5 12h14" />}
       {name === 'mail' && <path {...p} d="M4 6h16v12H4zM4 7l8 6 8-6" />}
+      {name === 'swap' && <path {...p} d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />}
       {name === 'file' && <path {...p} d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5" />}
     </svg>
   )
@@ -51,7 +54,7 @@ function countStatus(a) {
   return ['assumed', 'Assumed']
 }
 
-function ExportMenu({ onDownload, busy }) {
+function ExportMenu({ onDownload, busy, annotated }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   useEffect(() => {
@@ -81,6 +84,10 @@ function ExportMenu({ onDownload, busy }) {
           <button type="button" role="menuitem" onClick={() => pick('pdf')}><b>PDF</b><span>To read and share</span></button>
           <button type="button" role="menuitem" onClick={() => pick('docx')}><b>Word</b><span>To edit and comment</span></button>
           <button type="button" role="menuitem" onClick={() => pick('md')}><b>Markdown</b><span>For tickets and wikis</span></button>
+          {annotated && (
+            <button type="button" role="menuitem" onClick={() => pick('annotated-pdf')}><b>Annotated PDF</b><span>Your document with every gap highlighted</span></button>
+          )}
+          <button type="button" role="menuitem" onClick={() => pick('letter-docx')}><b>Clarification letter</b><span>Word, ready to send</span></button>
         </div>
       )}
     </div>
@@ -505,7 +512,7 @@ export default function Workspace({
             <b>{finished ? TITLES[section] : 'Analysing'}</b>
           </div>
           {finished
-            ? <ExportMenu onDownload={download} busy={downloading} />
+            ? <ExportMenu onDownload={download} busy={downloading} annotated={job.has_upload} />
             : statusText && <span className="wsx-status-live">{statusText}</span>}
         </div>
         {downloadNote && finished && <div className="wsx-download-note">{downloadNote}</div>}
@@ -514,6 +521,7 @@ export default function Workspace({
           {!finished && children}
           {finished && section === 'overview' && <Overview job={job} proof={proof} model={model} go={go} openGap={openGap} review={review} />}
           {finished && section === 'gaps' && <GapReport job={job} bare focus={focus} review={review} />}
+          {finished && section === 'compare' && <Compare job={job} openGap={openGap} />}
           {finished && section === 'letter' && <Clarifications job={job} review={review} onDownload={download} downloading={downloading} />}
           {finished && section === 'model' && (
             <ModelView job={job} model={model}

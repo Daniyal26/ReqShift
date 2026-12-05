@@ -304,7 +304,7 @@ export default function AnalyzePage({ section }) {
         const data = await fileToBase64(file)
         const result = await readPdf(file.name, data)
         setText(result.text || '')
-        setDoc({ name: result.name, pages: result.pages, words: result.words, notes: result.notes,
+        setDoc({ name: result.name, pages: result.pages, words: result.words, notes: result.notes, upload_id: result.upload_id,
                  page_texts: result.page_texts, source: 'file' })
       } catch (err) {
         setError(err.message)
@@ -362,6 +362,7 @@ export default function AnalyzePage({ section }) {
         doc_name: name,
         pages: doc?.page_texts || null,
         fixture: fixture || undefined,
+        upload_id: doc?.upload_id || undefined,
         readings,
       })
       const pending = { id: started.id, state: 'running', stage: 'read', stages: [],

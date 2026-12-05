@@ -134,3 +134,23 @@ def questions_agreed(gaps):
     """Distinct (part, kind) questions more than one reading agrees on."""
     return len({(g.get("label"), g.get("kind")) for g in gaps
                 if g.get("confidence", "confirmed") != "possible"})
+
+
+def compare(old_gaps, new_gaps):
+    """Two revisions of one document: which gaps the new one closes, which it
+    leaves open, and which it introduces. Gaps only one reading found are left
+    out on both sides, so a reading's noise is not reported as a change."""
+    sure = lambda gs: [g for g in gs or [] if g.get("confidence", "confirmed") != "possible"]
+    old, new = sure(old_gaps), sure(new_gaps)
+    used = set()
+    still, closed = [], []
+    for g in old:
+        j = next((j for j, n in enumerate(new) if j not in used and same_gap(g, n)), None)
+        if j is None:
+            closed.append({"old": g})
+        else:
+            used.add(j)
+            still.append({"old": g, "new": new[j]})
+    added = [{"new": n} for j, n in enumerate(new) if j not in used]
+    return {"closed": closed, "still_open": still, "new": added,
+            "old_total": len(old), "new_total": len(new)}
