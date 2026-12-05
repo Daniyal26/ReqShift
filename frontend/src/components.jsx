@@ -137,7 +137,7 @@ export function Footer() {
         <div className="rs-footer-grid">
           <div className="rs-footer-intro">
             <NavLink to="home" className="rs-home-link" aria-label="ReqShift home"><Brand /></NavLink>
-            <p>Specification review for engineers. Trace missing requirements back to the source.</p>
+            <p>The factory for engineering specifications. Trace missing requirements back to the source.</p>
           </div>
           <div>
             <h2>Product</h2>

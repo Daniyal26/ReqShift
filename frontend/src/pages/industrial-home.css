@@ -25,6 +25,8 @@
 .ih-hero-copy h1 { max-width: 14.5ch; }
 .ih-hero-copy h1 span { color: var(--ih-amber); }
 .ih-hero-copy > p:not(.ih-label), .ih-text > p:not(.ih-label) { margin-top: 20px; font-size: clamp(1rem,1.35vw,1.12rem); line-height: 1.63; color: var(--ih-muted); max-width: 49ch; }
+.ih-hero-copy .ih-tagline { margin-top: 18px; color: var(--ih-ink); font-size: clamp(1.12rem,1.7vw,1.35rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.35; max-width: 28ch; }
+.ih-hero-copy .ih-tagline + p { margin-top: 12px; }
 .ih-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
 .industrial-home .ih-action { display: inline-flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 18px; min-height: 45px; border: 1px solid transparent; border-radius: 5px; background: var(--ih-ink); color: #fff; font-size: .9rem; font-weight: 500; line-height: 1.35; text-decoration: none; transition: background .16s ease, border-color .16s ease; }
 .industrial-home .ih-action:hover { background: #294d65; text-decoration: none; }

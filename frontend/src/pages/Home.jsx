@@ -68,7 +68,8 @@ function Hero() {
         <div className="ih-hero-copy">
           <Label>Engineering requirements analysis</Label>
           <h1 id="industrial-title">Find the gaps in your engineering specifications<span>.</span></h1>
-          <p>Turn technical specifications into models your team can check. Trace missing requirements to the source and see which configurations they could block before commissioning.</p>
+          <p className="ih-tagline">The factory for engineering specifications.</p>
+          <p>Trace missing requirements to the source and check which configurations they could block before commissioning.</p>
           <div className="ih-actions">
             <Action to="analyze">Analyse a specification</Action>
             <a className="ih-action ih-secondary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a demo<span aria-hidden="true">↗</span></a>
