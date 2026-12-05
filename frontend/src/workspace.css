@@ -422,3 +422,74 @@
 .fixture-banner{margin:0 0 16px;padding:10px 14px;border-radius:10px;background:var(--amber-soft);border:1px solid var(--line);color:var(--ink2);font-size:14px;line-height:1.5}
 .fixture-banner b{color:var(--ink)}
 .fixture-pick{margin-top:10px}
+
+/* Severity must read as a warning. The brand stays lavender; inside the analysis
+   workspace, Critical and errors are red and High is amber, as in the PDF export. */
+.ws{
+  --sev-critical:#C4314B;--sev-critical-soft:#FDECEF;
+  --sev-high:#B45309;--sev-high-soft:#FEF3E2;
+  --red:#C4314B;--red-soft:#FDECEF;
+  --green:#177245;--green-soft:#E3F5EA;
+}
+
+/* ---------- Clarifications ---------- */
+.clar-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.clar-head>div:first-child{flex:1 1 420px}
+.clar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clar-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.clar-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:opacity .15s,border-color .15s}
+.clar-row:hover{border-color:var(--line2)}
+.clar-row.off{opacity:.55;background:#fafaf8}
+.clar-check{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding-top:2px}
+.clar-check input{width:17px;height:17px;accent-color:var(--amber,#8b7cf6)}
+.clar-n{font-size:13px;font-weight:700;color:var(--ink3);min-width:18px;text-align:center}
+.clar-body{min-width:0;display:grid;gap:7px}
+.clar-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+.clar-where{display:inline-flex;gap:6px;align-items:center;color:var(--ink3);font-size:12.5px}
+.clar-text{all:unset;cursor:text;display:block;font-size:14.5px;line-height:1.55;color:var(--ink);border-radius:8px;padding:4px 6px;margin:-4px -6px}
+.clar-text:hover{background:#f5f3fa}
+.clar-text:focus-visible{outline:2px solid var(--amber,#8b7cf6)}
+.clar-edited{font-style:normal;font-size:11px;font-weight:600;margin-left:8px;padding:1px 7px;border-radius:999px;background:var(--paper2);color:var(--ink3)}
+.clar-quote{margin:0;font-size:12.5px;font-style:italic;color:var(--ink3);line-height:1.5}
+.clar-edit textarea{width:100%;font:inherit;font-size:14px;line-height:1.5;resize:vertical}
+.clar-edit-actions{display:flex;gap:8px;margin-top:6px}
+.clar-move{display:flex;flex-direction:column;gap:4px}
+.clar-move button{width:30px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink2);cursor:pointer;font-size:14px}
+.clar-move button:hover:not(:disabled){border-color:var(--line2);background:#f5f3fa}
+.clar-move button:disabled{opacity:.35;cursor:default}
+
+/* ---------- Proposed fixes ---------- */
+.fix{margin-top:12px;padding:12px 14px;border:1px dashed var(--line2);border-radius:12px;background:#fcfcfd;display:grid;gap:8px}
+.fix-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fix-tag{font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3)}
+.fix-tag.ok{color:var(--green);text-transform:none;letter-spacing:0;font-size:13px}
+.fix-hint{font-size:12px;color:var(--ink3)}
+.fix-sentence{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.fix-numbers{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.fix-numbers label{display:grid;gap:3px;font-size:12px;color:var(--ink3)}
+.fix-numbers input{width:84px}
+.fix-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fix-result{margin:0;font-size:13px;color:var(--ink2)}
+.fix-result .spin{vertical-align:-2px;margin-right:6px}
+.fix-accepted{border-style:solid;border-color:#bfe3cc;background:var(--green-soft)}
+.fix-dismissed{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink3);background:transparent;border-style:dotted}
+.link-btn{all:unset;cursor:pointer;color:var(--amber,#6e62c9);font-size:13px;font-weight:600}
+.link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+.spin.tiny{width:12px;height:12px}
+
+/* Overview card and Solver card for fixes */
+.wsx-letter-n{margin:0 0 10px;font-size:14px;color:var(--ink2)}
+.wsx-letter-n b{font-size:22px;color:var(--ink);margin-right:4px}
+.wsx-fixes{display:grid;gap:6px;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.fixes-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.fixes-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;font-size:14px;line-height:1.5}
+.fixes-remaining{padding:12px 14px;border-radius:10px;background:var(--red-soft);color:var(--ink);font-size:14px}
+.fixes-remaining ul{margin:6px 0 0;padding-left:18px}
+.fixes-suggested{margin-top:14px;display:grid;gap:8px}
+.fixes-suggested>b{font-size:14px}
+.fixes-card.all-clear{border-color:#bfe3cc}
+
+@media (max-width:820px){
+  .clar-row{grid-template-columns:auto minmax(0,1fr);padding:12px}
+  .clar-move{grid-column:2;flex-direction:row}
+}

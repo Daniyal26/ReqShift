@@ -28,6 +28,7 @@ FRONTEND_DIST = os.path.join(HERE, "frontend", "dist")
 sys.path.insert(0, HERE)
 
 import analyze
+import clarify
 import analyze_smt
 import export
 import extractor
@@ -466,6 +467,160 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
                   kept_model=kept, errors=[traceback.format_exc(limit=3)])
 
 
+# ---- proving ------------------------------------------------------------------
+
+def prove(spec, engine, trace, goalshift_dir, source="pasted requirements"):
+    """Solve an edited model and return findings, as /api/reanalyze answers.
+
+    Experiment A died on models with 10^13 configurations, every one of them caused
+    by a bound nobody had checked. A person typing numbers can do the same by hand,
+    so refuse before the solver hangs and say which number is responsible.
+
+    Two separate limits, both measured on this machine rather than guessed. The
+    binding one is INSTANCES OF A SINGLE ACTOR, because GoalShift gives every
+    instance its own variables and the clause count roughly quadruples for every two
+    more: 16 instances is 0.26M clauses and a second, 18 is 1.0M and 4.6s, 20 is
+    4.2M and 14s, 22 is 16.8M and 70s. Past that it exhausts memory rather than
+    finishing. The configuration product matters too, but far less.
+    """
+    space, widest, most = 1, None, None
+    for a in (spec or {}).get("actors", []):
+        lo, hi = int(a.get("lo", 0)), int(a.get("hi", 0))
+        name = a.get("label") or a.get("type")
+        span = max(0, hi - lo) + 1
+        space *= span
+        if widest is None or span > widest[1]:
+            widest = (name, span)
+        if most is None or hi > most[1]:
+            most = (name, hi)
+    if most and most[1] > MAX_INSTANCES:
+        return {"state": "error", "errors": [
+            f"{most[0]} at {most[1]} is more than this engine can enumerate. "
+            f"GoalShift reasons about every instance separately, so the encoding "
+            f"grows exponentially in that number and stops being tractable above "
+            f"about {MAX_INSTANCES}. Either give the range you actually care "
+            f"about, which is usually small, or switch the engine to z3, which "
+            f"counts instead of enumerating."]}
+    if space > MAX_CONFIGURATIONS:
+        return {"state": "error", "errors": [
+            f"Those numbers describe {space:,} configurations, which is more than "
+            f"can be enumerated one at a time. The widest range is {widest[0]} at "
+            f"{widest[1]} possible counts. Narrow it and try again."]}
+    try:
+        result = solve_isolated.solve(spec, smt=(engine == "smt"),
+                                      goalshift_dir=goalshift_dir)
+    except Exception as e:
+        return {"bad_request": str(e)}
+    if not result.get("ok"):
+        return {"state": "error", "errors": result["errors"]}
+    found = analyze.findings(spec, result)
+    if engine == "smt":
+        found += analyze_smt.extra_findings(spec, result, goalshift_dir)
+    # Answering the gap questions re-solves, so the marks have to be carried again.
+    # A re-run that dropped them would quietly promote an unconfirmed finding to a
+    # proved one.
+    analyze.provenance(spec, trace or {}, found)
+    # The report has to be rebuilt too. Handing back a download written from the
+    # pre-answer model would be a quietly wrong document.
+    md = report.markdown(spec, result, found, trace or {}, source)
+    summ = analyze.summary(spec, result, found)
+    export.decorate_findings(found, summ, spec)
+    return {"state": "done", "result": result, "findings": found,
+            "summary": analyze.summary(spec, result, found), "markdown": md}
+
+
+_BASELINES = {}          # job id -> proof of the model as the document states it
+
+
+def _problems(proof):
+    return [f for f in proof.get("findings") or [] if f.get("tag") != "note"]
+
+
+def fix_check(job, fixes, goalshift_dir):
+    """Prove the model before and after the accepted fixes.
+
+    Returns which problems the fixes close, which remain, and a suggested fix for
+    each remaining problem caused by a part the model allows to be absent."""
+    import copy
+    spec = job["spec"]
+    trace = job.get("trace") or {}
+    by_type = {a["type"]: a for a in spec.get("actors", [])}
+    after_spec = copy.deepcopy(spec)
+    after_by = {a["type"]: a for a in after_spec.get("actors", [])}
+    applied, errors = {}, []
+    for f in fixes if isinstance(fixes, list) else []:
+        t = (f or {}).get("actor")
+        if t not in after_by:
+            continue
+        try:
+            lo, hi = int(f.get("lo")), int(f.get("hi"))
+        except (TypeError, ValueError):
+            errors.append(f"{by_type[t].get('label') or t}: give whole numbers.")
+            continue
+        if lo < 0 or hi < lo:
+            errors.append(f"{by_type[t].get('label') or t}: the most cannot be "
+                          f"fewer than the fewest.")
+            continue
+        a = after_by[t]
+        a["lo"], a["hi"] = lo, hi
+        a["lo_stated"] = a["hi_stated"] = True
+        a["lo_supplied"] = a["hi_supplied"] = True
+        a.pop("hi_unknown", None)
+        applied[t] = {"lo": lo, "hi": hi}
+    if errors:
+        return {"state": "error", "errors": errors}
+    # GoalShift encodes "at least one" but not "at least two". z3 counts, so use it
+    # when a fix asks for more than one and z3 is installed.
+    engine = job.get("engine") or "sat"
+    if any(v["lo"] > 1 for v in applied.values()):
+        if not analyze_smt.available():
+            return {"state": "error", "errors": [
+                "A fix asks for at least 2 of something. This check can only prove "
+                "'at least 0' or 'at least 1' unless z3 is installed."]}
+        engine = "smt"
+    key = (job.get("id"), engine)
+    before = _BASELINES.get(key)
+    if before is None:
+        before = prove(spec, engine, trace, goalshift_dir)
+        if before.get("state") == "done":
+            _BASELINES[key] = before
+    after = prove(after_spec, engine, trace, goalshift_dir,
+                  "the specification with the accepted fixes")
+    if after.get("state") != "done":
+        return {"state": "error",
+                "errors": after.get("errors") or [after.get("bad_request") or "failed"]}
+    heads_after = {f.get("headline") for f in _problems(after)}
+    closed = ([f.get("headline") for f in _problems(before)
+               if f.get("headline") not in heads_after]
+              if before.get("state") == "done" else [])
+    # A remaining problem caused by an absent part, where the model still allows
+    # zero of that part: suggest requiring one.
+    label_to_type = {(a.get("label") or a["type"]): a["type"] for a in after_spec["actors"]}
+    suggested, seen = [], set()
+    for f in _problems(after):
+        for c in f.get("causes") or []:
+            t = label_to_type.get(c.get("provider"))
+            if (c.get("why") == "absent" and t and t not in seen
+                    and int(after_by[t].get("lo") or 0) == 0):
+                seen.add(t)
+                lab = after_by[t].get("label") or t
+                hi = max(1, int(after_by[t].get("hi") or 1))
+                suggested.append({"id": "finding-" + t, "actor": t, "label": lab,
+                                  "lo": 1, "hi": hi, "checkable": True,
+                                  "kind": "cardinality",
+                                  "sentence": clarify.sentence(lab, 1, hi),
+                                  "because": f.get("headline")})
+    return {"state": "done", "engine": engine, "applied": applied,
+            "before": ({"summary": before.get("summary"),
+                        "problems": [f.get("headline") for f in _problems(before)]}
+                       if before.get("state") == "done" else None),
+            "after": {"summary": after.get("summary"), "findings": after["findings"],
+                      "problems": [f.get("headline") for f in _problems(after)],
+                      "markdown": after.get("markdown")},
+            "closed": closed, "remaining": [f.get("headline") for f in _problems(after)],
+            "suggested": suggested}
+
+
 # ---- fixture mode ---------------------------------------------------------------
 # `app.py --fixtures` replays saved analyses instead of calling the AI, so anyone can
 # build and test the frontend without a Claude subscription. Everything after the AI
@@ -475,7 +630,8 @@ FIXTURES_DIR = os.path.join(HERE, "fixtures")
 FIXTURE_STEP_SECONDS = 1.0          # per progress stage, so the progress screen shows
 FIXTURE_KEEP = ("state", "engine", "gaps_only", "screen", "spec", "trace", "gaps",
                 "gaps_lead", "gaps_markdown", "audit", "findings", "summary", "result",
-                "markdown", "writeup", "doc_name", "page_count", "pages_known", "words")
+                "markdown", "writeup", "doc_name", "page_count", "pages_known", "words",
+                "page_texts")
 
 
 def fixture_list():
@@ -640,6 +796,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "no such job"}, 404)
             if job.get("state") in ("gaps_only", "done"):
                 job = export.decorate(job)
+            # The per-page text stays on the server: it is only for finding sections,
+            # and sending a whole tender back on every poll would be waste.
+            job.pop("page_texts", None)
             return self._json(job)
         return self._json({"error": "not found"}, 404)
 
@@ -693,6 +852,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "words": len(text.split()),
                                 "pages_known": bool(page_texts),
                                 "page_count": (len(page_texts) if page_texts else None),
+                                "page_texts": page_texts,
                                 "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
             args = (job_id, text, bool(body.get("explain")),
                     body.get("backend") or "auto", self.server.goalshift_dir,
@@ -741,73 +901,25 @@ class Handler(BaseHTTPRequestHandler):
             spec = body.get("spec")
             engine = body.get("engine") or "sat"
             trace = body.get("trace") or {}
-
-            # Experiment A died on models with 10^13 configurations, every one of them
-            # caused by a bound nobody had checked. A person typing numbers into the
-            # step 2 form can do the same thing by hand, so refuse before the solver
-            # hangs and say which number is responsible.
-            #
-            # Two separate limits, both measured on this machine rather than guessed.
-            # The binding one is INSTANCES OF A SINGLE ACTOR, because GoalShift gives
-            # every instance its own variables and the clause count roughly quadruples
-            # for every two more: 16 instances is 0.26M clauses and a second, 18 is
-            # 1.0M and 4.6s, 20 is 4.2M and 14s, 22 is 16.8M and 70s. Past that it
-            # exhausts memory rather than finishing. The configuration product matters
-            # too, but far less.
-            space, widest, most = 1, None, None
-            for a in (spec or {}).get("actors", []):
-                lo, hi = int(a.get("lo", 0)), int(a.get("hi", 0))
-                name = a.get("label") or a.get("type")
-                span = max(0, hi - lo) + 1
-                space *= span
-                if widest is None or span > widest[1]:
-                    widest = (name, span)
-                if most is None or hi > most[1]:
-                    most = (name, hi)
-            if most and most[1] > MAX_INSTANCES:
-                return self._json({"state": "error", "errors": [
-                    f"{most[0]} at {most[1]} is more than this engine can enumerate. "
-                    f"GoalShift reasons about every instance separately, so the encoding "
-                    f"grows exponentially in that number and stops being tractable above "
-                    f"about {MAX_INSTANCES}. Either give the range you actually care "
-                    f"about, which is usually small, or switch the engine to z3, which "
-                    f"counts instead of enumerating."]})
-            if space > MAX_CONFIGURATIONS:
-                return self._json({"state": "error", "errors": [
-                    f"Those numbers describe {space:,} configurations, which is more than "
-                    f"can be enumerated one at a time. The widest range is {widest[0]} at "
-                    f"{widest[1]} possible counts. Narrow it and try again."]})
-
-            try:
-                result = solve_isolated.solve(
-                    spec, smt=(engine == "smt"),
-                    goalshift_dir=self.server.goalshift_dir)
-            except Exception as e:
-                return self._json({"error": str(e)}, 400)
-            if not result.get("ok"):
-                return self._json({"state": "error", "errors": result["errors"]})
-            found = analyze.findings(spec, result)
-            if engine == "smt":
-                found += analyze_smt.extra_findings(spec, result,
-                                                    self.server.goalshift_dir)
-            # Answering the gap questions re-solves, so the marks have to be carried
-            # again. A re-run that dropped them would quietly promote an unconfirmed
-            # finding to a proved one.
-            analyze.provenance(spec, trace, found)
-            # The report has to be rebuilt too. Handing back a download written from
-            # the pre-answer model would be a quietly wrong document.
             supplied = body.get("supplied") or {}
             source = "pasted requirements"
             if supplied:
                 source += (f", with {len(supplied)} "
                            f"{'quantity' if len(supplied) == 1 else 'quantities'} "
                            f"supplied by the reader")
-            md = report.markdown(spec, result, found, trace, source)
-            summ = analyze.summary(spec, result, found)
-            export.decorate_findings(found, summ, spec)
-            return self._json({"state": "done", "result": result, "findings": found,
-                               "summary": analyze.summary(spec, result, found),
-                               "markdown": md})
+            out = prove(spec, engine, trace, self.server.goalshift_dir, source)
+            if out.get("bad_request"):
+                return self._json({"error": out["bad_request"]}, 400)
+            return self._json(out)
+
+        if u.path == "/api/fix-check":
+            # Accepted fixes from the gap cards: apply their counts to the model and
+            # prove it again, so a fix never claims to close what the solver still finds.
+            job = load_job(str(body.get("id") or ""))
+            if not job or not job.get("spec"):
+                return self._json({"error": "That report is no longer available."}, 404)
+            return self._json(fix_check(job, body.get("fixes") or [],
+                                        self.server.goalshift_dir))
 
         if u.path == "/api/export":
             # The customer's copy of the report, as a file they keep. Built from the
@@ -819,7 +931,9 @@ class Handler(BaseHTTPRequestHandler):
                                             "Run the analysis again."}, 404)
             fmt = body.get("format")
             try:
-                data, ctype, filename = export.render(job, body.get("proof"), fmt)
+                data, ctype, filename = export.render(
+                    job, body.get("proof"), fmt,
+                    {"questions": body.get("questions"), "fixes": body.get("fixes")})
             except export.ExportError as e:
                 return self._json({"error": str(e)}, 400)
             self.send_response(200)

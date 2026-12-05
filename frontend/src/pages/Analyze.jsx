@@ -386,14 +386,14 @@ export default function AnalyzePage({ section }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const download = async (format) => {
+  const download = async (format, extras) => {
     if (!job?.id) return
     setDownloading(format)
     setDownloadNote('')
     try {
       const name = await downloadReport(job.id, format, proof ? {
         findings: proof.findings, summary: proof.summary, supplied: proof.supplied, markdown: proof.markdown,
-      } : null)
+      } : null, extras)
       setDownloadNote(`Saved ${name}`)
     } catch (err) {
       setDownloadNote(err.message)
