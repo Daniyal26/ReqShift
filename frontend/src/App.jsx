@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Footer, Header } from './components.jsx'
-import { NavigationContext, PAGE_TITLES, normalizeRoute } from './navigation.js'
+import { NavigationContext, PAGE_TITLES, normalizeRoute, sectionFromHash } from './navigation.js'
 import AnalyzePage from './pages/Analyze.jsx'
 import {
   AboutPage,
@@ -29,7 +29,7 @@ function Page({ name, section, children }) {
   useEffect(() => {
     document.title = PAGE_TITLES[name] || PAGE_TITLES.home
 
-    if (section) {
+    if (typeof section === 'string') {
       const timer = window.setTimeout(() => {
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
         document.getElementById(section)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
@@ -79,14 +79,14 @@ function Page({ name, section, children }) {
 
 export default function App() {
   const [route, setRoute] = useState(() => normalizeRoute(window.location.hash))
-  const [section, setSection] = useState(null)
+  const [section, setSection] = useState(() => sectionFromHash(window.location.hash))
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     const onLocationChange = () => {
       setRoute(normalizeRoute(window.location.hash))
-      setSection(null)
+      setSection(sectionFromHash(window.location.hash))
     }
     window.addEventListener('hashchange', onLocationChange)
     window.addEventListener('popstate', onLocationChange)
@@ -117,7 +117,7 @@ export default function App() {
     setSection(extra || null)
     setMenuOpen(false)
     try {
-      window.history.pushState(null, '', `#${next}`)
+      window.history.pushState(null, '', `#${next}${typeof extra === 'string' ? `/${extra}` : ''}`)
     } catch {
       setRoute(next)
     }
@@ -128,13 +128,16 @@ export default function App() {
 
   return (
     <NavigationContext.Provider value={navigationValue}>
-      <a className="skip" href="#main">Skip to content</a>
+      <a className="skip" href="#main" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('main')?.focus()
+      }}>Skip to content</a>
       <Header
         menuOpen={menuOpen}
         onToggleMenu={() => setMenuOpen((open) => !open)}
         scrolled={scrolled}
       />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Page key={route} name={route} section={section}>
           <ActivePage section={section} />
         </Page>
