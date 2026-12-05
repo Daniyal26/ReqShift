@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from '../components.jsx'
-import { SAMPLE_REPORT } from '../site.js'
+import { DEMO_BOOKING_URL, SAMPLE_REPORT } from '../site.js'
 import { LiveExampleStrip } from './Analyze.jsx'
 import EngineeringDemo from './EngineeringDemo.jsx'
 import './industrial-home.css'
@@ -69,7 +69,10 @@ function Hero() {
           <Label>Engineering requirements analysis</Label>
           <h1 id="industrial-title">Find the gaps in your engineering specifications<span>.</span></h1>
           <p>Turn technical specifications into models your team can check. Trace missing requirements to the source and see which configurations they could block before commissioning.</p>
-          <div className="ih-actions"><Action to="analyze">Analyse a specification</Action><Action to="home" extra="workflow" secondary>See how it works</Action></div>
+          <div className="ih-actions">
+            <Action to="analyze">Analyse a specification</Action>
+            <a className="ih-action ih-secondary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a demo<span aria-hidden="true">↗</span></a>
+          </div>
         </div>
         <figure className="ih-hero-plate">
           <Photo name="hero" alt="Orange industrial robots spot-welding car bodies on an automotive assembly line" priority />

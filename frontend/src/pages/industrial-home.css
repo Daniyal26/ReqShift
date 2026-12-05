@@ -171,7 +171,6 @@
   .ih-proof-sheet { grid-row: 2; height: 320px; }
   .ih-actions { gap: 8px; margin-top: 20px; }
   .industrial-home .ih-action { padding: 11px 13px; gap: 9px; }
-  .ih-actions .ih-secondary { padding-inline: 5px 0; border: 0; background: transparent; gap: 4px; font-size: .85rem; }
 }
 @media (max-width: 380px) {
   .ih-actions { align-items: flex-start; }
