@@ -3,6 +3,7 @@ import { NavLink } from '../components.jsx'
 import { DEMO_BOOKING_URL, SAMPLE_REPORT } from '../site.js'
 import { LiveExampleStrip } from './Analyze.jsx'
 import EngineeringDemo from './EngineeringDemo.jsx'
+import SpecificationField from './SpecificationField.jsx'
 import './industrial-home.css'
 
 // Verbatim from SRS-4100 Rev C, §4.2. An upper bound does not establish a minimum.
@@ -64,25 +65,22 @@ function SpecificationFinding() {
 function Hero() {
   return (
     <section className="ih-hero" aria-labelledby="industrial-title">
-      <div className="ih-wrap ih-hero-grid">
+      <div className="ih-hero-stage">
+        <SpecificationField />
+        <div className="ih-datum" aria-hidden="true"><span>Fig. 01 / Source clauses</span><span>Configuration space / Out</span></div>
         <div className="ih-hero-copy">
           <Label>Engineering requirements analysis</Label>
-          <h1 id="industrial-title">Find the gaps in your engineering specifications<span>.</span></h1>
-          <p className="ih-tagline">The factory for engineering specifications.</p>
-          <p>Trace missing requirements to the source and check which configurations they could block before commissioning.</p>
+          <h1 id="industrial-title">The factory for <span>engineering specifications.</span></h1>
+          <p>Find missing requirements in engineering documents. Trace each gap to its source and check which machine configurations it could block.</p>
           <div className="ih-actions">
             <Action to="analyze">Analyse a specification</Action>
             <a className="ih-action ih-secondary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a demo<span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <figure className="ih-hero-plate">
-          <Photo name="hero" alt="Orange industrial robots spot-welding car bodies on an automotive assembly line" priority />
-          <figcaption className="ih-plate-label"><span>Body shop</span> / Spot welding</figcaption>
-          <SpecificationFinding />
-        </figure>
       </div>
-      <div className="ih-wrap ih-sequence" aria-label="Analysis sequence">
-        <span><b>01</b> Technical specification</span><i /><span><b>02</b> Reviewed goal model</span><i /><span><b>03</b> Configuration check</span>
+      <div className="ih-index">
+        <p>Explore the engineering examples</p>
+        <div>{applications.map(([image, title], i) => <NavLink key={image} to="home" extra={`example-${image}`}><small>0{i+1}</small>{title}<span aria-hidden="true">↘</span></NavLink>)}</div>
       </div>
     </section>
   )
@@ -90,16 +88,17 @@ function Hero() {
 
 function Problem() {
   return (
-    <section className="ih-wrap ih-block ih-problem">
-      <div className="ih-machine">
-        <Photo name="problem" alt="Conveyors and crates crossing a brewery filling hall" />
-        <div className="ih-extract"><small>Source excerpt · SRS-7720 / §2.2</small><q>The number of shuttles assigned to the line <mark>varies with plant scheduling.</mark></q></div>
-      </div>
-      <div className="ih-text">
-        <Label>The engineering problem</Label>
-        <h2>The equipment is specified. The quantity isn’t.</h2>
-        <p>On bottling line BL-2, a controller can only count a crate as removed when a pallet shuttle confirms collection. The specification never says how many shuttles must be available.</p>
-        <p>That’s a design decision hiding in an ordinary sentence. If the model permits zero shuttles, the controller can be present without being able to finish its run.</p>
+    <section className="ih-problem">
+      <div className="ih-wrap ih-block">
+        <Label>01 / The missing requirement</Label>
+        <h2>A specification can name every machine. <span>And still leave the system undefined.</span></h2>
+        <div className="ih-case">
+          <figure><Photo name="hero" alt="Robotic arms spot-welding a car body on an automotive assembly line" />
+            <figcaption>Field example 01 <span>Robotic welding cell / WC-3</span></figcaption>
+          </figure>
+          <div className="ih-case-panel"><SpecificationFinding /></div>
+        </div>
+        <div className="ih-case-foot"><p>Four robots is a maximum. How many must stay online during retooling?</p><NavLink to="how">How the review works <span aria-hidden="true">↗</span></NavLink></div>
       </div>
     </section>
   )
@@ -109,7 +108,8 @@ function Capabilities() {
   return (
     <section className="ih-capabilities" id="signal">
       <div className="ih-wrap ih-block">
-        <div className="ih-section-title"><div><Label>Inside ReqShift</Label><h2>From a clause to a configuration.</h2></div><p>Four steps keep the source, the engineer’s decisions and the solver’s conclusions distinct.</p></div>
+        <Label>02 / Method</Label>
+        <div className="ih-section-title"><h2>From the written clause <span>to a checkable model.</span></h2><p>Keep three things distinct: what the document says, what the engineer decides and what the solver proves.</p></div>
         <ol className="ih-process">
           <li><div className="ih-mini ih-paper" aria-hidden="true"><span>§ 2.2</span><i /><i /><i /></div><small>01 / Read</small><h3>Structure the text.</h3><p>Extract actors, goals and dependencies while retaining the supporting sentences.</p></li>
           <li><div className="ih-mini ih-gap-mini" aria-hidden="true"><q>Multiple capping units</q><span>Range: not stated</span></div><small>02 / Find gaps</small><h3>Expose missing counts.</h3><p>See which limits the document leaves open and which other actors depend on them.</p></li>
@@ -125,7 +125,8 @@ function Walkthrough() {
   const [examplesRequested, setExamplesRequested] = useState(false)
   return (
     <section className="ih-wrap ih-block" id="workflow">
-      <div className="ih-section-title"><div><Label>Product walkthrough</Label><h2>Follow a specification through review.</h2></div><p>Inspect a worked example step by step. Every number belongs to the example, not to an estimate of your plant.</p></div>
+      <Label>03 / Interactive walkthrough</Label>
+      <div className="ih-section-title"><h2>Inside a bottling-line review. <span>One document, six steps.</span></h2><p>Follow the BL-2 specification from a source sentence to sixteen possible configurations. Select a step or play the tour.</p></div>
       <EngineeringDemo />
       <details className="ih-examples" onToggle={(event) => {
         if (event.currentTarget.open) setExamplesRequested(true)
@@ -147,10 +148,11 @@ function UseCases() {
   return (
     <section className="ih-apps">
       <div className="ih-wrap ih-block">
-        <div className="ih-section-title"><div><Label>Industrial applications</Label><h2>Questions worth asking before integration.</h2></div><p>Example applications for a requirements review, not customer case studies.</p></div>
-        <div className="ih-atlas">{applications.map(([image, title, copy, alt], i) => <article key={image}>
+        <Label>04 / Application index</Label>
+        <div className="ih-section-title"><h2>Different machines. <span>The same question of dependency.</span></h2><p>Three examples of the questions an engineering team can ask before integration.</p></div>
+        <div className="ih-atlas">{applications.map(([image, title, copy, alt], i) => <article id={`example-${image}`} key={image}>
           <Photo name={image} alt={alt} />
-          <div><small>Application / 0{i + 1}</small><h3>{title}</h3><p>{copy}</p></div>
+          <div><small>Fig. 0{i + 1} / Example application</small><h3>{title}</h3><p>{copy}</p></div>
         </article>)}</div>
         <a className="ih-credit-link" href="/industrial/credits.html">Photography credits ↗</a>
       </div>
@@ -160,14 +162,15 @@ function UseCases() {
 
 function Evidence() {
   return (
-    <section className="ih-wrap ih-block ih-two-col">
-      <div><Label>Engineering confidence</Label><h2>A proof about a model is not a fact about a machine.</h2></div>
+    <section className="ih-confidence"><div className="ih-wrap ih-block">
+      <Label>05 / Evidence chain</Label>
+      <h2>A proof about a model <span>isn’t a fact about a machine.</span></h2>
       <dl className="ih-evidence">
-        <div><dt>Source evidence</dt><dd>A quote and, where available, a PDF page let you check what the specification actually says.</dd></div>
-        <div><dt>Human judgement</dt><dd>The extracted model is a draft. Inspect its assumptions and supply the quantities your team is prepared to stand behind.</dd></div>
-        <div><dt>Solver findings</dt><dd>The solver checks the model it receives. Findings that rest on unsupported assumptions can be marked unconfirmed rather than presented as defects in the document.</dd></div>
+        <div><dt><small>01 / Document</small>Source evidence</dt><dd>Start with the exact sentence and, when available, the PDF page that supports it.</dd></div>
+        <div><dt><small>02 / Engineer</small>Reviewed assumptions</dt><dd>The extracted model is a draft. Check it and supply the quantities your team can stand behind.</dd></div>
+        <div><dt><small>03 / Solver</small>Model results</dt><dd>A configuration can be blocked in the model without proving a defect in the plant. Unsupported assumptions stay visible.</dd></div>
       </dl>
-    </section>
+    </div></section>
   )
 }
 
@@ -178,7 +181,7 @@ function Report() {
         <div className="ih-proof-sheet"><a href={SAMPLE_REPORT} target="_blank" rel="noopener noreferrer" aria-label="Open the original two-page bottling-line sample PDF">
           <img src="/sample-report-cover.webp" width="953" height="1348" alt="First page of the BL-2 gap report, listing Capping Unit and Pallet Shuttle as critical gaps" loading="lazy" />
         </a><span>Page 01 / 02 · Original report</span></div>
-        <div className="ih-text"><Label>Sample deliverable</Label><h2>Read the bottling-line gap report.</h2>
+        <div className="ih-text"><Label>06 / Sample deliverable</Label><h2>See what makes it <span>into the report.</span></h2>
           <p>Two critical gaps in a 210-word specification: the capping-unit count and the pallet-shuttle count. Each finding pairs a source sentence with a decision for the engineer.</p>
           <p>Page two shows what happened after the reader supplied both ranges: the controller is blocked in 4 of 16 configurations because a filling head can still be absent.</p>
           <a className="ih-action" href={SAMPLE_REPORT} target="_blank" rel="noopener noreferrer">Open the sample PDF <span aria-hidden="true">↗</span></a>
@@ -191,7 +194,7 @@ function Report() {
 function Handling() {
   return (
     <section className="ih-wrap ih-block ih-handling">
-      <div><Label>Document handling</Label><h2>Know where your specification goes.</h2><NavLink to="security" className="ih-text-link">Read the handling notes <span aria-hidden="true">→</span></NavLink></div>
+      <div><Label>07 / Document handling</Label><h2>Know where your <span>specification goes.</span></h2><NavLink to="security" className="ih-text-link">Read the handling notes <span aria-hidden="true">→</span></NavLink></div>
       <ol><li><b>01 / Processing</b><p>The backend reads the document. Extraction uses the configured AI provider; credentials stay on the server.</p></li>
         <li><b>02 / Job state</b><p>Running jobs live in memory. The server can cache completed jobs on disk so a result can be recovered.</p></li>
         <li><b>03 / Deliverables</b><p>Downloading a report or explicitly saving a run is a separate action. No account is required in the workspace.</p></li></ol>
@@ -204,10 +207,10 @@ export default function Home() {
     <div className="industrial-home">
       <Hero /><Problem /><Capabilities /><Walkthrough /><UseCases /><Evidence /><Report /><Handling />
       <section className="ih-faq"><div className="ih-wrap ih-block ih-two-col">
-        <div><Label>Common questions</Label><h2>Before you analyse a specification.</h2></div>
+        <div><Label>08 / FAQ</Label><h2>Before you <span>start a review.</span></h2></div>
         <div>{faq.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div>
       </div></section>
-      <section className="ih-close"><div className="ih-wrap ih-block"><Label>Start a requirements review</Label><h2>Find the gaps before your next engineering decision.</h2><p>Bring a technical specification. See what it leaves unanswered.</p><Action to="analyze">Analyse a specification</Action></div></section>
+      <section className="ih-close"><Photo name="problem" alt="Conveyors crossing a bottling hall" /><div className="ih-wrap ih-block"><Label>Start a requirements review</Label><h2>What does your next specification leave unanswered?</h2><Action to="analyze">Analyse a specification</Action></div></section>
     </div>
   )
 }

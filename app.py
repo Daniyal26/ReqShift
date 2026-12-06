@@ -28,6 +28,7 @@ FRONTEND_DIST = os.path.join(HERE, "frontend", "dist")
 FRONTEND_PUBLIC = os.path.join(HERE, "frontend", "public")
 # Only these public documents and photographs are served beside the Vite bundles.
 PUBLIC_FILES = {
+    "/font-licenses.txt": "text/plain; charset=utf-8",
     "/sample-report.pdf": "application/pdf",
     "/sample-report-cover.webp": "image/webp",
     "/industrial/credits.html": "text/html; charset=utf-8",
@@ -592,14 +593,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._file(path, PUBLIC_FILES[u.path])
             return self._json({"error": "not found"}, 404)
         if u.path.startswith("/assets/"):
-            # Vite's hashed bundles. basename() keeps the request inside dist/assets.
-            name = os.path.basename(u.path)
-            path = os.path.join(FRONTEND_DIST, "assets", name)
-            kind = {"js": "application/javascript", "css": "text/css"}.get(
-                name.rsplit(".", 1)[-1])
-            if not kind or not os.path.exists(path):
+            # Vite emits flat, hashed filenames. Only serve the bundle asset types.
+            name = u.path[len("/assets/"):]
+            if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", name):
                 return self._json({"error": "not found"}, 404)
-            return self._file(path, kind + "; charset=utf-8")
+            path = os.path.join(FRONTEND_DIST, "assets", name)
+            kind = {".js": "application/javascript; charset=utf-8",
+                    ".css": "text/css; charset=utf-8",
+                    ".woff2": "font/woff2"}.get(os.path.splitext(name)[1])
+            if not kind or not os.path.isfile(path):
+                return self._json({"error": "not found"}, 404)
+            return self._file(path, kind)
         if u.path in ("/app", "/app/", "/app/index.html"):
             return self._file(os.path.join(HERE, "ui", "index.html"),
                               "text/html; charset=utf-8")

@@ -1,5 +1,5 @@
 import { ArrowIcon, NavLink } from '../components.jsx'
-import { CONTACT_EMAIL, SAMPLE_REPORT } from '../site.js'
+import { CONTACT_EMAIL, DEMO_BOOKING_URL, SAMPLE_REPORT } from '../site.js'
 
 export { default as HomePage } from './Home.jsx'
 
@@ -15,17 +15,22 @@ function SampleLink({ children = 'Read the sample report', primary = false }) {
   )
 }
 
-function PageIntro({ label, title, children, actions, aside }) {
+function PageIntro({ label, folio, title, tail, children, actions, aside }) {
   return (
     <section className={`rs-intro${aside ? ' rs-intro-split' : ''}`}>
-      <div className="rs-container rs-intro-inner">
-        <div>
+      <div className="rs-container rs-frame">
+        <div className="rs-intro-index">
           <Label>{label}</Label>
-          <h1>{title}</h1>
-          <p className="rs-intro-copy">{children}</p>
-          {actions && <div className="rs-inline-actions">{actions}</div>}
+          <span className="rs-folio">{folio}</span>
         </div>
-        {aside}
+        <div className="rs-intro-inner">
+          <h1>{title} <span>{tail}</span></h1>
+          <div className="rs-intro-summary">
+            <p className="rs-intro-copy">{children}</p>
+            {actions && <div className="rs-inline-actions">{actions}</div>}
+          </div>
+          {aside && <div className="rs-intro-aside">{aside}</div>}
+        </div>
       </div>
     </section>
   )
@@ -34,7 +39,7 @@ function PageIntro({ label, title, children, actions, aside }) {
 function Ledger({ label, title, children, rows }) {
   return (
     <section className="rs-section">
-      <div className="rs-container rs-ledger">
+      <div className="rs-container rs-frame rs-ledger">
         <div className="rs-ledger-heading">
           <Label>{label}</Label>
           <h2>{title}</h2>
@@ -56,7 +61,7 @@ function Ledger({ label, title, children, rows }) {
 function Related({ label, children }) {
   return (
     <div className="rs-related">
-      <div className="rs-container rs-related-inner"><span className="rs-label">{label}</span>{children}</div>
+      <div className="rs-container rs-frame rs-related-inner"><span className="rs-label">{label}</span>{children}</div>
     </div>
   )
 }
@@ -65,7 +70,7 @@ function SourceNote() {
   return (
     <figure className="rs-source-note">
       <figcaption><span>Source excerpt</span><span>SRS-7720 / Rev A</span></figcaption>
-      <blockquote>“Multiple capping units may be fitted depending on throughput requirements.”</blockquote>
+      <blockquote>“<mark>Multiple</mark> capping units may be fitted depending on throughput requirements.”</blockquote>
       <div className="rs-annotation">
         <span className="rs-label">Review question</span>
         <p>Can the line run with no capping unit? What is the maximum fitted at once?</p>
@@ -77,8 +82,8 @@ function SourceNote() {
 export function HowPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="How it works" title="From a clause to a checkable model." aside={<SourceNote />}
-        actions={<SampleLink />}>
+      <PageIntro label="How it works" folio="Method / 01" title="From a clause to" tail="a checkable model." aside={<SourceNote />}
+        actions={<SampleLink primary />}>
         A specification can say what a component does without saying how many must be present. Follow that distinction through the bottling line example.
       </PageIntro>
       <Ledger label="Review sequence" title="What happens to the clause" rows={[
@@ -95,12 +100,12 @@ export function HowPage() {
 export function SecurityPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="Security / Document handling" title="Where your specification goes.">
+      <PageIntro label="Security" folio="Data handling / 02" title="Where your" tail="specification goes.">
         The workspace uses a browser, a Python backend and, for live extraction, a configured AI service. Each handles a different part of the review.
       </PageIntro>
       <section className="rs-section">
-        <div className="rs-container">
-          <h2 className="rs-section-heading">The processing path</h2>
+        <div className="rs-container rs-frame rs-path-section">
+          <div className="rs-section-heading"><Label>Document handling</Label><h2>The processing path</h2></div>
           <ol className="rs-path">
             <li><span className="rs-path-id">01 / Browser</span><h3>Submit a document</h3><p>The browser sends the PDF to the backend for text extraction, or sends the requirements text when you start a run.</p></li>
             <li><span className="rs-path-id">02 / Extraction</span><h3>Draft and audit</h3><p>The backend calls the configured AI service with requirement text. Its extraction credentials stay on the backend. Fixture mode replays a saved analysis instead.</p></li>
@@ -121,12 +126,12 @@ export function SecurityPage() {
 function PilotBrief() {
   return (
     <aside className="rs-brief" aria-label="Sample pilot deliverable">
-      <div className="rs-brief-heading"><span className="rs-label">Example deliverable</span><span className="rs-doc-mark" aria-hidden="true">BL–2</span></div>
+      <div className="rs-brief-heading"><span className="rs-label">Example deliverable</span><span className="rs-doc-mark">PDF / 02 pp.</span></div>
       <h2>Bottling line gap report</h2>
       <p>Two missing equipment ranges, the clauses behind them, and a second check with the reader’s numbers.</p>
       <dl>
         <div><dt>Input</dt><dd>Control requirements</dd></div>
-        <div><dt>Document</dt><dd>2-page sample PDF</dd></div>
+        <div><dt>Review</dt><dd>Equipment operating bounds</dd></div>
       </dl>
       <SampleLink />
     </aside>
@@ -136,8 +141,11 @@ function PilotBrief() {
 export function PricingPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="Pilot / One specification" title="Plan a review around one document." aside={<PilotBrief />}
-        actions={CONTACT_EMAIL ? <a className="rs-button rs-button-primary" href={`mailto:${CONTACT_EMAIL}?subject=ReqShift%20pilot`}>Discuss a pilot <ArrowIcon /></a> : undefined}>
+      <PageIntro label="Pilot" folio="Project scope / 03" title="Plan a review around" tail="one document." aside={<PilotBrief />}
+        actions={<>
+          <a className="rs-button rs-button-primary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo <span aria-hidden="true">↗</span></a>
+          {CONTACT_EMAIL && <a className="rs-text-link" href={`mailto:${CONTACT_EMAIL}?subject=ReqShift%20pilot`}>Discuss a pilot <ArrowIcon /></a>}
+        </>}>
         Choose a specification your team knows. Use the gap report to decide which quantities need a written requirement and who can supply them.
       </PageIntro>
       <Ledger label="Pilot scope" title="Bring the people behind the numbers" rows={[
@@ -153,12 +161,19 @@ export function PricingPage() {
 export function AboutPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="About ReqShift" title="Engineering review starts with the missing number.">
+      <PageIntro label="About ReqShift" folio="Principles / 04" title="Engineering review starts with" tail="the missing number.">
         ReqShift is the requirements-reading front end for GoalShift. It connects a sentence in a specification to the assumptions a solver needs before it can check a design.
       </PageIntro>
-      <section className="rs-section">
-        <div className="rs-container rs-about">
-          <div className="rs-ledger-heading"><Label>Design principle</Label><h2>Reading and proving are different jobs.</h2></div>
+      <section className="rs-section rs-principle">
+        <div className="rs-container rs-frame rs-about">
+          <div className="rs-ledger-heading">
+            <Label>Design principle</Label><h2>Reading and proving are different jobs.</h2>
+            <dl className="rs-roles">
+              <div><dt>Language model</dt><dd>Read</dd></div>
+              <div><dt>Engineer</dt><dd>Decide</dd></div>
+              <div><dt>Solver</dt><dd>Check</dd></div>
+            </dl>
+          </div>
           <div className="rs-about-copy">
             <p>A language model can recognise that a controller depends on a filling head. It cannot decide how many filling heads the plant is required to keep online.</p>
             <p>ReqShift makes that decision visible. The engineer reviews the source and supplies the operating range. GoalShift checks the resulting model; an experimental z3 engine handles models with certain numeric constraints. The result identifies the engine used.</p>
@@ -171,24 +186,33 @@ export function AboutPage() {
   )
 }
 
-function DocumentPage({ kind, title, intro, sections, other, otherLabel }) {
+function DocumentPage({ kind, title, tail, intro, sections, other, otherLabel }) {
   return (
     <article className="rs-public rs-document">
-      <div className="rs-container rs-document-grid">
-        <aside className="rs-document-rail">
-          <Label>Reference</Label>
-          <nav aria-label="Reference pages">
-            <NavLink to="security">Security</NavLink>
-            <NavLink to="privacy">Privacy policy</NavLink>
-            <NavLink to="terms">Terms of use</NavLink>
-          </nav>
-        </aside>
-        <div className="rs-document-body">
-          <header><Label>{kind}</Label><h1>{title}</h1><p className="rs-intro-copy">{intro}</p></header>
-          {sections.map(([heading, body]) => (
-            <section key={heading}><h2>{heading}</h2><p>{body}</p></section>
-          ))}
-          <NavLink className="rs-text-link" to={other}>{otherLabel} <ArrowIcon /></NavLink>
+      <div className="rs-container rs-frame">
+        <header className="rs-document-mast">
+          <div className="rs-intro-index"><Label>Reference / {kind}</Label><span className="rs-folio">Legal</span></div>
+          <h1>{title} <span>{tail}</span></h1>
+          <p className="rs-intro-copy">{intro}</p>
+        </header>
+        <div className="rs-document-grid">
+          <aside className="rs-document-rail">
+            <Label>Document index</Label>
+            <nav aria-label="Reference pages">
+              <NavLink to="security">Security</NavLink>
+              <NavLink to="privacy">Privacy policy</NavLink>
+              <NavLink to="terms">Terms of use</NavLink>
+            </nav>
+          </aside>
+          <div className="rs-document-body">
+            {sections.map(([heading, body], i) => (
+              <section key={heading}>
+                <span className="rs-row-number" aria-hidden="true">§ {String(i + 1).padStart(2, '0')}</span>
+                <h2>{heading}</h2><p>{body}</p>
+              </section>
+            ))}
+            <NavLink className="rs-text-link" to={other}>{otherLabel} <ArrowIcon /></NavLink>
+          </div>
         </div>
       </div>
     </article>
@@ -196,7 +220,7 @@ function DocumentPage({ kind, title, intro, sections, other, otherLabel }) {
 }
 
 export function PrivacyPage() {
-  return <DocumentPage kind="Data handling" title="Privacy policy" intro="These notes describe the data the ReqShift workspace uses to analyse a specification and reopen a result."
+  return <DocumentPage kind="Data handling" title="Privacy" tail="policy" intro="These notes describe the data the ReqShift workspace uses to analyse a specification and reopen a result."
     sections={[
       ['What you submit', 'The backend receives the requirements you paste or upload. Live extraction sends requirement text to the configured AI service. Fixture mode uses saved example analyses without an AI call.'],
       ['What stays in the browser', 'The workspace does not require an account. It uses local storage for the latest job identifier and start time so it can reopen that job. Clearing browser storage does not remove a server-side result.'],
@@ -206,7 +230,7 @@ export function PrivacyPage() {
 }
 
 export function TermsPage() {
-  return <DocumentPage kind="Use of the workspace" title="Terms of use" intro="ReqShift supports engineering review. Its reports describe a particular model and the information supplied to it."
+  return <DocumentPage kind="Use of the workspace" title="Terms" tail="of use" intro="ReqShift supports engineering review. Its reports describe a particular model and the information supplied to it."
     sections={[
       ['Documents you can submit', 'Only submit documents you are authorised to process with the backend and its configured AI service. Check the handling arrangements for your deployment before using sensitive specifications.'],
       ['Responsibility for a decision', 'Check quotations, assumptions and model structure against the source. Initial runs may rely on provisional bounds. A solver result does not establish that the real system is safe, complete or fit for service. Engineering approval remains with the responsible team.'],

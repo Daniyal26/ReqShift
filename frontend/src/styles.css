@@ -1,3 +1,12 @@
+/* Only the two Latin variable fonts used by the interface ship in the build. */
+@font-face{
+  font-family:"Inter Variable";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Chivo Mono Variable";font-style:normal;font-weight:100 900;font-display:swap;
+  src:url("@fontsource-variable/chivo-mono/files/chivo-mono-latin-wght-normal.woff2") format("woff2");
+}
 :root{
   --bg:#ffffff;
   --white:#ffffff;
