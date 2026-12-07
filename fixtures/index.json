@@ -31,5 +31,12 @@
    "optcl",
    "bay control"
   ]
+ },
+ {
+  "name": "tender3",
+  "file": "tender3.json",
+  "title": "OPTCL tender, read 3 times",
+  "about": "The same tender merged from three readings: confirmed, likely and possible gaps.",
+  "match": []
  }
 ]

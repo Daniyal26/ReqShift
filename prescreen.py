@@ -84,11 +84,8 @@ def prescreen(text, backend="auto", model=extractor.MODEL):
             raise ExtractionError("The `claude` command was not found on your PATH.")
         raw = extractor._run_cli(exe, prompt)
     else:
-        import anthropic
-        client = anthropic.Anthropic()
-        r = client.messages.create(model=model, max_tokens=2000,
-                                   messages=[{"role": "user", "content": prompt}])
-        raw = "".join(b.text for b in r.content if b.type == "text")
+        import llm
+        raw = llm.call(prompt, max_tokens=16000, effort="medium", model=model)
 
     v = extractor._loads_loose(raw)
     if not isinstance(v, dict) or "in_scope" not in v:

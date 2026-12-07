@@ -101,22 +101,23 @@ export function SecurityPage() {
   return (
     <div className="rs-public">
       <PageIntro label="Security" folio="Data handling / 02" title="Where your" tail="specification goes.">
-        The workspace uses a browser, a Python backend and, for live extraction, a configured AI service. Each handles a different part of the review.
+        Your document passes through three places: your browser, the ReqShift server and, for the reading step, Anthropic&apos;s Claude model. Each handles a different part of the review.
       </PageIntro>
       <section className="rs-section">
         <div className="rs-container rs-frame rs-path-section">
           <div className="rs-section-heading"><Label>Document handling</Label><h2>The processing path</h2></div>
           <ol className="rs-path">
             <li><span className="rs-path-id">01 / Browser</span><h3>Submit a document</h3><p>The browser sends the PDF to the backend for text extraction, or sends the requirements text when you start a run.</p></li>
-            <li><span className="rs-path-id">02 / Extraction</span><h3>Draft and audit</h3><p>The backend calls the configured AI service with requirement text. Its extraction credentials stay on the backend. Fixture mode replays a saved analysis instead.</p></li>
+            <li><span className="rs-path-id">02 / Extraction</span><h3>Draft and audit</h3><p>The server sends the document&apos;s text to Anthropic&apos;s API to draft the parts and how they depend on each other. Anthropic does not train its models on data sent through its commercial API.</p></li>
             <li><span className="rs-path-id">03 / Solver</span><h3>Check the model</h3><p>The backend runs the solver against the model. Rechecking the quantities you supply does not send them to a language model.</p></li>
           </ol>
         </div>
       </section>
       <Ledger label="Storage" title="What remains after a run" rows={[
-        ['Finished-job cache', <>Active jobs are held in memory. The backend automatically caches finished jobs in <code>out_jobs/</code> so results can be reopened after a restart. They may include source quotations.</>],
-        ['Recovery files', <>If a run fails after extraction, the backend can keep the model and its trace in <code>out_recovered/</code>.</>],
-        ['Requested files', <>Downloading a report generates a PDF, Word or Markdown copy on request. The separate save operation writes the model, trace and Markdown report to <code>out_ui/</code>. Neither operation is needed for job caching.</>],
+        ['How long', 'On the hosted pilot, the uploaded PDF and the analysis are deleted automatically after 30 days. Delete this analysis removes them at once, with everything built from them.'],
+        ['Who can see it', 'Each pilot customer has an access code. An analysis belongs to the code that started it; any other code gets “not found”. The ReqShift team does not open documents unless you ask for support.'],
+        ['In your browser', 'Your edits to questions and fixes, the last analysis you opened and your access code stay in your own browser storage.'],
+        ['On-premise', 'If you cannot upload at all, ReqShift can run inside your own network, where only the call to the AI model leaves it.'],
       ]} />
       <Related label="Data handling"><NavLink to="privacy" className="rs-text-link">Read the privacy notes <ArrowIcon /></NavLink></Related>
     </div>
@@ -217,16 +218,6 @@ function DocumentPage({ kind, title, tail, intro, sections, other, otherLabel })
       </div>
     </article>
   )
-}
-
-export function PrivacyPage() {
-  return <DocumentPage kind="Data handling" title="Privacy" tail="policy" intro="These notes describe the data the ReqShift workspace uses to analyse a specification and reopen a result."
-    sections={[
-      ['What you submit', 'The backend receives the requirements you paste or upload. Live extraction sends requirement text to the configured AI service. Fixture mode uses saved example analyses without an AI call.'],
-      ['What stays in the browser', 'The workspace does not require an account. It uses local storage for the latest job identifier and start time so it can reopen that job. Clearing browser storage does not remove a server-side result.'],
-      ['What stays on the backend', <>The backend automatically caches finished jobs under <code>out_jobs/</code>. Results can contain the document name, quoted text and extracted model. Recovery files can also include the model and trace after a failed run.</>],
-      ['Copies you request', <>A report download is generated separately from the job cache. An explicit backend save writes the model, trace and report under <code>out_ui/</code>. Ask the operator of your deployment about retention before submitting confidential material.</>],
-    ]} other="security" otherLabel="See the processing path" />
 }
 
 export function TermsPage() {

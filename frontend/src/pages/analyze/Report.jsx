@@ -7,6 +7,18 @@ export function SeverityPill({ severity }) {
   return <span className={`sev-pill sev-${severity}`}>{SEVERITY_LABEL[severity] || severity}</span>
 }
 
+const CONF_LABEL = { confirmed: 'Confirmed', likely: 'Likely', possible: 'Possible' }
+
+// Shown only when the document was read more than once.
+export function ConfidenceBadge({ gap }) {
+  if (!gap?.confidence || (gap.readings || 1) < 2) return null
+  return (
+    <span className={`conf-badge c-${gap.confidence}`} title={`Found in ${gap.seen_in} of ${gap.readings} readings of the document.`}>
+      {CONF_LABEL[gap.confidence]} · {gap.seen_in}/{gap.readings}
+    </span>
+  )
+}
+
 export function Quote({ text, page }) {
   if (!text) return null
   return (
@@ -38,7 +50,97 @@ function Doubts({ doubts }) {
   )
 }
 
-function GapCard({ gap, id }) {
+function FixBlock({ fix, onSet, check, checking }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  if (!fix) return null
+  const lo = Number(fix.lo)
+  const hi = Number(fix.hi)
+  const badNumbers = fix.checkable && (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi < lo || hi > 20)
+  const placeholder = /\[[^\]]+\]/.test(fix.sentence || '')
+
+  if (fix.status === 'dismissed') {
+    return (
+      <div className="fix fix-dismissed">
+        <span>Proposed fix dismissed.</span>
+        <button type="button" className="link-btn" onClick={() => onSet({ status: 'open' })}>Show it again</button>
+      </div>
+    )
+  }
+
+  if (fix.status === 'accepted') {
+    const closed = check?.closed?.length || 0
+    const remaining = check?.remaining?.length || 0
+    return (
+      <div className="fix fix-accepted">
+        <div className="fix-head">
+          <span className="fix-tag ok">✓ Fix accepted</span>
+          <button type="button" className="link-btn" onClick={() => onSet({ status: 'open' })}>Undo</button>
+        </div>
+        <p className="fix-sentence">{fix.sentence}</p>
+        {fix.checkable && check === undefined ? (
+          <p className="fix-result muted">In the pilot, the solver checks this fix against every set-up.</p>
+        ) : fix.checkable ? (
+          <p className="fix-result">
+            {checking ? <><span className="spin tiny" /> The solver is checking every accepted fix…</>
+              : check ? (remaining === 0
+                ? <>Solver: with every accepted fix, <b>no problems remain</b>{closed ? ` (${closed} closed)` : ''}.</>
+                : <>Solver: with every accepted fix, {closed ? `${closed} problem${closed === 1 ? ' is' : 's are'} closed and ` : ''}<b>{remaining} remain{remaining === 1 ? 's' : ''}</b>. See Solver.</>)
+                : null}
+          </p>
+        ) : (
+          <p className="fix-result muted">A wording change. The solver cannot check capacities or times, only counts.</p>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <div className="fix">
+      <div className="fix-head">
+        <span className="fix-tag">Proposed fix</span>
+        {fix.checkable && <span className="fix-hint">Checked by the solver when you accept it</span>}
+      </div>
+      {editing ? (
+        <div className="clar-edit">
+          <textarea className="input" rows={3} value={draft} autoFocus onChange={(e) => setDraft(e.target.value)} />
+          <div className="clar-edit-actions">
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => { onSet({ sentence: draft.trim() || null }); setEditing(false) }}>Save</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <p className="fix-sentence">{fix.sentence}</p>
+      )}
+      {fix.checkable && !editing && (
+        <div className="fix-numbers">
+          <label>Fewest
+            <input className="input" type="number" min="0" step="1" value={fix.lo ?? ''}
+                   onChange={(e) => onSet({ lo: e.target.value === '' ? '' : Number(e.target.value), sentence: null })} />
+          </label>
+          <label>Most
+            <input className="input" type="number" min="0" step="1" value={fix.hi ?? ''}
+                   onChange={(e) => onSet({ hi: e.target.value === '' ? '' : Number(e.target.value), sentence: null })} />
+          </label>
+          {badNumbers && <span className="row-error">Whole numbers, the most at least the fewest, and at most 20.</span>}
+        </div>
+      )}
+      {!editing && (
+        <div className="fix-actions">
+          <button type="button" className="btn btn-primary btn-sm" disabled={badNumbers}
+                  title={placeholder ? 'Replace the part in [brackets] first' : undefined}
+                  onClick={() => (placeholder ? (setDraft(fix.sentence), setEditing(true)) : onSet({ status: 'accepted' }))}>
+            {placeholder ? 'Fill in and accept' : 'Accept'}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setDraft(fix.sentence); setEditing(true) }}>Edit wording</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSet({ status: 'dismissed' })}>Dismiss</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function GapCard({ gap, id, fix, onFix, check, checking }) {
   const kind = gap.kind || 'cardinality'
   const wrongUnit = gap.verdict === 'wrong_unit'
   return (
@@ -46,6 +148,7 @@ function GapCard({ gap, id }) {
       <header className="gap-card-head">
         <SeverityPill severity={gap.severity} />
         <span className="kind-tag">{KIND_LABEL[kind] || kind}</span>
+        <ConfidenceBadge gap={gap} />
       </header>
       <h4>{gap.label || gap.actor}</h4>
       <div className="gap-grid">
@@ -78,6 +181,7 @@ function GapCard({ gap, id }) {
         <p><b>To decide.</b> {gap.to_decide}</p>
       </div>
       <Doubts doubts={gap.doubts} />
+      <FixBlock fix={fix} onSet={onFix} check={check} checking={checking} />
     </article>
   )
 }
@@ -143,11 +247,15 @@ function DocIcon() {
   )
 }
 
-export function GapReport({ job, downloads, onNew, bare = false, focus = null }) {
-  const gaps = job.gaps || []
+export function GapReport({ job, downloads, onNew, bare = false, focus = null, review = null }) {
+  const allGaps = job.gaps || []
   const means = job.severity_means || {}
   const [filter, setFilter] = useState(null)
   const [open, setOpen] = useState({ critical: true, high: true })
+  const [showPossible, setShowPossible] = useState(false)
+  const possibleCount = allGaps.filter((g) => g.confidence === 'possible').length
+  const visible = (g) => showPossible || g.confidence !== 'possible'
+  const gaps = allGaps.filter(visible)
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(SEVERITIES.map((s) => [s, 0]))
@@ -155,12 +263,13 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null })
     return c
   }, [gaps])
 
-  const ids = useMemo(() => gaps.map((g, i) => gapId(g, i)), [gaps])
+  const ids = useMemo(() => allGaps.map((g, i) => gapId(g, i)), [allGaps])
 
   const jump = (actor) => {
-    const i = gaps.findIndex((g) => g.actor === actor)
+    const i = allGaps.findIndex((g) => g.actor === actor)
     if (i < 0) return
-    const sev = gaps[i].severity
+    if (!visible(allGaps[i])) setShowPossible(true)
+    const sev = allGaps[i].severity
     setFilter(null)
     setOpen((o) => ({ ...o, [sev]: true }))
     window.setTimeout(() => {
@@ -240,6 +349,18 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null })
             document and see.
           </p>
 
+          {possibleCount > 0 && (
+            <div className="possible-toggle">
+              <span>
+                The document was read {allGaps[0]?.readings || 3} times. {possibleCount} gap{possibleCount === 1 ? '' : 's'} appeared
+                in one reading only, so {possibleCount === 1 ? 'it is' : 'they are'} less certain.
+              </span>
+              <button type="button" className="link-btn" onClick={() => setShowPossible((v) => !v)}>
+                {showPossible ? 'Hide them' : `Show ${possibleCount === 1 ? 'it' : 'them'}`}
+              </button>
+            </div>
+          )}
+
           {outOfScope && (
             <div className="scope-note">
               <b>Scope note.</b> This document does not read like a specification for a system whose parts can vary,
@@ -250,7 +371,7 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null })
           {filter === null && <StartHere items={job.gaps_lead} onJump={jump} />}
 
           {SEVERITIES.filter((s) => counts[s] && (filter === null || filter === s)).map((s) => {
-            const list = gaps.map((g, i) => [g, i]).filter(([g]) => g.severity === s)
+            const list = allGaps.map((g, i) => [g, i]).filter(([g]) => visible(g) && g.severity === s)
             const expanded = open[s] || filter === s
             return (
               <section key={s} className="sev-group">
@@ -263,7 +384,20 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null })
                 </div>
                 {expanded ? (
                   <div className="gap-list">
-                    {list.map(([g, i]) => <GapCard key={ids[i]} id={ids[i]} gap={g} />)}
+                    {list.map(([g, i]) => {
+                      const proposal = job.fixes?.[i]
+                      return (
+                        <GapCard
+                          key={ids[i]}
+                          id={ids[i]}
+                          gap={g}
+                          fix={review && proposal ? review.fixFor(proposal.id, proposal) : null}
+                          onFix={(v) => review.setFix(proposal.id, v)}
+                          check={review?.offline ? undefined : review?.check}
+                          checking={review?.checking}
+                        />
+                      )
+                    })}
                   </div>
                 ) : (
                   <button

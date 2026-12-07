@@ -104,6 +104,9 @@ def decorate(job):
             item["page"] = g.get("page")
     decorate_findings(job.get("findings"), job.get("summary"), spec)
     job["severity_means"] = SEVERITY_MEANS
+    import clarify
+    job["clarifications"] = clarify.questions(job)
+    job["fixes"] = clarify.fixes(job)
     return job
 
 
@@ -117,6 +120,13 @@ def decorate_findings(found, summary, spec):
         f["tag"] = "note" if v["info"] else ("proved" if v["proved"] else "unconfirmed")
         for r in f.get("rests_on") or []:
             r["link"] = _dep_words(r.get("what"), spec)
+    # Results saved before these counts existed would otherwise say "0 problems are
+    # proved" right above the proved problems. Count them from the tags instead.
+    if isinstance(summary, dict) and found is not None:
+        if summary.get("proved") is None:
+            summary["proved"] = sum(1 for f in found if f.get("tag") == "proved")
+        if summary.get("unconfirmed") is None:
+            summary["unconfirmed"] = sum(1 for f in found if f.get("tag") == "unconfirmed")
     return found
 
 
@@ -131,7 +141,12 @@ def _gap_view(g):
         "page": g.get("page"),
         "extra": [],
         "doubts": [],
+        "confidence": None,
     }
+    if (g.get("readings") or 1) > 1:
+        v["confidence"] = "%s, found in %d of %d readings" % (
+            (g.get("confidence") or "confirmed").capitalize(), g.get("seen_in") or 1,
+            g.get("readings"))
     if v["quote"].lower().startswith("implied"):
         v["quote"] = ""
     if g.get("verdict") == "wrong_unit":
@@ -181,7 +196,10 @@ def _finding_view(f, total=None):
 
 def build_view(job, proof=None):
     job = decorate(job)
-    gaps = job.get("gaps") or []
+    all_gaps = job.get("gaps") or []
+    # Gaps only one of several readings found are reported apart, after the rest.
+    gaps = [g for g in all_gaps if g.get("confidence") != "possible"]
+    possible = [g for g in all_gaps if g.get("confidence") == "possible"]
     counts = {s: sum(1 for g in gaps if g.get("severity") == s) for s in SEVERITIES}
     created = job.get("created") or time.strftime("%Y-%m-%dT%H:%M:%S")
     view = {
@@ -194,6 +212,8 @@ def build_view(job, proof=None):
         "scope_note": None,
         "lead": [],
         "groups": [],
+        "possible": [_gap_view(g) for g in possible],
+        "readings": max([g.get("readings") or 1 for g in all_gaps] or [1]),
         "findings": None,
     }
     screen = job.get("screen") or {}
@@ -243,8 +263,20 @@ def _filename(view, ext):
     return "ReqShift_report_%s_%s.%s" % (stem, view["date"], ext)
 
 
-def render(job, proof, fmt):
+def render(job, proof, fmt, extras=None):
+    extras = extras or {}
+    if fmt in ("letter-docx", "letter-pdf"):
+        lv = letter_view(job, extras.get("questions"))
+        if not lv["questions"]:
+            raise ExportError("Every question is switched off, so the letter would be "
+                              "empty. Include at least one.")
+        if fmt == "letter-pdf":
+            return _letter_pdf(lv), "application/pdf", _letter_filename(lv, "pdf")
+        return (_letter_docx(lv),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                _letter_filename(lv, "docx"))
     view = build_view(job, proof)
+    view["changes"] = _changes(extras.get("fixes"))
     if fmt == "pdf":
         return _pdf(view), "application/pdf", _filename(view, "pdf")
     if fmt == "docx":
@@ -253,6 +285,9 @@ def render(job, proof, fmt):
                 _filename(view, "docx"))
     if fmt == "md":
         md = job.get("gaps_markdown") or job.get("markdown") or ""
+        if view["changes"]:
+            md += "\n\n## Proposed changes to the specification\n\n" + "\n".join(
+                "%d. %s" % (i, c["sentence"]) for i, c in enumerate(view["changes"], 1))
         if proof and proof.get("markdown"):
             md += "\n\n---\n\n" + proof["markdown"]
         return md.encode("utf-8"), "text/markdown; charset=utf-8", _filename(view, "md")
@@ -431,8 +466,10 @@ def _pdf(view):
                             st["h2"]),
                   Paragraph(E(grp["means"]), st["means"])]
         for g in grp["gaps"]:
-            inner = [Paragraph(E(g["title"]), st["card_title"]),
-                     Paragraph('<font name="%s" color="%s" size="7.5">WHAT IS MISSING'
+            inner = [Paragraph(E(g["title"]), st["card_title"])]
+            if g.get("confidence"):
+                inner.append(Paragraph(E(g["confidence"]), st["small"]))
+            inner += [Paragraph('<font name="%s" color="%s" size="7.5">WHAT IS MISSING'
                                '</font><br/>%s' % (bold, MUTED, E(g["missing"])),
                                st["body"]),
                      Spacer(1, 3),
@@ -448,6 +485,26 @@ def _pdf(view):
                 inner += [Spacer(1, 4), Paragraph("<b>Unconfirmed.</b> " + E(d["text"]),
                                                   st["warn"])]
             story.append(card(g["severity"], inner))
+
+    if view.get("possible"):
+        story += [Paragraph("Found by only one reading  (%d)" % len(view["possible"]),
+                            st["h2"]),
+                  Paragraph("The document was read %d times. These gaps appeared in one "
+                            "reading only, so they are less certain. Check them before "
+                            "acting on them." % view["readings"], st["means"])]
+        for g in view["possible"]:
+            inner = [Paragraph(E(g["title"]), st["card_title"]),
+                     Paragraph(E(g["missing"]), st["body"])]
+            inner += quote_block(g["quote"], g["page"])
+            story.append(card("low", inner))
+
+    if view.get("changes"):
+        story += [Paragraph("Proposed changes to the specification", st["h2"]),
+                  Paragraph("Sentences accepted by the reader. Adding them to the "
+                            "document closes the gaps they answer.", st["means"])]
+        for i, c in enumerate(view["changes"], 1):
+            story.append(card("low", [Paragraph("%d. %s" % (i, E(c["sentence"])),
+                                                st["body"])]))
 
     f = view["findings"]
     if f is not None:
@@ -618,6 +675,9 @@ def _docx(view):
         for g in grp["gaps"]:
             p = para(g["title"], 11.5, True, after=1)
             left_bar(p, color)
+            if g.get("confidence"):
+                p = para(g["confidence"], 9, color=MUTED, after=1)
+                left_bar(p, color)
             p = para(after=1)
             run(p, "What is missing: ", bold=True, color=MUTED, size=9.5)
             run(p, g["missing"])
@@ -636,6 +696,27 @@ def _docx(view):
             for d in g["doubts"]:
                 para("Unconfirmed. " + d["text"], 9.5, color="#7A4B00", indent=0.5)
             para(after=4)
+
+    if view.get("possible"):
+        doc.add_heading("Found by only one reading (%d)" % len(view["possible"]), level=1)
+        para("The document was read %d times. These gaps appeared in one reading only, "
+             "so they are less certain. Check them before acting on them."
+             % view["readings"], 9.5, italic=True, color=MUTED, after=6)
+        for g in view["possible"]:
+            p = para(g["title"], 11, True, after=1)
+            left_bar(p, LINE)
+            p = para(g["missing"], after=1)
+            left_bar(p, LINE)
+            quote(g["quote"], g["page"])
+            para(after=3)
+
+    if view.get("changes"):
+        doc.add_heading("Proposed changes to the specification", level=1)
+        para("Sentences accepted by the reader. Adding them to the document closes the "
+             "gaps they answer.", 9.5, italic=True, color=MUTED, after=6)
+        for i, c in enumerate(view["changes"], 1):
+            p = para("%d. %s" % (i, c["sentence"]), after=3)
+            left_bar(p, FOREST)
 
     f = view["findings"]
     if f is not None:
@@ -677,4 +758,269 @@ def _docx(view):
 
     buf = io.BytesIO()
     doc.save(buf)
+    return buf.getvalue()
+
+
+# --------------------------------------------------------------------------------
+# Proposed changes and the clarification letter
+# --------------------------------------------------------------------------------
+
+def _changes(fixes):
+    """Accepted fix sentences from the page. Text only, bounded, nothing executed."""
+    out = []
+    for f in fixes if isinstance(fixes, list) else []:
+        text = _clean((f or {}).get("sentence"))[:400]
+        if text:
+            out.append({"sentence": text})
+    return out[:200]
+
+
+def letter_view(job, edits=None):
+    import clarify
+    created = job.get("created") or time.strftime("%Y-%m-%dT%H:%M:%S")
+    qs = clarify.apply_edits(clarify.questions(job), edits)
+    return {"doc": job.get("doc_name") or "the specification",
+            "date": created[:10], "today": time.strftime("%d %B %Y").lstrip("0"),
+            "questions": [q for q in qs if q["include"]]}
+
+
+def _letter_filename(lv, ext):
+    stem = os.path.splitext(lv["doc"])[0]
+    stem = re.sub(r"[^A-Za-z0-9]+", "_", stem).strip("_")[:60] or "specification"
+    return "Clarification_request_%s_%s.%s" % (stem, time.strftime("%Y-%m-%d"), ext)
+
+
+def _where(q):
+    bits = []
+    if q.get("section"):
+        bits.append(q["section"])
+    if q.get("page"):
+        bits.append("Page %s" % q["page"])
+    return ", ".join(bits) or "Not located"
+
+
+LETTER_INTRO = ("In preparing our offer we have reviewed the specification named above. "
+                "We kindly ask you to clarify the following points. Each refers to the "
+                "section and page of the document, and quotes the passage concerned.")
+LETTER_CLOSE = ("We would be grateful for your answers by [date], so that they can be "
+                "reflected in our offer. Thank you in advance.")
+
+
+def _letter_docx(lv):
+    try:
+        from docx import Document
+        from docx.enum.table import WD_TABLE_ALIGNMENT
+        from docx.oxml import OxmlElement
+        from docx.oxml.ns import qn
+        from docx.shared import Cm, Pt, RGBColor
+    except ImportError:
+        raise ExportError("Word export needs python-docx. Install it with "
+                          "`pip install python-docx`.")
+    doc = Document()
+    sec = doc.sections[0]
+    sec.page_width, sec.page_height = Cm(21), Cm(29.7)
+    sec.left_margin = sec.right_margin = Cm(2.2)
+    sec.top_margin = sec.bottom_margin = Cm(2)
+    base = doc.styles["Normal"]
+    base.font.name = "Calibri"
+    base.font.size = Pt(10.5)
+    base.paragraph_format.space_after = Pt(4)
+    grey = RGBColor(0x5E, 0x66, 0x61)
+
+    def p(text="", bold=False, size=None, color=None, after=None, italic=False):
+        para = doc.add_paragraph()
+        if text:
+            r = para.add_run(text)
+            r.bold, r.italic = bold, italic
+            if size:
+                r.font.size = Pt(size)
+            if color is not None:
+                r.font.color.rgb = color
+        if after is not None:
+            para.paragraph_format.space_after = Pt(after)
+        return para
+
+    p("[Your company name]", bold=True, after=0)
+    p("[Address]", color=grey, after=14)
+    p("To: [Tendering authority or customer]", after=0)
+    p("Date: %s" % lv["today"], after=14)
+    p("Request for clarification: %s" % lv["doc"], bold=True, size=13, after=10)
+    p("Dear Sir or Madam,", after=6)
+    p(LETTER_INTRO, after=10)
+
+    table = doc.add_table(rows=1, cols=4)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    widths = [Cm(1.1), Cm(3.4), Cm(5.6), Cm(6.5)]
+    heads = ["No.", "Section, page", "Reference in the specification", "Question"]
+    for i, h in enumerate(heads):
+        cell = table.rows[0].cells[i]
+        cell.width = widths[i]
+        r = cell.paragraphs[0].add_run(h)
+        r.bold, r.font.size = True, Pt(9.5)
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:val"), "clear")
+        shd.set(qn("w:fill"), "EEF0EC")
+        cell._tc.get_or_add_tcPr().append(shd)
+    # Repeat the header row on every page.
+    trPr = table.rows[0]._tr.get_or_add_trPr()
+    hdr = OxmlElement("w:tblHeader")
+    hdr.set(qn("w:val"), "true")
+    trPr.append(hdr)
+    for q in lv["questions"]:
+        cells = table.add_row().cells
+        vals = [str(q["n"]), _where(q),
+                ("\u201c%s\u201d" % q["quote"]) if q.get("quote") else "No passage quoted",
+                q["question"]]
+        for i, v in enumerate(vals):
+            cells[i].width = widths[i]
+            r = cells[i].paragraphs[0].add_run(v)
+            r.font.size = Pt(9.5)
+            if i == 2:
+                r.italic = True
+                r.font.color.rgb = grey
+    p(after=6)
+    p(LETTER_CLOSE, after=14)
+    p("Yours faithfully,", after=24)
+    p("[Name]", after=0)
+    p("[Position]", color=grey)
+    doc.core_properties.title = "Request for clarification: " + lv["doc"]
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def _letter_pdf(lv):
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import (Paragraph, SimpleDocTemplate, Spacer, Table,
+                                        TableStyle)
+    except ImportError:
+        raise ExportError("PDF export needs reportlab. Install it with "
+                          "`pip install reportlab`.")
+    regular, bold, italic = _fonts()
+    C = colors.HexColor
+    body = ParagraphStyle("b", fontName=regular, fontSize=10, leading=14,
+                          textColor=C(INK), spaceAfter=6)
+    small = ParagraphStyle("s", parent=body, fontSize=8.8, leading=12, spaceAfter=0)
+    quote = ParagraphStyle("q", parent=small, fontName=italic, textColor=C(MUTED))
+    head = ParagraphStyle("h", parent=small, fontName=bold)
+    title = ParagraphStyle("t", parent=body, fontName=bold, fontSize=13, leading=17,
+                           spaceAfter=10)
+    muted = ParagraphStyle("m", parent=body, textColor=C(MUTED))
+    E = lambda x: escape(str(x or ""))
+    W = A4[0] - 40 * mm
+    story = [Paragraph("<b>[Your company name]</b>", body),
+             Paragraph("[Address]", muted), Spacer(1, 8),
+             Paragraph("To: [Tendering authority or customer]", body),
+             Paragraph("Date: %s" % E(lv["today"]), body), Spacer(1, 8),
+             Paragraph("Request for clarification: %s" % E(lv["doc"]), title),
+             Paragraph("Dear Sir or Madam,", body), Paragraph(E(LETTER_INTRO), body),
+             Spacer(1, 4)]
+    rows = [[Paragraph("No.", head), Paragraph("Section, page", head),
+             Paragraph("Reference in the specification", head),
+             Paragraph("Question", head)]]
+    for q in lv["questions"]:
+        rows.append([Paragraph(str(q["n"]), small), Paragraph(E(_where(q)), small),
+                     Paragraph(("\u201c%s\u201d" % E(q["quote"])) if q.get("quote")
+                               else "No passage quoted", quote),
+                     Paragraph(E(q["question"]), small)])
+    t = Table(rows, colWidths=[10 * mm, 30 * mm, 0.36 * (W - 40 * mm), 0.64 * (W - 40 * mm)],
+              repeatRows=1)
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), C("#EEF0EC")),
+        ("GRID", (0, 0), (-1, -1), 0.5, C(LINE)),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+        ("LEFTPADDING", (0, 0), (-1, -1), 5), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    story += [t, Spacer(1, 10), Paragraph(E(LETTER_CLOSE), body), Spacer(1, 6),
+              Paragraph("Yours faithfully,", body), Spacer(1, 22),
+              Paragraph("[Name]", body), Paragraph("[Position]", muted)]
+
+    def footer(canvas, doc):
+        canvas.saveState()
+        canvas.setFont(regular, 7.5)
+        canvas.setFillColor(C(MUTED))
+        canvas.drawRightString(A4[0] - 20 * mm, 10 * mm, "Page %d" % doc.page)
+        canvas.restoreState()
+
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
+                      topMargin=18 * mm, bottomMargin=18 * mm,
+                      title="Request for clarification: " + lv["doc"]).build(
+        story, onFirstPage=footer, onLaterPages=footer)
+    return buf.getvalue()
+
+
+# --------------------------------------------------------------------------------
+# Revision B against revision A
+# --------------------------------------------------------------------------------
+
+def compare_pdf(cmp):
+    """One page a project manager can forward: what the new revision fixed."""
+    try:
+        from reportlab.lib import colors
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    except ImportError:
+        raise ExportError("PDF export needs reportlab. Install it with "
+                          "`pip install reportlab`.")
+    regular, bold, italic = _fonts()
+    C = colors.HexColor
+    E = lambda x: escape(str(x or ""))
+    body = ParagraphStyle("b", fontName=regular, fontSize=9.5, leading=13, textColor=C(INK))
+    small = ParagraphStyle("s", parent=body, fontSize=8.5, leading=11.5, textColor=C(MUTED))
+    h1 = ParagraphStyle("h1", parent=body, fontName=bold, fontSize=18, leading=22, spaceAfter=4)
+    h2 = ParagraphStyle("h2", parent=body, fontName=bold, fontSize=12, leading=16,
+                        spaceBefore=10, spaceAfter=4)
+    a, b = cmp["a"], cmp["b"]
+    closed, still, new = cmp["closed"], cmp["still_open"], cmp["new"]
+    story = [Paragraph("REQSHIFT  \u00b7  REVISION COMPARISON", ParagraphStyle(
+                 "e", parent=small, fontName=bold, textColor=C(FOREST))),
+             Paragraph(E(b.get("doc_name") or "New revision"), h1),
+             Paragraph("Compared with %s, analysed %s" % (E(a.get("doc_name") or "the earlier "
+                       "revision"), E((a.get("created") or "")[:10])), small),
+             Spacer(1, 10)]
+    stats = Table([[Paragraph("<b>%d</b>" % len(closed), body), Paragraph("<b>%d</b>" % len(still), body),
+                    Paragraph("<b>%d</b>" % len(new), body)],
+                   [Paragraph("CLOSED", small), Paragraph("STILL OPEN", small), Paragraph("NEW", small)]],
+                  colWidths=[55 * mm] * 3)
+    stats.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), C(PAPER)),
+                               ("TEXTCOLOR", (0, 0), (0, 0), C("#177245")),
+                               ("TOPPADDING", (0, 0), (-1, -1), 6),
+                               ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    story += [stats, Spacer(1, 4),
+              Paragraph("The new revision closes %d of the %d gaps in the earlier one, "
+                        "leaves %d open and introduces %d." % (len(closed), cmp["old_total"],
+                                                              len(still), len(new)), body)]
+
+    def block(title, items, side, color):
+        if not items:
+            return
+        story.append(Paragraph("%s (%d)" % (title, len(items)), h2))
+        for it in items:
+            g = it[side]
+            line = "<font color='%s'>\u25cf</font> <b>%s</b>  <font color='%s'>%s, %s</font>" % (
+                color, E(g.get("label")), MUTED, E(g.get("severity")),
+                E(g.get("kind") or "count"))
+            story.append(Paragraph(line, body))
+            q = _clean(g.get("source_the_number_came_from"))
+            if q and not q.lower().startswith("implied"):
+                ref = ("  (page %s)" % g["page"]) if g.get("page") else ""
+                story.append(Paragraph("\u201c%s\u201d%s" % (E(q[:220]), ref), small))
+            story.append(Spacer(1, 3))
+
+    block("Closed by the new revision", closed, "old", "#177245")
+    block("Still open", still, "new", "#B45309")
+    block("New in this revision", new, "new", "#C4314B")
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
+                      topMargin=16 * mm, bottomMargin=16 * mm,
+                      title="Revision comparison").build(story)
     return buf.getvalue()

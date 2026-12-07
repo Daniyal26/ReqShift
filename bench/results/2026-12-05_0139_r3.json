@@ -1,0 +1,42 @@
+{
+ "readings": 3,
+ "repeat": 1,
+ "rows": [
+  {
+   "found": 2,
+   "required": 2,
+   "missed": [],
+   "extra": [],
+   "reported": 2,
+   "doc": "bottling_line.txt",
+   "run": 1,
+   "seconds": 100
+  },
+  {
+   "found": 2,
+   "required": 2,
+   "missed": [],
+   "extra": [],
+   "reported": 3,
+   "doc": "charging_site.txt",
+   "run": 1,
+   "seconds": 140
+  },
+  {
+   "doc": "shuttle_warehouse.txt",
+   "run": 1,
+   "error": [
+    "`claude` exited 1.\nYou've hit your 5-hour limit \u00b7 resets 3:20am (Europe/Berlin)"
+   ],
+   "seconds": 15
+  },
+  {
+   "doc": "welding_cell.txt",
+   "run": 1,
+   "error": [
+    "`claude` exited 1.\nYou've hit your 5-hour limit \u00b7 resets 3:20am (Europe/Berlin)"
+   ],
+   "seconds": 15
+  }
+ ]
+}

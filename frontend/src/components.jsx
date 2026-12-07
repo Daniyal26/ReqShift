@@ -64,6 +64,8 @@ export function NavLink({ to, extra, className, children, ...props }) {
 const destinations = [
   ['home', 'Product', 'signal'],
   ['how', 'How it works'],
+  ['tenders', 'For tenders'],
+  ['sample', 'Sample'],
   ['security', 'Security'],
   ['pricing', 'Pilot'],
   ['about', 'About'],
@@ -182,6 +184,8 @@ export function Footer() {
             <ul>
               <li><NavLink to="how">How it works</NavLink></li>
               <li><NavLink to="analyze">Analysis workspace</NavLink></li>
+              <li><NavLink to="tenders">For tender teams</NavLink></li>
+              <li><NavLink to="sample">Sample analysis</NavLink></li>
               <li><a href={SAMPLE_REPORT} target="_blank" rel="noopener">Sample report (PDF)</a></li>
             </ul>
           </div>
@@ -196,6 +200,7 @@ export function Footer() {
           <div>
             <h2>Legal</h2>
             <ul>
+              <li><NavLink to="impressum">Impressum</NavLink></li>
               <li><NavLink to="privacy">Privacy policy</NavLink></li>
               <li><NavLink to="terms">Terms</NavLink></li>
             </ul>

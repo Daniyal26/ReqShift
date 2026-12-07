@@ -86,11 +86,8 @@ def _ask(prompt, backend, model):
             raise ExtractionError("The `claude` command was not found on your PATH.")
         raw = extractor._run_cli(exe, prompt)
     else:
-        import anthropic
-        client = anthropic.Anthropic()
-        r = client.messages.create(model=model or extractor.MODEL, max_tokens=8000,
-                                   messages=[{"role": "user", "content": prompt}])
-        raw = "".join(b.text for b in r.content if b.type == "text")
+        import llm
+        raw = llm.call(prompt, max_tokens=32000, model=model or extractor.MODEL)
     return extractor._loads_loose(raw)
 
 

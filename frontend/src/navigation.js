@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 export const PAGE_NAMES = [
   'home', 'how', 'analyze', 'security', 'pricing', 'about',
-  'privacy', 'terms',
+  'privacy', 'terms', 'tenders', 'sample', 'impressum',
 ]
 
 export const PAGE_TITLES = {
@@ -14,6 +14,9 @@ export const PAGE_TITLES = {
   about: 'About | ReqShift',
   privacy: 'Privacy policy | ReqShift',
   terms: 'Terms of use | ReqShift',
+  tenders: 'Clarification letters for tenders | ReqShift',
+  sample: 'Sample analysis | ReqShift',
+  impressum: 'Impressum | ReqShift',
 }
 
 export const NavigationContext = createContext({

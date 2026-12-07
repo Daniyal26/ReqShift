@@ -1,0 +1,10 @@
+.git
+frontend
+out*
+runs
+bench/results
+docs
+__pycache__
+*.bak*
+*.log
+.env*
