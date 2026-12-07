@@ -25,6 +25,7 @@ export const IMPRESSUM = {
 }
 
 let cached = null
+let backendCheck = null
 
 /**
  * Is an analysis backend reachable from this page? Locally, app.py serves the site
@@ -34,11 +35,14 @@ let cached = null
 export function useBackend() {
   const [state, setState] = useState(cached || { status: 'checking', backends: null })
   useEffect(() => {
-    if (cached) return undefined
     let alive = true
-    getBackends()
-      .then((data) => { cached = { status: 'live', backends: data }; if (alive) setState(cached) })
-      .catch(() => { cached = { status: 'offline', backends: null }; if (alive) setState(cached) })
+    // The launcher, examples and workspace can mount during the same check.
+    // Share it instead of probing the backend once per component.
+    backendCheck ??= getBackends()
+      .then((data) => ({ status: 'live', backends: data }))
+      .catch(() => ({ status: 'offline', backends: null }))
+      .then((result) => { cached = result; return result })
+    backendCheck.then((result) => { if (alive) setState(result) })
     return () => { alive = false }
   }, [])
   return state

@@ -15,22 +15,17 @@ function SampleLink({ children = 'Read the sample report', primary = false }) {
   )
 }
 
-function PageIntro({ label, folio, title, tail, children, actions, aside }) {
+function PageIntro({ label, title, children, actions, aside, tone }) {
   return (
-    <section className={`rs-intro${aside ? ' rs-intro-split' : ''}`}>
-      <div className="rs-container rs-frame">
-        <div className="rs-intro-index">
+    <section className={`rs-intro rs-tone-${tone}`}>
+      <div className="rs-container rs-intro-inner">
+        <div className="rs-intro-summary">
           <Label>{label}</Label>
-          <span className="rs-folio">{folio}</span>
+          <h1>{title}</h1>
+          <p className="rs-intro-copy">{children}</p>
+          {actions && <div className="rs-inline-actions">{actions}</div>}
         </div>
-        <div className="rs-intro-inner">
-          <h1>{title} <span>{tail}</span></h1>
-          <div className="rs-intro-summary">
-            <p className="rs-intro-copy">{children}</p>
-            {actions && <div className="rs-inline-actions">{actions}</div>}
-          </div>
-          {aside && <div className="rs-intro-aside">{aside}</div>}
-        </div>
+        <div className="rs-intro-aside">{aside}</div>
       </div>
     </section>
   )
@@ -39,7 +34,7 @@ function PageIntro({ label, folio, title, tail, children, actions, aside }) {
 function Ledger({ label, title, children, rows }) {
   return (
     <section className="rs-section">
-      <div className="rs-container rs-frame rs-ledger">
+      <div className="rs-container rs-ledger">
         <div className="rs-ledger-heading">
           <Label>{label}</Label>
           <h2>{title}</h2>
@@ -61,7 +56,7 @@ function Ledger({ label, title, children, rows }) {
 function Related({ label, children }) {
   return (
     <div className="rs-related">
-      <div className="rs-container rs-frame rs-related-inner"><span className="rs-label">{label}</span>{children}</div>
+      <div className="rs-container rs-related-inner"><span>{label}</span>{children}</div>
     </div>
   )
 }
@@ -69,7 +64,7 @@ function Related({ label, children }) {
 function SourceNote() {
   return (
     <figure className="rs-source-note">
-      <figcaption><span>Source excerpt</span><span>SRS-7720 / Rev A</span></figcaption>
+      <figcaption><span className="rs-doc-title"><PageGlyph /> Source excerpt</span><span>SRS-7720 · Rev A</span></figcaption>
       <blockquote>“<mark>Multiple</mark> capping units may be fitted depending on throughput requirements.”</blockquote>
       <div className="rs-annotation">
         <span className="rs-label">Review question</span>
@@ -79,10 +74,39 @@ function SourceNote() {
   )
 }
 
+function PageGlyph() {
+  return <svg width="20" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 2h8l6 6v14H3zM11 2v6h6M6.5 12.5h7m-7 4h5" />
+  </svg>
+}
+
+function ProcessingNote() {
+  return <div className="rs-processing-note">
+    <div className="rs-mini-header"><span className="rs-doc-title"><PageGlyph /> Processing map</span></div>
+    <div className="rs-processing-flow">
+      <div className="rs-flow-node"><strong>Browser</strong><small>Document or text</small></div>
+      <div className="rs-flow-arrow" aria-hidden="true"><ArrowIcon /></div>
+      <div className="rs-flow-node"><strong>Backend</strong><small>Extract and check</small></div>
+    </div>
+    <p><span className="rs-dot" aria-hidden="true" />Live extraction also uses the configured AI service.</p>
+  </div>
+}
+
+function ReviewRoles() {
+  return <div className="rs-review-note">
+    <p className="rs-mini-header">Who does what?</p>
+    <dl className="rs-roles">
+      <div><dt><i className="rs-role-shape" aria-hidden="true" />Language model</dt><dd>Read</dd></div>
+      <div><dt><i className="rs-role-shape" aria-hidden="true" />Engineer</dt><dd>Decide</dd></div>
+      <div><dt><i className="rs-role-shape" aria-hidden="true" />Solver</dt><dd>Check</dd></div>
+    </dl>
+  </div>
+}
+
 export function HowPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="How it works" folio="Method / 01" title="From a clause to" tail="a checkable model." aside={<SourceNote />}
+      <PageIntro label="How it works" tone="method" title="From a clause to a checkable model." aside={<SourceNote />}
         actions={<SampleLink primary />}>
         A specification can say what a component does without saying how many must be present. Follow that distinction through the bottling line example.
       </PageIntro>
@@ -100,11 +124,12 @@ export function HowPage() {
 export function SecurityPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="Security" folio="Data handling / 02" title="Where your" tail="specification goes.">
+      <PageIntro label="Security" tone="security" title="Where your specification goes." aside={<ProcessingNote />}
+        actions={<NavLink className="rs-text-link" to="privacy">Read the privacy notes <ArrowIcon /></NavLink>}>
         Your document passes through three places: your browser, the ReqShift server and, for the reading step, Anthropic&apos;s Claude model. Each handles a different part of the review.
       </PageIntro>
       <section className="rs-section">
-        <div className="rs-container rs-frame rs-path-section">
+        <div className="rs-container rs-path-section">
           <div className="rs-section-heading"><Label>Document handling</Label><h2>The processing path</h2></div>
           <ol className="rs-path">
             <li><span className="rs-path-id">01 / Browser</span><h3>Submit a document</h3><p>The browser sends the PDF to the backend for text extraction, or sends the requirements text when you start a run.</p></li>
@@ -127,7 +152,7 @@ export function SecurityPage() {
 function PilotBrief() {
   return (
     <aside className="rs-brief" aria-label="Sample pilot deliverable">
-      <div className="rs-brief-heading"><span className="rs-label">Example deliverable</span><span className="rs-doc-mark">PDF / 02 pp.</span></div>
+      <div className="rs-brief-heading"><span className="rs-doc-title"><PageGlyph /> Example deliverable</span><span className="rs-doc-mark">2-page PDF</span></div>
       <h2>Bottling line gap report</h2>
       <p>Two missing equipment ranges, the clauses behind them, and a second check with the reader’s numbers.</p>
       <dl>
@@ -142,7 +167,7 @@ function PilotBrief() {
 export function PricingPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="Pilot" folio="Project scope / 03" title="Plan a review around" tail="one document." aside={<PilotBrief />}
+      <PageIntro label="Pilot" tone="pilot" title="Plan a review around one document." aside={<PilotBrief />}
         actions={<>
           <a className="rs-button rs-button-primary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo <span aria-hidden="true">↗</span></a>
           {CONTACT_EMAIL && <a className="rs-text-link" href={`mailto:${CONTACT_EMAIL}?subject=ReqShift%20pilot`}>Discuss a pilot <ArrowIcon /></a>}
@@ -162,18 +187,13 @@ export function PricingPage() {
 export function AboutPage() {
   return (
     <div className="rs-public">
-      <PageIntro label="About ReqShift" folio="Principles / 04" title="Engineering review starts with" tail="the missing number.">
+      <PageIntro label="About ReqShift" tone="about" title="Engineering review starts with the missing number." aside={<ReviewRoles />}>
         ReqShift is the requirements-reading front end for GoalShift. It connects a sentence in a specification to the assumptions a solver needs before it can check a design.
       </PageIntro>
       <section className="rs-section rs-principle">
-        <div className="rs-container rs-frame rs-about">
+        <div className="rs-container rs-about">
           <div className="rs-ledger-heading">
             <Label>Design principle</Label><h2>Reading and proving are different jobs.</h2>
-            <dl className="rs-roles">
-              <div><dt>Language model</dt><dd>Read</dd></div>
-              <div><dt>Engineer</dt><dd>Decide</dd></div>
-              <div><dt>Solver</dt><dd>Check</dd></div>
-            </dl>
           </div>
           <div className="rs-about-copy">
             <p>A language model can recognise that a controller depends on a filling head. It cannot decide how many filling heads the plant is required to keep online.</p>
@@ -190,15 +210,15 @@ export function AboutPage() {
 function DocumentPage({ kind, title, tail, intro, sections, other, otherLabel }) {
   return (
     <article className="rs-public rs-document">
-      <div className="rs-container rs-frame">
+      <div className="rs-container">
         <header className="rs-document-mast">
-          <div className="rs-intro-index"><Label>Reference / {kind}</Label><span className="rs-folio">Legal</span></div>
+          <Label>{kind}</Label>
           <h1>{title} <span>{tail}</span></h1>
           <p className="rs-intro-copy">{intro}</p>
         </header>
         <div className="rs-document-grid">
           <aside className="rs-document-rail">
-            <Label>Document index</Label>
+            <p>Related pages</p>
             <nav aria-label="Reference pages">
               <NavLink to="security">Security</NavLink>
               <NavLink to="privacy">Privacy policy</NavLink>

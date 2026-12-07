@@ -3,68 +3,65 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#f7f6f4">
   <title>ReqShift | Engineering specification review</title>
   <meta name="description" content="Find gaps in an engineering specification and check what they mean for the model.">
   <style>
-    :root{--ink:#252525;--muted:#565656;--line:#d3d3cf;--signal:#ed591d;--mono:"Chivo Mono",Consolas,"Liberation Mono",monospace}
+    :root{--ink:#131619;--muted:#535653;--line:#deded8;--paper:#f7f6f4;--signal:#00cbdc;--radius:clamp(18px,2.1vw,30px)}
     *{box-sizing:border-box}
-    body{margin:0;color:var(--ink);background:#fff;font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif}
-    .wrap{width:min(1240px,calc(100% - clamp(36px,9vw,144px)));margin-inline:auto}
-    nav,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:17px}
-    header{border-bottom:1px solid var(--line)}
-    a{color:inherit;text-underline-offset:.25em}a:hover{text-decoration-color:var(--signal)}
-    :focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+    body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 Inter,"Segoe UI",Arial,sans-serif}
+    .wrap,.hero{width:min(1392px,calc(100% - clamp(28px,7.6vw,112px)));margin-inline:auto}
+    nav,footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px}
+    a{color:inherit;text-underline-offset:.25em}a:hover{text-decoration-color:#007681}
+    :focus-visible{outline:3px solid #00656e;outline-offset:4px}
+    .skip{position:absolute;left:8px;top:-80px;padding:8px 14px;z-index:5;background:white;border-radius:99px}.skip:focus{top:8px}
     .brand{display:inline-flex;align-items:center;gap:7px;font-size:1.55rem;font-weight:650;line-height:1;letter-spacing:-.07em;text-decoration:none}
     .brand svg{width:26px;height:26px}
-    .button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:10px 16px;border:1px solid var(--ink);border-radius:100px;background:var(--ink);color:#fff;font-weight:500;font-size:.85rem;text-decoration:none}
-    .button.secondary{color:var(--ink);background:white;border-color:#aaa}.button.secondary:hover{border-color:var(--signal);background:#fff5ee}
-    .button span{color:var(--signal);font-size:1.15em}.button:hover{background:#111}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:1px solid transparent;border-radius:100px;background:var(--signal);color:var(--ink);font-weight:600;font-size:.88rem;text-decoration:none;line-height:1.2}
+    .button:hover{background:#56dfeb}.button.secondary{background:transparent;border-color:var(--ink)}.button.secondary:hover{background:#ffffff87}
+    .button span{font-size:1.1em}
     .nav-link{padding-block:8px;font-size:.84rem;font-weight:600}
-    h1,h2{margin:0;line-height:1.03;font-weight:520;letter-spacing:-.055em;text-wrap:balance}
-    h1{max-width:24ch;font-size:clamp(2.5rem,5.1vw,4.7rem);font-weight:400;letter-spacing:-.04em}h1 span{display:block;color:#747472}
-    h2{max-width:19ch;font-size:clamp(1.95rem,3.8vw,3.4rem)}
-    .label,figcaption{font:500 .69rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    h1,h2{margin:0;line-height:1.03;font-weight:650;letter-spacing:-.06em;text-wrap:balance}
+    h1{font-size:clamp(2.3rem,4.7vw,4.8rem)}h1 span{display:block}
+    h2{max-width:19ch;font-size:clamp(1.9rem,3.4vw,3.3rem)}
+    .label,figcaption{font-size:.82rem;font-weight:540;line-height:1.45;color:var(--muted)}
     .label{display:inline-flex;align-items:center;gap:9px;margin-bottom:16px}
-    .label::before{content:"";width:12px;height:3px;background:var(--signal)}
+    .label::before{content:"";width:9px;height:9px;border-radius:3px;transform:rotate(45deg);background:#009ca9}
     p{margin:0;color:var(--muted)}
-    .hero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}
-    .hero .wrap{display:grid;justify-items:center;text-align:center;padding-block:clamp(60px,8vw,120px) clamp(72px,10vw,148px)}
-    .hero .label{margin-bottom:24px}.hero p{max-width:52ch;margin:22px 0 0;font-size:clamp(1rem,1.35vw,1.2rem)}
-    .actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:15px 24px;margin-top:26px;font-size:.9rem}
-    .winding{position:absolute;z-index:-1;bottom:-1px;width:clamp(150px,22vw,375px);height:auto;color:#c5c5c0;pointer-events:none}
-    .winding.left{left:0}.winding.right{right:0;transform:scaleX(-1)}
-    .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(26px,8vw,128px);padding-block:clamp(42px,6vw,88px)}
-    .row + .row{border-top:1px solid var(--line)}
-    .row p{max-width:54ch}.row p+a{display:inline-block;margin-top:16px;font-weight:550}
-    figure{margin:0}figure img{display:block;width:100%;height:auto;aspect-ratio:2.55;object-fit:cover;filter:grayscale(1)}
-    figcaption{margin-top:9px}.problem-copy p{margin-top:20px}
-    ol{margin:0;padding:0 0 0 2.1em}ol li{padding:10px 0 12px 9px;border-bottom:1px solid var(--line)}
-    ol li:first-child{padding-top:0}li::marker{font:500 .75rem var(--mono);color:var(--muted)}
+    .hero{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;min-height:clamp(410px,44vw,670px);border-radius:var(--radius);background:radial-gradient(ellipse at 2% 2%,#fde7ec,transparent 58%),radial-gradient(ellipse at 92% 18%,#efd2ec,transparent 48%),linear-gradient(165deg,#fbefea,#c7e9eb 66%,#efdbaa)}
+    .hero-copy{padding:clamp(30px,5.4vw,88px) 0 clamp(30px,5.4vw,88px) clamp(24px,3.6vw,60px)}
+    .hero .label{color:#454b4a}.hero p{max-width:42ch;margin:20px 0 0;font-size:clamp(1rem,1.3vw,1.15rem);color:#434a49}
+    .hero-art{display:block;width:100%;height:auto;max-height:640px;object-fit:contain;align-self:end}
+    .actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:26px}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,6vw,96px);border-radius:var(--radius);background:white;padding:clamp(26px,4.2vw,72px);margin-top:clamp(20px,3vw,48px)}
+    .row p{max-width:54ch}.row p+a{display:inline-flex;margin-top:18px}
+    figure{margin:0}figure img{display:block;width:100%;height:auto;aspect-ratio:1.85;object-fit:cover;border-radius:14px}
+    figcaption{margin-top:8px}.problem-copy p{margin-top:18px}
+    ol{margin:0;padding:0;list-style:none;counter-reset:stage}ol li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:baseline;counter-increment:stage;padding:13px 0;color:var(--muted)}
+    ol li+li{border-top:1px solid var(--line)}ol li::before{content:counter(stage,decimal-leading-zero);font:600 .85rem/1.9 "Segoe UI",sans-serif;text-align:center;color:#145356;border-radius:99px;background:#e1f4ef}
+    #research{margin-bottom:clamp(32px,5vw,72px)}
     footer{border-top:1px solid var(--line)}footer .wrap{flex-wrap:wrap;font-size:.8rem}
-    @media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);gap:22px}.winding{width:95px;opacity:.7}.brand svg{width:22px;height:22px}}
-    @media(max-width:380px){nav{gap:8px}.nav-link{font-size:.77rem}.actions{flex-direction:column}.hero .wrap{padding-top:48px}}
+    @media(max-width:720px){.row,.hero{grid-template-columns:minmax(0,1fr);gap:20px}.hero-copy{padding:32px 22px 0}.hero-art{width:min(100%,520px);justify-self:end;max-height:300px;object-position:bottom right}.brand svg{width:22px;height:22px}}
+    @media(max-width:380px){nav{gap:8px}.nav-link{font-size:.77rem}.actions{gap:8px}.hero-copy{padding-inline:16px}.row{padding-inline:20px}}
   </style>
 </head>
 <body id="top">
-  <header><nav class="wrap" aria-label="Primary"><a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 28V4h15l8 8-8 8H9v8H3ZM9 14h7l3-3-3-3H9v6Z"/><path fill="#ed591d" d="m18 21 5-5 7 12h-8l-4-7Z"/></svg>ReqShift</a><a class="nav-link" href="#workflow">How it works</a></nav></header>
-  <main>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><nav class="wrap" aria-label="Primary"><a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 28V4h15l8 8-8 8H9v8H3ZM9 14h7l3-3-3-3H9v6Z"/><path fill="#00cbdc" d="m18 21 5-5 7 12h-8l-4-7Z"/></svg>ReqShift</a><a class="nav-link" href="#workflow">How it works</a></nav></header>
+  <main id="main" tabindex="-1">
     <section class="hero">
-      <svg class="winding left" viewBox="0 0 340 145" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true">
-        <g id="traces"><path d="M-1 16h52q20 0 36 16l82 82q16 16 40 16h132M-1 24h52q17 0 31 14l82 82q18 18 45 18h132M-1 32h52q14 0 26 12l83 83q20 20 49 20h132M-1 40h52q11 0 21 10l83 83q22 22 54 22M-1 48h52q8 0 16 8l83 83"/><path stroke="#ed591d" d="M-1 16h34"/></g>
-      </svg>
-      <svg class="winding right" viewBox="0 0 340 145" fill="none" stroke="currentColor" stroke-width=".8" aria-hidden="true"><use href="#traces"/></svg>
-      <div class="wrap"><span class="label">Engineering requirements analysis</span>
-        <h1>The factory for <span>engineering specifications.</span></h1>
-        <p>Trace missing requirements to the source and check which configurations they could block.</p>
+      <div class="hero-copy"><span class="label">The factory for engineering specifications.</span>
+        <h1>Find the gaps <span>before you build.</span></h1>
+        <p>Turn engineering specifications into models you can check. Trace missing requirements to their source and see which machine configurations they could block.</p>
         <div class="actions"><a class="button" href="/app">Analyse a specification <span aria-hidden="true">→</span></a><a class="button secondary" href="https://cal.com/hammad-hassan-py6mdj/reqshift-demo" target="_blank" rel="noopener noreferrer">Book a demo ↗</a></div>
       </div>
+      <img class="hero-art" src="/industrial/model-studio.svg" width="760" height="620" alt="">
     </section>
     <section id="why" class="wrap row"><div class="problem-copy"><span class="label">The engineering problem</span><h2>The equipment is specified. The quantity isn’t.</h2>
       <p>“Multiple capping units may be fitted depending on throughput requirements.” The bottling-line specification describes the equipment, but never states how many units must be available to the controller.</p></div>
       <figure><picture><source media="(max-width:650px)" srcset="/industrial/hero-small.webp"><img src="/industrial/hero.webp" alt="Automated equipment on an automotive production line" loading="lazy" width="720" height="510"></picture><figcaption>Body shop / Leipzig</figcaption></figure></section>
     <section id="workflow" class="wrap row"><div><span class="label">Inside ReqShift</span><h2>From a clause to a configuration.</h2></div><ol><li>Extract a draft goal model from the specification.</li><li>Review the missing bounds against the source and supply the engineering decision.</li><li>Check the revised model with GoalShift and inspect the configurations that leave a goal blocked.</li></ol></section>
-    <section id="research" class="wrap row"><div><span class="label">Sample deliverable</span><h2>Read the bottling-line gap report.</h2></div><div><p>Two critical gaps and a second check with the engineer’s numbers. The proof applies to the model, not to the physical production line.</p><a href="/sample-report.pdf">Open the two-page report (PDF) ↗</a></div></section>
+    <section id="research" class="wrap row"><div><span class="label">Sample deliverable</span><h2>Read the bottling-line gap report.</h2></div><div><p>Two critical gaps and a second check with the engineer’s numbers. The proof applies to the model, not to the physical production line.</p><a class="button secondary" href="/sample-report.pdf">Open the two-page report (PDF) ↗</a></div></section>
   </main>
   <footer><div class="wrap"><span>ReqShift · Requirements engineering</span><a href="/industrial/credits.html">Photography credits</a><a href="#top">Back to top ↑</a></div></footer>
 </body>

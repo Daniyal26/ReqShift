@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="620" viewBox="0 0 760 620" fill="none">
+  <title>A specification moves through a model workshop</title>
+  <desc>A stack of documents enters a colourful assembly press. A gripper sets a model block on a conveyor. A display shows four blocked and twelve working configurations.</desc>
+  <defs>
+    <linearGradient id="frame" x2=".95" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#5745db"/><stop offset=".48" stop-color="#434db6"/><stop offset="1" stop-color="#201e67"/></linearGradient>
+    <linearGradient id="turq" x1="0" x2="1" y1="0" y2=".35"><stop stop-color="#9bf5e8"/><stop offset=".34" stop-color="#36c8c0"/><stop offset=".8" stop-color="#2795b3"/><stop offset="1" stop-color="#4247b0"/></linearGradient>
+    <linearGradient id="coral" x2="1" y2=".7"><stop stop-color="#fff5a8"/><stop offset=".3" stop-color="#ffae70"/><stop offset=".72" stop-color="#fa729e"/><stop offset="1" stop-color="#ba55c4"/></linearGradient>
+    <linearGradient id="top" x1="0" x2="1" y1="0" y2=".4"><stop stop-color="#efc7fd"/><stop offset=".44" stop-color="#adabfd"/><stop offset="1" stop-color="#7478e8"/></linearGradient>
+    <linearGradient id="roller"><stop stop-color="#6472bc"/><stop offset=".32" stop-color="#ace6fb"/><stop offset=".56" stop-color="#effaff"/><stop offset="1" stop-color="#6975ce"/></linearGradient>
+    <linearGradient id="indigo"><stop stop-color="#33356c"/><stop offset=".5" stop-color="#51539b"/><stop offset="1" stop-color="#20265c"/></linearGradient>
+    <radialGradient id="case" cx=".2" cy=".1" r="1.1"><stop stop-color="#f8a6e2"/><stop offset=".46" stop-color="#ac88f6"/><stop offset=".82" stop-color="#746fe4"/><stop offset="1" stop-color="#5a5bbd"/></radialGradient>
+    <radialGradient id="tangerine" cx=".23" cy=".14" r=".98"><stop stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc169"/><stop offset=".85" stop-color="#fc8a86"/><stop offset="1" stop-color="#e86b9c"/></radialGradient>
+    <radialGradient id="display" cx=".06" cy=".08" r="1.22"><stop stop-color="#404b83"/><stop offset=".75" stop-color="#182642"/><stop offset="1" stop-color="#131a37"/></radialGradient>
+    <radialGradient id="shadow"><stop stop-color="#403074" stop-opacity=".42"/><stop offset=".6" stop-color="#7054a0" stop-opacity=".18"/><stop offset="1" stop-color="#957378" stop-opacity="0"/></radialGradient>
+    <pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><image width="100" height="100" opacity=".17" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h100v100H0z'/%3E%3C/svg%3E"/></pattern>
+    <g id="rib"><path d="m0 0 51-33 9 2-51 33z" fill="url(#roller)"/></g>
+    <g id="wheel"><circle r="13" fill="#222751"/><circle r="9" fill="#9ea5e8"/><circle r="3" fill="#494f91"/></g>
+    <g id="page"><path d="m0 0 75 13 32-19-74-13z" fill="#fffdf3"/><path d="m0 0 75 13v5L0 5z" fill="#bbbad9"/><path d="m75 13 32-19v5L75 18z" fill="#ebe4e9"/></g>
+    <g id="cell"><rect width="15" height="14" rx="3" fill="#65e5cf"/><path d="m4 7 2 2 5-5" stroke="#1b686d" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g id="gap"><rect width="15" height="14" rx="3" fill="#f3a5bb"/><path d="m5 5 5 5m0-5-5 5" stroke="#743866" stroke-width="1.4" stroke-linecap="round"/></g>
+    <style>@media(prefers-reduced-motion:no-preference){.head{animation:settle 1.8s ease-out both}@keyframes settle{0%,20%{transform:translateY(-13px)}65%{transform:translateY(3px)}100%{transform:translateY(0)}}}</style>
+  </defs>
+  <ellipse cx="422" cy="559" rx="325" ry="48" fill="url(#shadow)"/>
+  <!-- Plinth, with a second support visible behind the conveyor. -->
+  <path d="m113 491 469 42 75-47-454-42z" fill="url(#top)"/>
+  <path d="m113 491 469 42v25l-469-43z" fill="url(#frame)"/>
+  <path d="m582 533 75-47v26l-75 46z" fill="#7070be"/>
+  <path d="m182 403 46 3v82l-46-4z" fill="url(#turq)"/><path d="m228 406 21-13v82l-21 13z" fill="#447ca6"/>
+  <path d="m491 429 45 4v84l-45-4z" fill="url(#turq)"/><path d="m536 433 20-13v84l-20 13z" fill="#377a94"/>
+  <!-- Rear upright and pipe manifold. -->
+  <path d="m445 157 38-23 42 4v237l-39 24-41-4z" fill="url(#indigo)"/>
+  <path d="m445 157 41 4v238l-41-4z" fill="url(#turq)"/>
+  <path d="m486 161 39-23v237l-39 24z" fill="#437da9"/>
+  <path d="M470 175v199" stroke="#bcefe4" stroke-width="3" opacity=".7"/>
+  <path d="M502 153v125q0 17 15 18l15 1q14 1 14 15v20" stroke="#384884" stroke-width="11" stroke-linecap="round"/>
+  <!-- A front-on row of rollers gives the press a physical scale. -->
+  <path d="m104 376 433 41 63-40-432-40z" fill="#61669e"/>
+  <g transform="translate(122 370) rotate(5.5)"><use href="#rib"/><use href="#rib" x="21"/><use href="#rib" x="42"/><use href="#rib" x="63"/><use href="#rib" x="84"/><use href="#rib" x="105"/><use href="#rib" x="126"/><use href="#rib" x="147"/><use href="#rib" x="168"/><use href="#rib" x="189"/><use href="#rib" x="210"/><use href="#rib" x="231"/><use href="#rib" x="252"/><use href="#rib" x="273"/><use href="#rib" x="294"/><use href="#rib" x="315"/><use href="#rib" x="336"/><use href="#rib" x="357"/><use href="#rib" x="378"/><use href="#rib" x="399"/></g>
+  <path d="m111 372 421 40q20 2 21 21 1 22-21 21l-421-40q-18-2-18-22t18-20z" fill="url(#case)"/>
+  <path d="m551 424 60-38q5 18-9 29l-55 35q10-11 4-26z" fill="#464694"/>
+  <path d="m113 394 416 39" stroke="#6060ae" stroke-width="21" stroke-linecap="round"/>
+  <use href="#wheel" x="113" y="394"/><use href="#wheel" x="529" y="433"/>
+  <path d="m154 398 333 31" stroke="#a9a7e8" stroke-width="2" stroke-dasharray="14 8"/>
+  <!-- Document stack at the intake. -->
+  <g transform="translate(124 353)"><use href="#page"/><use href="#page" x="-4" y="-6"/><use href="#page" x="-1" y="-13"/><use href="#page" x="-3" y="-19"/>
+    <path d="m32-30 39 7m-46-3 32 6" stroke="#8784b1" stroke-width="2.6" stroke-linecap="round"/></g>
+  <!-- Front pillar and the broad, enamelled top beam. -->
+  <path d="m215 109 40-25 46 5v270l-40 24-46-5z" fill="url(#indigo)"/>
+  <path d="m215 109 46 5v269l-46-5z" fill="url(#case)"/><path d="m261 114 40-25v270l-40 24z" fill="url(#frame)"/>
+  <path d="m224 145 22 2v173l-22-2z" fill="#665bae"/><path d="M231 156v150" stroke="#c3aaff" stroke-width="3"/>
+  <g fill="#e1cef6"><circle cx="228" cy="347" r="3"/><circle cx="248" cy="349" r="3"/></g>
+  <path d="m200 100 48-30 259 25-43 31z" fill="url(#top)"/>
+  <path d="m464 126 43-31v72l-43 29z" fill="url(#frame)"/>
+  <path d="m200 100 264 26v70l-264-25z" fill="url(#case)"/>
+  <path d="m200 100 264 26v70l-264-25z" fill="url(#grain)"/>
+  <path d="m218 118 26 2.5m-26 6 16 1.6" stroke="#f2d9f9" stroke-width="3.5" stroke-linecap="round"/>
+  <g transform="translate(367 143) skewY(5)"><rect width="73" height="23" rx="5" fill="#363663"/><circle cx="12" cy="11.5" r="3" fill="#92f3e3"/><path d="M22 9h36m-36 5h24" stroke="#bdc0df" stroke-width="2"/></g>
+  <!-- Pick head and workpiece. -->
+  <path d="m324 183 44 4v53l-44-4z" fill="url(#roller)"/>
+  <g class="head"><path d="m309 221 61 6 19-12-60-6z" fill="#ffdb9c"/><path d="m370 227 19-12v42l-19 11z" fill="#c35a9c"/><path d="m309 221 61 6v41l-61-6z" fill="url(#coral)"/>
+    <path d="m316 266-10 14 8 15m45-27 8 17-11 11" stroke="#373d66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m321 240 26 2" stroke="#fff1bc" stroke-width="4" stroke-linecap="round"/></g>
+  <path d="m305 330 44-27 45 5-44 27z" fill="#ffe4a8"/><path d="m305 330 45 5v42l-45-4z" fill="url(#tangerine)"/><path d="m350 335 44-27v41l-44 28z" fill="url(#coral)"/>
+  <g transform="translate(393 358)"><path d="m0 0 32-20 38 4-32 20z" fill="#a5fee8"/><path d="m0 0 38 4v28L0 28z" fill="url(#turq)"/><path d="m38 4 32-20v28L38 32z" fill="#569cc4"/></g>
+  <!-- The results terminal: 4 blocked + 12 working configurations. -->
+  <path d="m588 402 32 3v92l-32-3z" fill="url(#indigo)"/>
+  <path d="m560 492 53-32 57 6-53 32z" fill="url(#top)"/><path d="m560 492 57 6v12l-57-6z" fill="#6771b4"/><path d="m617 498 53-32v12l-53 32z" fill="#414b8b"/>
+  <g transform="matrix(1 .095 0 1 520 230)">
+    <path d="m4 1 22-15h126q12 0 12 13v164l-20 16z" fill="url(#turq)"/>
+    <rect width="148" height="185" rx="14" fill="url(#turq)"/><rect x="8" y="9" width="131" height="146" rx="9" fill="url(#display)"/>
+    <g transform="translate(22 29)"><circle cx="3" cy="3" r="3" fill="#65e5cf"/><g fill="#edf8fd" font-family="Arial,sans-serif"><text x="12" y="7" font-size="10" font-weight="bold">Model check</text><text x="0" y="31" font-size="8" letter-spacing="1.1">BL-2 / RESULTS</text></g>
+      <g transform="translate(0 41)"><use href="#gap"/><use href="#cell" x="24"/><use href="#cell" x="48"/><use href="#cell" x="72"/>
+        <use href="#gap" y="17"/><use href="#cell" x="24" y="17"/><use href="#cell" x="48" y="17"/><use href="#cell" x="72" y="17"/>
+        <use href="#gap" y="34"/><use href="#cell" x="24" y="34"/><use href="#cell" x="48" y="34"/><use href="#cell" x="72" y="34"/>
+        <use href="#gap" y="51"/><use href="#cell" x="24" y="51"/><use href="#cell" x="48" y="51"/><use href="#cell" x="72" y="51"/></g></g>
+    <circle cx="118" cy="170" r="7" fill="#333c78"/><circle cx="117" cy="168" r="4" fill="#ffd385"/><path d="M15 169h28m7 0h9" stroke="#3b8c9f" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Reel, wound media and registration marks. -->
+  <g transform="translate(141 255) rotate(-12)">
+    <path d="m-20-20 15-9c21-8 43 2 45 23s-7 32-25 42l-9-3z" fill="url(#coral)"/>
+    <ellipse rx="29" ry="32" fill="url(#tangerine)"/><ellipse rx="16" ry="18" stroke="#d98091" stroke-width="5"/><ellipse rx="5" ry="6" fill="#494370"/>
+    <path d="M-25 15q-16 28 1 44l-9 5q-20-22 0-48z" fill="#ffb28d"/></g>
+  <g fill="#585e97" opacity=".65"><circle cx="151" cy="503" r="2"/><circle cx="166" cy="504" r="2"/><circle cx="181" cy="506" r="2"/></g>
+</svg>

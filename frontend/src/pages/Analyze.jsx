@@ -184,9 +184,9 @@ const ERROR_COPY = {
 export default function AnalyzePage({ section }) {
   const [backends, setBackends] = useState(null)
   const [examples, setExamples] = useState([])
-  const [mode, setMode] = useState('file')
+  const [mode, setMode] = useState(section?.draft ? 'paste' : 'file')
   const [exampleName, setExampleName] = useState('')
-  const [text, setText] = useState('')
+  const [text, setText] = useState(() => section?.draft || '')
   const [doc, setDoc] = useState(null)            // {name, pages, words, notes, page_texts, source}
   const [gapsOnly, setGapsOnly] = useState(true)
   const [screen, setScreen] = useState(true)
@@ -206,6 +206,9 @@ export default function AnalyzePage({ section }) {
   const [startedAt, setStartedAt] = useState(null)
   const [seconds, setSeconds] = useState(0)
   const fileInput = useRef(null)
+  // An explicit new input must not be replaced by an older, asynchronously
+  // restored job. Draft text stays in component state, never in the URL.
+  const resumeOnMount = useRef(!(section?.example || section?.draft || section?.input))
 
   const view = job ? 'result' : 'input'
   const backend = useBackend()
@@ -226,7 +229,7 @@ export default function AnalyzePage({ section }) {
     getExamples()
       .then((data) => { if (alive) setExamples(data.examples || []) })
       .catch(() => {})
-    const last = recall()
+    const last = resumeOnMount.current ? recall() : null
     if (last?.id) {
       getJob(last.id)
         .then((data) => {

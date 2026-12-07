@@ -201,6 +201,46 @@ details li{margin:8px 0}
      result-view rules above are written against, so the whole product moves to
      the new palette without those rules being rewritten one by one. -->
 <link rel="stylesheet" href="/reqshift.css">
+<style>
+/* Screen chrome only. Proof colors, figure mode, print and exported diagrams
+   continue to use the suite stylesheet. */
+@media screen {
+  :root{
+    --action:#00cbdc;--action-hover:#56dfeb;--action-ink:#131619;
+    --intake-frame:radial-gradient(ellipse at 2% 0%,#ffb996,transparent 58%),radial-gradient(ellipse at 100% 0%,#8cddcd,transparent 65%),linear-gradient(135deg,#ffc886,#dbe57b 54%,#b4d7ed);
+    --r-md:14px;--r-lg:20px;
+  }
+  :root:not([data-theme="dark"]){
+    --bg:#f7f6f4;--bg-2:#efeeea;--surface-2:#f7f6f4;--surface-3:#efeeea;
+    --ink:#131619;--ink-2:#4f5451;--ink-3:#626762;--line:#deded8;--line-2:#bcbfba;
+    --focus:#006772;
+  }
+  :root[data-theme="dark"]{
+    --intake-frame:linear-gradient(120deg,#5b4b42,#294f50 42%,#464057);
+  }
+  .rx-nav{background:var(--bg)}
+  .rx-hero{margin:0;padding:clamp(38px,5vw,71px) 0 0}
+  .rx-hero h1{max-width:22ch;font-size:clamp(2.15rem,4.35vw,4.1rem);font-weight:640;letter-spacing:-.057em;line-height:1.04}
+  .rx-hero .rx-label{font:550 .84rem/1.5 var(--font-sans);text-transform:none;letter-spacing:0}
+  .rx-hero .rx-label::before{display:block;width:8px;height:8px;border-radius:50%;background:var(--action);opacity:1}
+  .rx-intake{border:clamp(7px,1vw,14px) solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,var(--intake-frame);border-radius:24px;box-shadow:none}
+  .rx-intake-head,.rx-intake-foot{background:var(--surface)}
+  .rx-intake-foot{padding-block:16px}
+  .rx-intake textarea:focus-visible,.rx-drop:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
+  .rx-seg,.rx-seg button,.rx-iconbtn,.rx-figbtn,.rx-btn,.go,.ghost{border-radius:var(--r-pill)}
+  .rx-seg button[aria-selected="true"]{font-weight:650}
+  .rx-btn.primary:not(:disabled),.go:not(:disabled){background:var(--action);color:var(--action-ink);box-shadow:none}
+  .rx-btn.primary:hover:not(:disabled),.go:hover:not(:disabled){background:var(--action-hover)}
+  .rx-btn.secondary{border-color:var(--ink-3);box-shadow:none}
+  .rx-trust>div,.rx-preview-bar{background:var(--surface)}
+  .rx-section>header h2{font-size:clamp(24px,3vw,38px);letter-spacing:-.045em}
+  .rx-preview{box-shadow:none}
+}
+@media screen and (max-width:420px) {
+  .rx-seg{max-width:100%;flex-wrap:wrap;border-radius:13px}
+  .rx-seg button{justify-content:center;flex:1;padding-inline:8px}
+}
+</style>
 </head>
 <body>
 

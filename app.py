@@ -32,6 +32,7 @@ PUBLIC_FILES = {
     "/sample-report.pdf": "application/pdf",
     "/sample-report-cover.webp": "image/webp",
     "/industrial/credits.html": "text/html; charset=utf-8",
+    "/industrial/model-studio.svg": "image/svg+xml",
     **{f"/industrial/{subject}{size}.webp": "image/webp"
        for subject in ("hero", "problem", "welding", "bottling", "integration")
        for size in ("", "-small")},

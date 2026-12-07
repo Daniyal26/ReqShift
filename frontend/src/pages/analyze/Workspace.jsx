@@ -57,11 +57,23 @@ function countStatus(a) {
 function ExportMenu({ onDownload, busy, annotated }) {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  const trigger = useRef(null)
   useEffect(() => {
     if (!open) return undefined
     const close = (e) => { if (!ref.current?.contains(e.target)) setOpen(false) }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
+    const escape = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      trigger.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('keydown', escape)
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('focusin', close)
+    return () => {
+      document.removeEventListener('keydown', escape)
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('focusin', close)
+    }
   }, [open])
   const pick = (f) => { setOpen(false); onDownload(f) }
   return (
@@ -70,9 +82,11 @@ function ExportMenu({ onDownload, busy, annotated }) {
         {busy ? <span className="spin light" /> : null} Export gap report
       </button>
       <button
+        ref={trigger}
         type="button"
         className="wsx-export-more"
         aria-label="Other formats"
+        aria-haspopup="menu"
         aria-expanded={open}
         disabled={!!busy}
         onClick={() => setOpen((o) => !o)}
