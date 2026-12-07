@@ -65,9 +65,11 @@ const groups = {
   Product: [
     { to: 'home', extra: 'signal', label: 'Product overview', detail: 'What ReqShift checks', icon: 'product' },
     { to: 'how', label: 'How it works', detail: 'From source clause to model', icon: 'workflow' },
+    { to: 'tenders', label: 'For tender teams', detail: 'Clarification letters before the deadline', icon: 'document' },
   ],
   Resources: [
     { to: 'home', extra: 'workflow', label: 'Interactive walkthrough', detail: 'Explore a bottling-line review', icon: 'workflow' },
+    { to: 'sample', label: 'Interactive sample analysis', detail: 'Click through a real result', icon: 'workspace' },
     { href: SAMPLE_REPORT, label: 'Sample report', detail: 'Read the original two-page PDF', icon: 'document' },
   ],
 }
