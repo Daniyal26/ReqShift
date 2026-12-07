@@ -7,6 +7,7 @@ export const CONTACT_EMAIL = ''
 
 // Built with `npm run build` from the bottling line example. Served from public/.
 export const SAMPLE_REPORT = '/sample-report.pdf'
+export const DEMO_BOOKING_URL = 'https://cal.com/hammad-hassan-py6mdj/reqshift-demo'
 
 // Legal details for the Impressum and the privacy policy (German law: § 5 DDG).
 // Fill in every field before the site is shared with customers. While `name` is

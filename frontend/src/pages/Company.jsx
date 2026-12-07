@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { NavLink, PageHero } from '../components.jsx'
 import { CONTACT_EMAIL, IMPRESSUM } from '../site.js'
 
@@ -106,53 +105,6 @@ export function TendersPage() {
   )
 }
 
-export function SecurityPage() {
-  return (
-    <>
-      <PageHero eyebrow="Security" title="What happens to your document." wrapClassName="wrap prose">
-        <p>Plain answers to what an IT department asks. Every statement describes what the software does today.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap prose">
-          <h2>Where your document goes</h2>
-          <ol>
-            <li>Your browser sends the PDF to the ReqShift server over an encrypted connection.</li>
-            <li>The server sends the document&apos;s text to Anthropic&apos;s API (the Claude model) to draft the list of parts and how they depend on each other. Anthropic does not use data sent through its commercial API to train its models.</li>
-            <li>Everything after that runs on the ReqShift server: the gap report, the solver, the letter and every download. No other service sees the document.</li>
-          </ol>
-
-          <h2>How long it is kept</h2>
-          <p>
-            On the hosted pilot, the uploaded PDF and the analysis are deleted automatically after 30 days. You can
-            delete an analysis at any time with <b>Delete this analysis</b>, which removes the analysis, the uploaded
-            PDF and everything built from them. Your edits to the questions and fixes are stored only in your own
-            browser.
-          </p>
-
-          <h2>Who can see it</h2>
-          <p>
-            Each pilot customer has an access code. An analysis belongs to the code that started it; any other code
-            gets &quot;not found&quot;. The ReqShift team can see which analyses exist and what they cost to run, and
-            does not open your documents unless you ask for support.
-          </p>
-
-          <h2>If you cannot upload at all</h2>
-          <p>
-            ReqShift can run entirely inside your own network, where only the call to the AI model leaves it.
-            Ask us about an on-premise pilot.
-          </p>
-
-          <h2>What we do not claim</h2>
-          <p>
-            No ISO 27001 or SOC 2 certification, and no claims beyond the points above. If your procurement needs a
-            questionnaire answered, we will answer it in writing.
-          </p>
-        </div>
-      </section>
-    </>
-  )
-}
-
 function contactLine() {
   return IMPRESSUM.email || CONTACT_EMAIL
 }
@@ -250,72 +202,3 @@ export function PrivacyPage() {
   )
 }
 
-export function PricingPage() {
-  const [form, setForm] = useState({ name: '', company: '', role: '', docs: '', message: '' })
-  const [sent, setSent] = useState(false)
-  const to = contactLine()
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
-  const ready = form.name.trim() && form.company.trim()
-
-  const send = (e) => {
-    e.preventDefault()
-    if (!ready || !to) return
-    const body = [
-      `Name: ${form.name}`, `Company: ${form.company}`, `Role: ${form.role}`,
-      `Documents we would analyse: ${form.docs}`, '', form.message,
-    ].join('\n')
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(`ReqShift pilot: ${form.company}`)}&body=${encodeURIComponent(body)}`
-    setSent(true)
-  }
-
-  return (
-    <>
-      <PageHero eyebrow="Pilot" title="Start with one of your own specifications.">
-        <p>
-          A pilot on real documents: you send a specification or tender, you get the gap report and the
-          clarification letter, and we go through them with you.
-        </p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap pilot-grid">
-          <article className="nx-offer">
-            <h3>Pilot</h3>
-            <p>For engineering and bid teams who want to see ReqShift on their own documents first.</p>
-            <ul className="check">
-              <li>Your own access code on the hosted service</li>
-              <li>Gap report with the sentence and page for every gap</li>
-              <li>Clarification letter in Word, ready to send</li>
-              <li>Proposed fixes, checked by the solver</li>
-              <li>Your PDF back with every gap highlighted</li>
-              <li>A call to go through the results</li>
-            </ul>
-            <p className="muted">Pricing is agreed per pilot. On-premise installation on request.</p>
-            <NavLink to="sample" className="btn btn-secondary">See a sample analysis first</NavLink>
-          </article>
-
-          <form className="card-flat pilot-form" onSubmit={send}>
-            <h3>Request a pilot</h3>
-            {!to ? (
-              <p className="muted">The contact address is being set up. Please check back shortly.</p>
-            ) : sent ? (
-              <div className="pilot-sent">
-                <b>Your email program should now be open with the request.</b> Send it from there and we will get back to
-                you. If nothing opened, write to <a href={`mailto:${to}`}>{to}</a>.
-              </div>
-            ) : (
-              <>
-                <label>Name<input className="input" value={form.name} onChange={set('name')} required autoComplete="name" /></label>
-                <label>Company<input className="input" value={form.company} onChange={set('company')} required autoComplete="organization" /></label>
-                <label>Your role<input className="input" value={form.role} onChange={set('role')} placeholder="e.g. bid manager, systems engineer" /></label>
-                <label>What documents would you analyse?<input className="input" value={form.docs} onChange={set('docs')} placeholder="e.g. tenders for substation automation" /></label>
-                <label>Anything else<textarea className="input" rows={4} value={form.message} onChange={set('message')} /></label>
-                <button className="btn btn-primary" type="submit" disabled={!ready}>Write the request</button>
-                <p className="muted small">This opens your own email program with the request filled in. Nothing is sent until you send it.</p>
-              </>
-            )}
-          </form>
-        </div>
-      </section>
-    </>
-  )
-}

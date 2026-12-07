@@ -1,373 +1,230 @@
-import { useState } from 'react'
-import { NavLink, PageHero } from '../components.jsx'
-import { LiveExampleStrip } from './Analyze.jsx'
+import { ArrowIcon, NavLink } from '../components.jsx'
+import { CONTACT_EMAIL, DEMO_BOOKING_URL, SAMPLE_REPORT } from '../site.js'
 
-function HeroDemo() {
+export { default as HomePage } from './Home.jsx'
+
+function Label({ children }) {
+  return <p className="rs-label">{children}</p>
+}
+
+function SampleLink({ children = 'Read the sample report', primary = false }) {
   return (
-    <figure className="hd" aria-label="Animated ReqShift workspace: a specification line becomes a gap, then a checked setup">
-      <div className="hd-stage">
-        <span className="hd-orb orb-a" aria-hidden="true" />
-        <span className="hd-orb orb-b" aria-hidden="true" />
-        <span className="hd-chip chip-a" aria-hidden="true">Quote stays on the line</span>
-        <span className="hd-chip chip-b" aria-hidden="true">You set 35%</span>
-        <div className="hd-window hd-run">
-        <header className="hd-bar">
-          <span className="hd-name">Batch mixer spec</span>
-          <span className="hd-meta">p. 2 of 12</span>
-        </header>
-        <div className="hd-body">
-          <div className="hd-source">
-            <span className="hd-kicker">Source</span>
-            <p>The vessel is rated for <mark>normal operation</mark>.</p>
-            <p className="hd-quiet">Heating is available to maintain batch temperature.</p>
-            <span className="hd-scan" />
-          </div>
-          <div className="hd-findings">
-            <article className="hd-gap">
-              <header>
-                <span className="hd-sev">High</span>
-                <span className="hd-page">Page 2</span>
-              </header>
-              <strong>Max pressure is never stated</strong>
-              <q>rated for normal operation</q>
-            </article>
-            <article className="hd-field">
-              <span>Heater min level</span>
-              <b><i>35%</i></b>
-            </article>
-            <article className="hd-proof">
-              <span className="hd-ok">Level 40% · works</span>
-              <span className="hd-block">Level 20% · blocked</span>
-            </article>
-          </div>
+    <a className={primary ? 'rs-button rs-button-primary' : 'rs-text-link'} href={SAMPLE_REPORT} target="_blank" rel="noopener">
+      {children} <span className="rs-format">PDF</span>
+    </a>
+  )
+}
+
+function PageIntro({ label, folio, title, tail, children, actions, aside }) {
+  return (
+    <section className={`rs-intro${aside ? ' rs-intro-split' : ''}`}>
+      <div className="rs-container rs-frame">
+        <div className="rs-intro-index">
+          <Label>{label}</Label>
+          <span className="rs-folio">{folio}</span>
         </div>
-        <div className="hd-progress" aria-hidden="true"><i /></div>
+        <div className="rs-intro-inner">
+          <h1>{title} <span>{tail}</span></h1>
+          <div className="rs-intro-summary">
+            <p className="rs-intro-copy">{children}</p>
+            {actions && <div className="rs-inline-actions">{actions}</div>}
+          </div>
+          {aside && <div className="rs-intro-aside">{aside}</div>}
         </div>
       </div>
-      <figcaption>A missing limit, the value you supply, then every setup the solver checks.</figcaption>
+    </section>
+  )
+}
+
+function Ledger({ label, title, children, rows }) {
+  return (
+    <section className="rs-section">
+      <div className="rs-container rs-frame rs-ledger">
+        <div className="rs-ledger-heading">
+          <Label>{label}</Label>
+          <h2>{title}</h2>
+          {children}
+        </div>
+        <ol className="rs-rows">
+          {rows.map(([heading, copy], i) => (
+            <li key={heading}>
+              <span className="rs-row-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{heading}</h3><p>{copy}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+function Related({ label, children }) {
+  return (
+    <div className="rs-related">
+      <div className="rs-container rs-frame rs-related-inner"><span className="rs-label">{label}</span>{children}</div>
+    </div>
+  )
+}
+
+function SourceNote() {
+  return (
+    <figure className="rs-source-note">
+      <figcaption><span>Source excerpt</span><span>SRS-7720 / Rev A</span></figcaption>
+      <blockquote>“<mark>Multiple</mark> capping units may be fitted depending on throughput requirements.”</blockquote>
+      <div className="rs-annotation">
+        <span className="rs-label">Review question</span>
+        <p>Can the line run with no capping unit? What is the maximum fitted at once?</p>
+      </div>
     </figure>
   )
 }
 
-function ReadReel() {
+export function HowPage() {
   return (
-    <div className="nx-reel read" aria-hidden="true">
-      <div className="sheet s1"><i /><i /><i className="short" /></div>
-      <div className="sheet s2"><i /><i className="hot" /><i /></div>
-      <div className="sheet s3"><b>p.4</b><i /><i className="short" /></div>
+    <div className="rs-public">
+      <PageIntro label="How it works" folio="Method / 01" title="From a clause to" tail="a checkable model." aside={<SourceNote />}
+        actions={<SampleLink primary />}>
+        A specification can say what a component does without saying how many must be present. Follow that distinction through the bottling line example.
+      </PageIntro>
+      <Ledger label="Review sequence" title="What happens to the clause" rows={[
+        ['Read the source', 'Start with a text-based PDF, a text file or pasted requirements. For PDFs, ReqShift keeps page text so a matched quotation can point back to its page.'],
+        ['Expose the missing quantity', 'The AI drafts components, goals and dependencies. The audit checks the draft against the text. “Multiple” is evidence that capping units exist, not a stated operating range.'],
+        ['Supply the engineering decision', 'The gap report names the missing bounds and the component that depends on them. In the sample, the reader supplies one to two capping units and one to two pallet shuttles.'],
+        ['Check the revised model', 'The solver reruns on the edited model without another AI call. In the sample, a controller can still be blocked when no filling head is present. The result is about that model and those bounds.'],
+      ]} />
+      <Related label="Try the workflow"><NavLink to="analyze" className="rs-text-link">Analyse a specification <ArrowIcon /></NavLink></Related>
     </div>
   )
 }
 
-function PinStage() {
+export function SecurityPage() {
   return (
-    <div className="nx-pinboard" aria-hidden="true">
-      <p>The vessel is rated for <mark>normal operation</mark>. Heating is available. The impeller runs during mixing.</p>
-      <span className="pin p1">No pressure</span>
-      <span className="pin p2">No level</span>
-      <span className="pin p3">No speed</span>
-    </div>
-  )
-}
-
-function DecideStage() {
-  return (
-    <div className="nx-decide" aria-hidden="true">
-      <div className="src">“Heating is available to maintain batch temperature.”</div>
-      <div className="edit">
-        <span>Heater min level</span>
-        <strong><em>35%</em></strong>
-      </div>
-      <div className="stamp">Accepted by you</div>
-    </div>
-  )
-}
-
-function IntakeConveyor() {
-  return (
-    <div className="nx-conveyor" aria-hidden="true">
-      <span>mixer spec.pdf</span>
-      <span>page 2 linked</span>
-      <span>page 6 linked</span>
-      <b>readable</b>
-    </div>
-  )
-}
-
-function Magnifier() {
-  return (
-    <div className="nx-mag" aria-hidden="true">
-      <p>rated for normal operation</p>
-      <i />
-      <strong>no unit found</strong>
-    </div>
-  )
-}
-
-function ReviewToggles() {
-  const rows = ['Max pressure', 'Heater level', 'Ambient range']
-  return (
-    <ul className="nx-toggles" aria-hidden="true">
-      {rows.map((row) => <li key={row}><span>{row}</span><em>keep</em><em className="no">drop</em></li>)}
-    </ul>
-  )
-}
-
-function StampTimeline() {
-  return (
-    <ol className="nx-timeline" aria-hidden="true">
-      <li>40% · 6 bar · works</li>
-      <li>20% · 6 bar · blocked</li>
-      <li>55% · 4 bar · works</li>
-    </ol>
-  )
-}
-
-function ProofGrid() {
-  return (
-    <div className="nx-grid" aria-hidden="true">
-      {['ok', 'bad', 'ok', 'bad', 'ok', 'ok', 'bad', 'ok'].map((k, i) => (
-        <span key={i} className={`cell ${k} c${i + 1}`}>{k === 'ok' ? 'works' : 'blocked'}</span>
-      ))}
-    </div>
-  )
-}
-
-export function HomePage() {
-  return (
-    <>
-      <section className="nx-hero">
-        <div className="wrap-wide nx-hero-grid">
-          <div className="reveal in">
-            <p className="eyebrow">Requirements, read as a system</p>
-            <h1>The sentence that never names the number.</h1>
-            <p className="lede">Upload the tender. ReqShift finds every count the design needs that the document never states, writes each one up as a question to the customer with its section and page, and proposes the sentence that closes it.</p>
-            <div className="hero-actions">
-              <NavLink to="sample" className="btn btn-primary btn-lg">See a sample analysis <span className="arr">→</span></NavLink>
-              <NavLink to="tenders" className="btn btn-secondary btn-lg">For tender teams</NavLink>
-            </div>
-          </div>
-          <HeroDemo />
-        </div>
-      </section>
-
-      <div className="nx-ticker" aria-hidden="true">
-        <div>
-          {Array.from({ length: 2 }).flatMap((_, copy) => (
-            ['Missing max pressure', 'Unstated heater level', 'Impeller speed absent', 'Quote on every gap', 'You approve the model', 'Solver checks every setup'].map((item) => (
-              <span key={`${copy}-${item}`}>{item}</span>
-            ))
-          ))}
-        </div>
-      </div>
-
-      <section className="nx-band" id="signal">
-        <div className="wrap-wide">
-          <div className="nx-kicker reveal">
-            <p className="eyebrow">Four different motions</p>
-            <h2>Each one shows a different job.</h2>
-          </div>
-          <div className="nx-mosaic">
-            <article className="tile lime reveal">
-              <ReadReel />
-              <div>
-                <small>01 · Read</small>
-                <h3>Pages become a trace.</h3>
-                <p>PDF or pasted text is pulled apart so every later quote can point back at a page.</p>
-              </div>
-            </article>
-            <article className="tile coral reveal">
-              <PinStage />
-              <div>
-                <small>02 · Flag</small>
-                <h3>Vague lines get pins.</h3>
-                <p>“Normal operation” is not a limit. The pin stays attached to the sentence that failed to say one.</p>
-              </div>
-            </article>
-            <article className="tile ink reveal">
-              <DecideStage />
-              <div>
-                <small>03 · Decide</small>
-                <h3>You type the missing value.</h3>
-                <p>AI drafts. You accept, edit, or reject. The rerun uses your model, not a fresh guess.</p>
-              </div>
-            </article>
-            <article className="tile ice reveal">
-              <ProofGrid />
-              <div>
-                <small>04 · Prove</small>
-                <h3>Setups stamp themselves.</h3>
-                <p>GoalShift SAT walks the combinations. Works and blocked are arithmetic, not prose.</p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section className="nx-roles">
-        <div className="wrap-wide nx-role-grid">
-          <div className="reveal">
-            <p className="eyebrow">Who is allowed to claim what</p>
-            <h2>Four hands. None of them pretend to be the others.</h2>
-          </div>
-          <ol>
-            <li className="reveal"><b>Extract</b><span>The model draft. Labelled as AI.</span></li>
-            <li className="reveal"><b>Audit</b><span>The draft is compared with the source text.</span></li>
-            <li className="reveal"><b>You</b><span>Accept, edit, reject. Then rerun.</span></li>
-            <li className="reveal"><b>Solve</b><span>Only the approved model is checked.</span></li>
+    <div className="rs-public">
+      <PageIntro label="Security" folio="Data handling / 02" title="Where your" tail="specification goes.">
+        Your document passes through three places: your browser, the ReqShift server and, for the reading step, Anthropic&apos;s Claude model. Each handles a different part of the review.
+      </PageIntro>
+      <section className="rs-section">
+        <div className="rs-container rs-frame rs-path-section">
+          <div className="rs-section-heading"><Label>Document handling</Label><h2>The processing path</h2></div>
+          <ol className="rs-path">
+            <li><span className="rs-path-id">01 / Browser</span><h3>Submit a document</h3><p>The browser sends the PDF to the backend for text extraction, or sends the requirements text when you start a run.</p></li>
+            <li><span className="rs-path-id">02 / Extraction</span><h3>Draft and audit</h3><p>The server sends the document&apos;s text to Anthropic&apos;s API to draft the parts and how they depend on each other. Anthropic does not train its models on data sent through its commercial API.</p></li>
+            <li><span className="rs-path-id">03 / Solver</span><h3>Check the model</h3><p>The backend runs the solver against the model. Rechecking the quantities you supply does not send them to a language model.</p></li>
           </ol>
         </div>
       </section>
-
-      <section className="nx-examples">
-        <div className="wrap-wide">
-          <div className="nx-kicker reveal">
-            <p className="eyebrow">Files that already exist</p>
-            <h2>Open a real specification in the workspace.</h2>
-          </div>
-          <LiveExampleStrip />
-        </div>
-      </section>
-
-      <section className="nx-ledger">
-        <div className="wrap-wide nx-ledger-grid">
-          <div className="reveal">
-            <p className="eyebrow">Handling</p>
-            <h2>The document stays with the job.</h2>
-            <p>No account. Credentials never reach the browser. A report is written only when you save it.</p>
-            <NavLink to="security">Read the handling notes →</NavLink>
-          </div>
-          <dl className="reveal">
-            <div><dt>Document</dt><dd>Read by your local backend</dd></div>
-            <div><dt>Credentials</dt><dd>Stay on the server</dd></div>
-            <div><dt>Job</dt><dd>Held in memory</dd></div>
-            <div><dt>Report</dt><dd>Saved only on request</dd></div>
-          </dl>
-        </div>
-      </section>
-
-      <section className="nx-faq">
-        <div className="wrap-wide">
-          <h2 className="reveal">Short answers.</h2>
-          <div className="faq-list reveal">
-            <details open>
-              <summary>What is ReqShift?</summary>
-              <p>A tool that reads requirements, drafts a model, and reports what the document never states.</p>
-            </details>
-            <details>
-              <summary>Do I need an account?</summary>
-              <p>No. The live workspace runs on the local backend without sign-in.</p>
-            </details>
-            <details>
-              <summary>Does it prove the spec is safe?</summary>
-              <p>No. It checks the model you approve. Engineers still make the final calls.</p>
-            </details>
-            <details>
-              <summary>What gets saved?</summary>
-              <p>Only what you explicitly save. Otherwise the job stays in server memory.</p>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section className="nx-cta">
-        <div className="wrap reveal">
-          <h2>Bring a spec that is missing something.</h2>
-          <p>That is the only kind worth running.</p>
-          <NavLink to="analyze" className="btn btn-ink btn-lg">Open the workspace <span className="arr">→</span></NavLink>
-        </div>
-      </section>
-    </>
+      <Ledger label="Storage" title="What remains after a run" rows={[
+        ['How long', 'On the hosted pilot, the uploaded PDF and the analysis are deleted automatically after 30 days. Delete this analysis removes them at once, with everything built from them.'],
+        ['Who can see it', 'Each pilot customer has an access code. An analysis belongs to the code that started it; any other code gets “not found”. The ReqShift team does not open documents unless you ask for support.'],
+        ['In your browser', 'Your edits to questions and fixes, the last analysis you opened and your access code stay in your own browser storage.'],
+        ['On-premise', 'If you cannot upload at all, ReqShift can run inside your own network, where only the call to the AI model leaves it.'],
+      ]} />
+      <Related label="Data handling"><NavLink to="privacy" className="rs-text-link">Read the privacy notes <ArrowIcon /></NavLink></Related>
+    </div>
   )
 }
 
-function Scene({ index, paused, onToggle, kicker, title, copy, children }) {
+function PilotBrief() {
   return (
-    <article className={`nx-scene s${index}${paused ? ' paused' : ''}`}>
-      <div className="nx-scene-copy">
-        <p className="eyebrow">{kicker}</p>
-        <h2>{title}</h2>
-        <p>{copy}</p>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={onToggle}>
-          {paused ? 'Play motion' : 'Pause motion'}
-        </button>
-      </div>
-      <div className="nx-stage">{children}</div>
-    </article>
+    <aside className="rs-brief" aria-label="Sample pilot deliverable">
+      <div className="rs-brief-heading"><span className="rs-label">Example deliverable</span><span className="rs-doc-mark">PDF / 02 pp.</span></div>
+      <h2>Bottling line gap report</h2>
+      <p>Two missing equipment ranges, the clauses behind them, and a second check with the reader’s numbers.</p>
+      <dl>
+        <div><dt>Input</dt><dd>Control requirements</dd></div>
+        <div><dt>Review</dt><dd>Equipment operating bounds</dd></div>
+      </dl>
+      <SampleLink />
+    </aside>
   )
 }
 
-export function HowPage() {
-  const [paused, setPaused] = useState([false, false, false, false])
-  const toggle = (i) => setPaused((c) => c.map((v, n) => (n === i ? !v : v)))
-
+export function PricingPage() {
   return (
-    <>
-      <section className="nx-how-hero">
-        <div className="wrap">
-          <p className="eyebrow">How it works</p>
-          <h1>Four motions. Four different proofs of attention.</h1>
-          <p>Nothing here is a stock loop. Each stage demonstrates a real ReqShift move, with synthetic mixer-spec text.</p>
-        </div>
-      </section>
-      <Scene index={0} paused={paused[0]} onToggle={() => toggle(0)} kicker="Move 01" title="A file lands and becomes pages." copy="The reader checks type and size, then keeps page numbers glued to the text that came from them.">
-        <IntakeConveyor />
-      </Scene>
-      <Scene index={1} paused={paused[1]} onToggle={() => toggle(1)} kicker="Move 02" title="A lens stops on the empty phrase." copy="The audit does not invent a limit. The lens parks on the words that should have carried one.">
-        <Magnifier />
-      </Scene>
-      <Scene index={2} paused={paused[2]} onToggle={() => toggle(2)} kicker="Move 03" title="Keep or drop, one field at a time." copy="Review is a decision, not a rewrite of the whole document. Rejected drafts never reach the solver.">
-        <ReviewToggles />
-      </Scene>
-      <Scene index={3} paused={paused[3]} onToggle={() => toggle(3)} kicker="Move 04" title="Verdicts arrive in order." copy="Each line is one setup. The engine name stays on the run. Blocked means a rule you approved was violated.">
-        <StampTimeline />
-      </Scene>
-      <section className="nx-cta">
-        <div className="wrap">
-          <h2>Run the same moves on your file.</h2>
-          <div className="hero-actions" style={{ justifyContent: 'center' }}>
-            <NavLink to="analyze" className="btn btn-ink btn-lg">Open live analysis</NavLink>
-          </div>
-        </div>
-      </section>
-    </>
+    <div className="rs-public">
+      <PageIntro label="Pilot" folio="Project scope / 03" title="Plan a review around" tail="one document." aside={<PilotBrief />}
+        actions={<>
+          <a className="rs-button rs-button-primary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo <span aria-hidden="true">↗</span></a>
+          {CONTACT_EMAIL && <a className="rs-text-link" href={`mailto:${CONTACT_EMAIL}?subject=ReqShift%20pilot`}>Discuss a pilot <ArrowIcon /></a>}
+        </>}>
+        Choose a specification your team knows. Use the gap report to decide which quantities need a written requirement and who can supply them.
+      </PageIntro>
+      <Ledger label="Pilot scope" title="Bring the people behind the numbers" rows={[
+        ['Choose a bounded system', 'A machine cell, production line or charging site is a useful starting point. Use a document you have permission to process; an anonymised revision is enough.'],
+        ['Review the quoted evidence', 'Read the missing quantities alongside the original clauses. A process owner can distinguish an unstated requirement from a range deliberately left open.'],
+        ['Recheck the decisions', 'Supply agreed bounds and rerun the model. Review the resulting configurations before changing the specification or commissioning tests.'],
+      ]} />
+      <Related label="Before sharing a file"><NavLink to="security" className="rs-text-link">See how documents are handled <ArrowIcon /></NavLink></Related>
+    </div>
   )
 }
 
 export function AboutPage() {
   return (
-    <>
-      <PageHero eyebrow="About" title="ReqShift" wrapClassName="wrap prose">
-        <p>Find the gaps before you build.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap prose">
-          <p>Spec in. Gaps out. You supply answers. The solver checks what works.</p>
-          <h2>What it is</h2>
-          <p>A tool to find missing or unclear requirements early, then test setups against a model you approved.</p>
-          <h2>What it is not</h2>
-          <p>Not proof a spec is correct. Not a swap for engineering judgement.</p>
+    <div className="rs-public">
+      <PageIntro label="About ReqShift" folio="Principles / 04" title="Engineering review starts with" tail="the missing number.">
+        ReqShift is the requirements-reading front end for GoalShift. It connects a sentence in a specification to the assumptions a solver needs before it can check a design.
+      </PageIntro>
+      <section className="rs-section rs-principle">
+        <div className="rs-container rs-frame rs-about">
+          <div className="rs-ledger-heading">
+            <Label>Design principle</Label><h2>Reading and proving are different jobs.</h2>
+            <dl className="rs-roles">
+              <div><dt>Language model</dt><dd>Read</dd></div>
+              <div><dt>Engineer</dt><dd>Decide</dd></div>
+              <div><dt>Solver</dt><dd>Check</dd></div>
+            </dl>
+          </div>
+          <div className="rs-about-copy">
+            <p>A language model can recognise that a controller depends on a filling head. It cannot decide how many filling heads the plant is required to keep online.</p>
+            <p>ReqShift makes that decision visible. The engineer reviews the source and supplies the operating range. GoalShift checks the resulting model; an experimental z3 engine handles models with certain numeric constraints. The result identifies the engine used.</p>
+            <p>A verified consequence of a model is not a guarantee about the plant. An incorrect dependency or a missing component can change the conclusion.</p>
+            <NavLink to="how" className="rs-text-link">Follow a worked example <ArrowIcon /></NavLink>
+          </div>
         </div>
       </section>
-    </>
+    </div>
+  )
+}
+
+function DocumentPage({ kind, title, tail, intro, sections, other, otherLabel }) {
+  return (
+    <article className="rs-public rs-document">
+      <div className="rs-container rs-frame">
+        <header className="rs-document-mast">
+          <div className="rs-intro-index"><Label>Reference / {kind}</Label><span className="rs-folio">Legal</span></div>
+          <h1>{title} <span>{tail}</span></h1>
+          <p className="rs-intro-copy">{intro}</p>
+        </header>
+        <div className="rs-document-grid">
+          <aside className="rs-document-rail">
+            <Label>Document index</Label>
+            <nav aria-label="Reference pages">
+              <NavLink to="security">Security</NavLink>
+              <NavLink to="privacy">Privacy policy</NavLink>
+              <NavLink to="terms">Terms of use</NavLink>
+            </nav>
+          </aside>
+          <div className="rs-document-body">
+            {sections.map(([heading, body], i) => (
+              <section key={heading}>
+                <span className="rs-row-number" aria-hidden="true">§ {String(i + 1).padStart(2, '0')}</span>
+                <h2>{heading}</h2><p>{body}</p>
+              </section>
+            ))}
+            <NavLink className="rs-text-link" to={other}>{otherLabel} <ArrowIcon /></NavLink>
+          </div>
+        </div>
+      </div>
+    </article>
   )
 }
 
 export function TermsPage() {
-  return (
-    <>
-      <PageHero eyebrow="Legal" title="Terms of use" wrapClassName="wrap prose">
-        <p>Draft terms. Needs legal review.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap prose">
-          <p>ReqShift drafts models, flags gaps with evidence and checks setups against a model you approve.</p>
-          <h2>No correctness promise</h2>
-          <p>Output does not prove a spec is correct, complete or safe. Engineers make the final calls.</p>
-          <h2>Use</h2>
-          <p>Only upload documents you have the right to process.</p>
-        </div>
-      </section>
-    </>
-  )
+  return <DocumentPage kind="Use of the workspace" title="Terms" tail="of use" intro="ReqShift supports engineering review. Its reports describe a particular model and the information supplied to it."
+    sections={[
+      ['Documents you can submit', 'Only submit documents you are authorised to process with the backend and its configured AI service. Check the handling arrangements for your deployment before using sensitive specifications.'],
+      ['Responsibility for a decision', 'Check quotations, assumptions and model structure against the source. Initial runs may rely on provisional bounds. A solver result does not establish that the real system is safe, complete or fit for service. Engineering approval remains with the responsible team.'],
+      ['Software and licensing', 'ReqShift is proprietary software provided as is. Evaluation access does not grant a right to copy or redistribute it. GoalShift is a separate work, imported by ReqShift and released under the MIT licence.'],
+    ]} other="privacy" otherLabel="Read the privacy policy" />
 }

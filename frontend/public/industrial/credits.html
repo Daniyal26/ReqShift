@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photography credits | ReqShift</title><meta name="theme-color" content="#ffffff">
+  <style>
+    :root{--ink:#252525;--muted:#565656;--line:#d3d3cf;--signal:#ed591d;--mono:"Chivo Mono",Consolas,"Liberation Mono",monospace}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 Inter,"Segoe UI",Arial,sans-serif}
+    main{width:min(980px,calc(100% - clamp(36px,9vw,144px)));margin:auto;padding-bottom:clamp(35px,8vw,95px)}
+    a{color:inherit;text-underline-offset:.25em}a:hover{text-decoration-color:var(--signal)}a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:22px;border-bottom:1px solid var(--line)}
+    header a{font-weight:600;letter-spacing:-.035em;text-decoration:none}header a:hover{text-decoration:underline}
+    .folio,li::before{font:500 .69rem/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .folio{display:inline-flex;align-items:center;gap:8px}.folio::before{content:"";width:13px;height:3px;background:var(--signal)}
+    h1,h2{margin:0;font-weight:520;line-height:1.07;letter-spacing:-.04em;text-wrap:balance}
+    h1{font-size:clamp(2.65rem,6.6vw,5.6rem);letter-spacing:-.065em;margin-top:clamp(45px,7vw,87px)}
+    h2{font-size:clamp(1.12rem,2.1vw,1.55rem)}p{margin:7px 0 0;color:var(--muted)}
+    main>p{max-width:65ch;margin-top:18px}
+    ol{counter-reset:plate;list-style:none;padding:0;margin:clamp(32px,5vw,63px) 0 0;border-bottom:1px solid var(--line)}
+    li{counter-increment:plate;display:grid;grid-template-columns:2em clamp(75px,13vw,144px) minmax(0,1fr);gap:clamp(10px,2.4vw,36px);align-items:center;padding:18px 0;border-top:1px solid var(--line);font-size:.875rem}
+    li::before{content:counter(plate,decimal-leading-zero);align-self:start;margin-top:2px}
+    img{display:block;width:100%;height:auto;aspect-ratio:1.55;object-fit:cover}
+    @media(max-width:480px){li{grid-template-columns:67px minmax(0,1fr)}li::before{display:none}img{aspect-ratio:1}}
+  </style>
+</head>
+<body><main>
+  <header><a href="/">← ReqShift</a><span class="folio">Image register</span></header>
+  <h1>Photography credits</h1>
+  <p>These industrial photographs illustrate engineering environments. They do not identify customers or installations analysed by ReqShift. Each local WebP is resized from the original, displayed with a responsive crop, and retains the licence listed below.</p>
+  <ol>
+    <li><img src="hero-small.webp" alt=""><div><h2>Robots in the body shop, Leipzig</h2><p>BMW Werk Leipzig · <a href="https://commons.wikimedia.org/wiki/File:BMW_Leipzig_MEDIA_050719_Download_Karosseriebau_max.jpg">Original photograph</a> · <a rel="license" href="https://creativecommons.org/licenses/by-sa/2.0/de/deed.en">CC BY-SA 2.0 DE</a></p></div></li>
+    <li><img src="problem-small.webp" alt=""><div><h2>Staropramen filling line</h2><p>Petr Kadlec · <a href="https://commons.wikimedia.org/wiki/File:Staropramen_filling_line_1.jpg">Original photograph</a> · <a rel="license" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p></div></li>
+    <li><img src="welding-small.webp" alt=""><div><h2>Six-axis welding robots</h2><p>Phasmatisnox · <a href="https://commons.wikimedia.org/wiki/File:FANUC_6-axis_welding_robots.jpg">Original photograph</a> · <a rel="license" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p></div></li>
+    <li><img src="bottling-small.webp" alt=""><div><h2>Wine filling and corking equipment</h2><p>Agne27 · <a href="https://commons.wikimedia.org/wiki/File:Wine_bottling_line.JPG">Original photograph</a> · <a rel="license" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p></div></li>
+    <li><img src="integration-small.webp" alt=""><div><h2>Machine tools in the UPIICSA laboratory</h2><p><a href="https://commons.wikimedia.org/wiki/File:Maquinas-Herramienta.jpg">Original photograph and release</a> · Public domain</p></div></li>
+  </ol>
+</main></body></html>

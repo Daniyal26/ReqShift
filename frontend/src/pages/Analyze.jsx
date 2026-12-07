@@ -69,12 +69,12 @@ function OnRequest() {
       <span className="eyebrow-sm">Pilot</span>
       <h2>Analyses run on request during the pilot.</h2>
       <p>
-        Send one specification, even an old or anonymised one. We run it through ReqShift, check every
-        finding by hand, and send back the report as PDF and Word.
+        There’s no analysis backend connected to this page. Start with the bottling-line report
+        to see the source evidence, the missing quantities and the configuration check.
       </p>
       <ul className="get-list compact">
-        <li><b>Your file is not stored on this website.</b> It is analysed on our own machine.</li>
-        <li><b>A report like the sample</b>, with every missing number, ranked, with the sentence and page it comes from.</li>
+        <li><b>No upload is active here.</b> A connected workspace processes documents on its backend.</li>
+        <li><b>Check the evidence.</b> Each critical gap in the sample quotes the engineering specification.</li>
       </ul>
       <RequestActions />
       {CONTACT_EMAIL && <p className="muted">Or write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>}
@@ -101,8 +101,8 @@ export function LiveExampleStrip() {
     return (
       <div className="sample-strip card-flat">
         <div>
-          <strong>See what a report looks like.</strong>
-          <p>A complete gap report for a short bottling line specification, as delivered.</p>
+          <strong>Explore the bottling-line sample.</strong>
+          <p>Source examples open in a connected workspace. On this site you can read the original two-page gap report.</p>
         </div>
         <RequestActions primary={false} />
       </div>
@@ -452,10 +452,10 @@ export default function AnalyzePage({ section }) {
   return (
     <>
       {view === 'input' ? (
-        <PageHero eyebrow="Live analysis" title={<>Find the gaps in your <em className="serif">specification</em>.</>}>
+        <PageHero eyebrow="Analysis workspace" title="Review an engineering specification.">
           <p>
-            Upload a technical specification. ReqShift lists every number the design needs that the document never
-            states, with the sentence and page it comes from.
+            {offline ? 'Explore a sample deliverable or read how the pilot works.' :
+              'Start with the source document. Inspect the missing quantities, review their evidence and check the model with your own bounds.'}
           </p>
         </PageHero>
       ) : <div className="ws-top-space" />}
@@ -526,7 +526,7 @@ export default function AnalyzePage({ section }) {
                       <>
                         <span className="drop-icon"><UploadIcon /></span>
                         <b>Drop your specification here</b>
-                        <span>or <u>choose a file</u> · PDF or plain text, up to 25 MB</span>
+                      <span>or <u>choose a file</u> · Text-based PDF up to 25 MB · TXT or Markdown up to 2 MB</span>
                       </>
                     )}
                   </label>
@@ -659,9 +659,9 @@ export default function AnalyzePage({ section }) {
               {!offline && !locked && <MyAnalyses onOpen={openJob} refreshKey={listKey} />}
               <aside className="workspace-explain card-flat">
                 <span className="eyebrow-sm">What you get</span>
-                <h3>A list of what your specification never says.</h3>
+                <h3>A gap report you can check.</h3>
                 <ul className="get-list">
-                  <li><b>Every missing number</b>, such as how many controllers, drives or sensors the system may have.</li>
+                  <li><b>Missing quantities in the draft model</b>, such as how many controllers, drives or sensors the specification allows.</li>
                   <li><b>Ranked by what it can break.</b> Critical means another part depends on it and the document allows it to be missing entirely.</li>
                   <li><b>The sentence and page</b> each gap comes from, so you can check it yourself in seconds.</li>
                   <li><b>A clarification letter</b> with one question per gap, ready to send before the bid deadline.</li>
