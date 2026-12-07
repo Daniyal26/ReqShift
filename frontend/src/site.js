@@ -8,6 +8,21 @@ export const CONTACT_EMAIL = ''
 // Built with `npm run build` from the bottling line example. Served from public/.
 export const SAMPLE_REPORT = '/sample-report.pdf'
 
+// Legal details for the Impressum and the privacy policy (German law: § 5 DDG).
+// Fill in every field before the site is shared with customers. While `name` is
+// empty, the Impressum page says it is being prepared instead of showing anything.
+export const IMPRESSUM = {
+  name: '',          // full name of the person or company responsible
+  street: '',        // street and number (a postal address, not a P.O. box)
+  city: '',          // postcode and city
+  country: 'Germany',
+  email: '',         // a contact address that is read
+  phone: '',         // optional, but a second fast contact route is expected
+  vatId: '',         // USt-IdNr., if there is one
+  register: '',      // e.g. 'Handelsregister: Amtsgericht ..., HRB ...', if registered
+  responsible: '',   // person responsible for content (§ 18 Abs. 2 MStV), if different
+}
+
 let cached = null
 
 /**

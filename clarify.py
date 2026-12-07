@@ -137,10 +137,10 @@ def question_text(g, spec=None):
                 "each step." % label)
     # A missing count.
     if g.get("verdict") == "wrong_unit":
-        return ("The specification gives the number %s in connection with %s, but it "
-                "appears to count %s. Please confirm the number of %s required."
-                % (g.get("claimed_bound_that_failed"), label,
-                   _clean(g.get("what_the_document_says")) or "something else", label))
+        said = _clean(g.get("what_the_document_says"))
+        return ("The specification does not state how many %s are required. The number "
+                "given near it counts %s, not the units themselves. Please confirm the "
+                "number of %s required." % (label, said or "something else", label))
     relying = _relying(g, spec)
     if g.get("severity") == "critical":
         need = (" %s rel%s on it" % (_list(relying), "ies" if len(relying) == 1 else "y")

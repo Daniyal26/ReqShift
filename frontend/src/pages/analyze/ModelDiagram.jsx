@@ -90,7 +90,7 @@ function Stepper({ label, value, min, max, onChange }) {
  * solver checks every set-up those numbers allow, in well under a second. Parts
  * that cannot do their job in some set-up turn red.
  */
-export default function ModelDiagram({ job, model, selected, onSelect, onUseInStep2 }) {
+export default function ModelDiagram({ job, model, selected, onSelect, onUseInStep2, staticMode = false }) {
   const { actors, relies } = model
   const { pos, width, height } = useMemo(() => layout(actors, relies), [actors, relies])
   const [whatIf, setWhatIf] = useState(false)
@@ -142,9 +142,13 @@ export default function ModelDiagram({ job, model, selected, onSelect, onUseInSt
         <b>{whatIf ? 'What if the counts were different?' : 'How the parts depend on each other'}</b>
         <div className="diagram-tools">
           {!whatIf && <span className="diagram-legend"><i className="lg-arrow" /> relies on <i className="lg-miss" /> count not stated</span>}
-          <button type="button" className={`btn btn-sm ${whatIf ? 'btn-secondary' : 'btn-primary'}`} onClick={() => { setWhatIf((v) => !v); setError('') }}>
-            {whatIf ? 'Close what-if' : 'Try what-if'}
-          </button>
+          {staticMode
+            ? <span className="pilot-only-tag" title="The what-if solver runs on the pilot server">What-if runs in the pilot</span>
+            : (
+              <button type="button" className={`btn btn-sm ${whatIf ? 'btn-secondary' : 'btn-primary'}`} onClick={() => { setWhatIf((v) => !v); setError('') }}>
+                {whatIf ? 'Close what-if' : 'Try what-if'}
+              </button>
+            )}
         </div>
       </div>
 

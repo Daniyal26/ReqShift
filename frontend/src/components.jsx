@@ -52,6 +52,7 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
           <nav className="nav-links" aria-label="Primary">
             <NavLink to="home" extra="signal">Product</NavLink>
             <NavLink to="how">How it works</NavLink>
+            <NavLink to="tenders">For tenders</NavLink>
             <NavLink to="analyze">Live analysis</NavLink>
             <NavLink to="security">Security</NavLink>
           </nav>
@@ -77,12 +78,14 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
       <div className={`mobile-nav${menuOpen ? ' open' : ''}`} id="mobileNav" hidden={!menuOpen}>
         <NavLink to="home">Product</NavLink>
         <NavLink to="how">How it works</NavLink>
+        <NavLink to="tenders">For tenders</NavLink>
+        <NavLink to="sample">Sample analysis</NavLink>
         <NavLink to="analyze">Live analysis</NavLink>
         <NavLink to="security">Security</NavLink>
         <NavLink to="pricing">Pilot</NavLink>
         <NavLink to="about">About</NavLink>
         <div className="mcta">
-          <NavLink to="analyze" className="btn btn-secondary btn-full">Browse examples</NavLink>
+          <NavLink to="sample" className="btn btn-secondary btn-full">See a sample analysis</NavLink>
           <NavLink to="analyze" className="btn btn-primary btn-full">Open workspace</NavLink>
         </div>
       </div>
@@ -108,6 +111,8 @@ export function Footer() {
               <li><NavLink to="how">How it works</NavLink></li>
               <li><NavLink to="analyze">Live analysis</NavLink></li>
               <li><NavLink to="security">Security</NavLink></li>
+              <li><NavLink to="tenders">For tender teams</NavLink></li>
+              <li><NavLink to="sample">Sample analysis</NavLink></li>
               <li><NavLink to="pricing">Pilot</NavLink></li>
             </ul>
           </div>
@@ -120,6 +125,7 @@ export function Footer() {
           <div>
             <h4>Legal</h4>
             <ul>
+              <li><NavLink to="impressum">Impressum</NavLink></li>
               <li><NavLink to="privacy">Privacy policy</NavLink></li>
               <li><NavLink to="terms">Terms</NavLink></li>
             </ul>

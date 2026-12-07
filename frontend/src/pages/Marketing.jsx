@@ -141,10 +141,10 @@ export function HomePage() {
           <div className="reveal in">
             <p className="eyebrow">Requirements, read as a system</p>
             <h1>The sentence that never names the number.</h1>
-            <p className="lede">ReqShift turns a specification into a model, then shows every count the design needs that the document never states. Evidence first. Proof only after you fill the blanks.</p>
+            <p className="lede">Upload the tender. ReqShift finds every count the design needs that the document never states, writes each one up as a question to the customer with its section and page, and proposes the sentence that closes it.</p>
             <div className="hero-actions">
-              <NavLink to="analyze" className="btn btn-primary btn-lg">Run it on a real spec <span className="arr">→</span></NavLink>
-              <NavLink to="how" className="btn btn-secondary btn-lg">Watch the four moves</NavLink>
+              <NavLink to="sample" className="btn btn-primary btn-lg">See a sample analysis <span className="arr">→</span></NavLink>
+              <NavLink to="tenders" className="btn btn-secondary btn-lg">For tender teams</NavLink>
             </div>
           </div>
           <HeroDemo />
@@ -334,56 +334,6 @@ export function HowPage() {
   )
 }
 
-export function SecurityPage() {
-  return (
-    <>
-      <PageHero eyebrow="Security" title="What happens to your spec." wrapClassName="wrap prose">
-        <p>Plain notes on handling. No certification claims.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap prose">
-          <h2>Accounts</h2>
-          <p>There is no sign-in in this workspace. The live analysis flow does not store user accounts.</p>
-          <h2>Where the text goes</h2>
-          <p>The browser sends requirement text to the local Python backend. PDFs are decoded there. Extraction credentials stay on the backend.</p>
-          <h2>Job state</h2>
-          <p>Running jobs live in server memory. Results stay there until the server restarts, unless you choose to save a report.</p>
-          <h2>Saving</h2>
-          <p>The save button writes the model, trace and report to the backend output folder. Nothing is saved without that action.</p>
-          <h2>What we do not claim</h2>
-          <p>No GDPR, ISO or SOC claims here. Those need proof from the live system and legal review.</p>
-        </div>
-      </section>
-    </>
-  )
-}
-
-export function PricingPage() {
-  return (
-    <>
-      <PageHero eyebrow="Pilot" title="Start with your own specs.">
-        <p>A paid pilot on real documents. No invented prices.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap" style={{ maxWidth: 720 }}>
-          <article className="nx-offer">
-            <h3>Pilot</h3>
-            <p>For teams who want gap reports they can review and act on.</p>
-            <ul className="check">
-              <li>Real gap reports from the backend</li>
-              <li>Quotes from the source document</li>
-              <li>Model review and rerun</li>
-              <li>Solver runs, engine labelled</li>
-              <li>Saved reports written on request</li>
-            </ul>
-            <NavLink to="analyze" className="btn btn-primary btn-lg">Open the workspace</NavLink>
-          </article>
-        </div>
-      </section>
-    </>
-  )
-}
-
 export function AboutPage() {
   return (
     <>
@@ -397,27 +347,6 @@ export function AboutPage() {
           <p>A tool to find missing or unclear requirements early, then test setups against a model you approved.</p>
           <h2>What it is not</h2>
           <p>Not proof a spec is correct. Not a swap for engineering judgement.</p>
-        </div>
-      </section>
-    </>
-  )
-}
-
-export function PrivacyPage() {
-  return (
-    <>
-      <PageHero eyebrow="Legal" title="Privacy policy" wrapClassName="wrap prose">
-        <p>Draft notes. Needs legal review.</p>
-      </PageHero>
-      <section className="block">
-        <div className="wrap prose">
-          <p>The workspace processes the requirement text you choose to analyse. It does not ask for an account.</p>
-          <h2>Documents</h2>
-          <p>The text is sent to the local backend and, during extraction, to the configured AI provider. Job results are held in server memory.</p>
-          <h2>Saved reports</h2>
-          <p>Reports are written to the backend output folder only when you press the save button.</p>
-          <h2>Accounts</h2>
-          <p>No account, password, reset or email verification flow is part of this workspace.</p>
         </div>
       </section>
     </>

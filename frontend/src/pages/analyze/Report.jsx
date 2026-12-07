@@ -78,7 +78,9 @@ function FixBlock({ fix, onSet, check, checking }) {
           <button type="button" className="link-btn" onClick={() => onSet({ status: 'open' })}>Undo</button>
         </div>
         <p className="fix-sentence">{fix.sentence}</p>
-        {fix.checkable ? (
+        {fix.checkable && check === undefined ? (
+          <p className="fix-result muted">In the pilot, the solver checks this fix against every set-up.</p>
+        ) : fix.checkable ? (
           <p className="fix-result">
             {checking ? <><span className="spin tiny" /> The solver is checking every accepted fix…</>
               : check ? (remaining === 0
@@ -391,7 +393,7 @@ export function GapReport({ job, downloads, onNew, bare = false, focus = null, r
                           gap={g}
                           fix={review && proposal ? review.fixFor(proposal.id, proposal) : null}
                           onFix={(v) => review.setFix(proposal.id, v)}
-                          check={review?.check}
+                          check={review?.offline ? undefined : review?.check}
                           checking={review?.checking}
                         />
                       )

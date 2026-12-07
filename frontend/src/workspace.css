@@ -591,3 +591,22 @@
 .wsx-delete:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .wsx-delete-confirm{margin-top:8px;padding:10px;border-radius:10px;background:var(--red-soft,#FDECEF);font-size:12.5px;display:grid;gap:6px;color:var(--ink)}
 .wsx-delete-confirm .link-btn{font-size:13px}
+
+/* ---------- Sample page and company pages ---------- */
+.sample-banner{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:12px;background:#f5f3fa;border:1px solid var(--line);font-size:14px;color:var(--ink2)}
+.sample-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pilot-only{font-size:14px;color:var(--ink2);line-height:1.55}
+.pilot-only-tag{font-size:12.5px;color:var(--ink3);padding:5px 10px;border:1px dashed var(--line2);border-radius:999px}
+.tender-examples{display:grid;gap:14px;margin:8px auto 28px;max-width:860px}
+.tender-q{padding:18px 20px;display:grid;gap:8px}
+.tender-q-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.tender-q blockquote{margin:0;padding:8px 12px;border-left:3px solid var(--line2);font-style:italic;color:var(--ink3);font-size:13.5px}
+.tender-q p{margin:0;font-size:14.5px;line-height:1.55}
+.steps-list{padding-left:20px;display:grid;gap:6px}
+.pilot-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1000px;margin:0 auto}
+.pilot-form{padding:20px;display:grid;gap:12px}
+.pilot-form h3{margin:0}
+.pilot-form label{display:grid;gap:4px;font-size:13px;color:var(--ink3)}
+.pilot-form textarea{font:inherit;resize:vertical}
+.pilot-sent{padding:12px 14px;border-radius:10px;background:var(--green-soft,#E3F5EA);font-size:14px;line-height:1.5}
+@media (max-width:820px){.pilot-grid{grid-template-columns:minmax(0,1fr)}}

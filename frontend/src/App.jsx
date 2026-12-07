@@ -2,15 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Footer, Header } from './components.jsx'
 import { NavigationContext, PAGE_TITLES, normalizeRoute } from './navigation.js'
 import AnalyzePage from './pages/Analyze.jsx'
-import {
-  AboutPage,
-  HomePage,
-  HowPage,
-  PricingPage,
-  PrivacyPage,
-  SecurityPage,
-  TermsPage,
-} from './pages/Marketing.jsx'
+import { AboutPage, HomePage, HowPage, TermsPage } from './pages/Marketing.jsx'
+import { ImpressumPage, PricingPage, PrivacyPage, SecurityPage, TendersPage } from './pages/Company.jsx'
+import SamplePage from './pages/Sample.jsx'
 
 const PAGES = {
   home: HomePage,
@@ -21,6 +15,9 @@ const PAGES = {
   about: AboutPage,
   privacy: PrivacyPage,
   terms: TermsPage,
+  tenders: TendersPage,
+  sample: SamplePage,
+  impressum: ImpressumPage,
 }
 
 function Page({ name, section, children }) {

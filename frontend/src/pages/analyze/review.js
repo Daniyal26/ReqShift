@@ -24,7 +24,7 @@ export function fixSentence(label, lo, hi) {
   return `${label} shall be provided in a quantity of at least ${lo} and at most ${hi}.`
 }
 
-export function useReview(job) {
+export function useReview(job, { offline = false } = {}) {
   const id = job?.id
   const [state, setState] = useState(() => (id ? load(id) : {}))
   const [checking, setChecking] = useState(false)
@@ -90,7 +90,7 @@ export function useReview(job) {
   /* ---------- the solver's verdict on the accepted fixes ---------- */
   const check = state.check || null
   const runCheck = useCallback(async () => {
-    if (!id) return
+    if (!id || offline) return
     const payload = acceptedCheckable.map((f) => ({ actor: f.actor, lo: Number(f.lo), hi: Number(f.hi) }))
     const sig = JSON.stringify(payload)
     lastSent.current = sig
@@ -116,7 +116,7 @@ export function useReview(job) {
   // Re-check shortly after the accepted set changes.
   const acceptedSig = JSON.stringify(acceptedCheckable.map((f) => [f.actor, f.lo, f.hi]))
   useEffect(() => {
-    if (!id || !job?.spec) return undefined
+    if (!id || !job?.spec || offline) return undefined
     if (check?.sig && JSON.stringify(JSON.parse(check.sig).map((f) => [f.actor, f.lo, f.hi])) === acceptedSig) return undefined
     const t = window.setTimeout(runCheck, 450)
     return () => window.clearTimeout(t)
@@ -131,6 +131,6 @@ export function useReview(job) {
   return {
     questions, setQuestions,
     resetQuestions: () => setState((s) => { const n = { ...s }; delete n.questions; return n }),
-    allFixes, fixFor, setFix, accepted, check, checking, checkError, runCheck, extras,
+    allFixes, fixFor, setFix, accepted, check, checking, checkError, runCheck, extras, offline,
   }
 }

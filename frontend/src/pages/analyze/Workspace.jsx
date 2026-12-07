@@ -277,7 +277,7 @@ function Overview({ job, proof, model, go, openGap, review }) {
   )
 }
 
-function ModelView({ job, model, onUseInStep2 }) {
+function ModelView({ job, model, onUseInStep2, staticMode }) {
   const sources = job.trace?.actors || {}
   const [selected, setSelected] = useState(null)
   const pick = (t) => {
@@ -295,7 +295,7 @@ function ModelView({ job, model, onUseInStep2 }) {
         </p>
       </div>
       {model.actors.length > 0 && (
-        <ModelDiagram job={job} model={model} selected={selected} onSelect={pick} onUseInStep2={onUseInStep2} />
+        <ModelDiagram job={job} model={model} selected={selected} onSelect={pick} onUseInStep2={onUseInStep2} staticMode={staticMode} />
       )}
       <div className="wsx-table-wrap">
         <table className="wsx-table">
@@ -331,7 +331,7 @@ function ModelView({ job, model, onUseInStep2 }) {
 }
 
 function FixesCard({ review, go }) {
-  const { accepted, check, checking, checkError, setFix } = review
+  const { accepted, check, checking, checkError, setFix, offline } = review
   const suggested = (check?.suggested || []).filter((s) => !accepted.some((a) => a.actor === s.actor))
   if (!accepted.length && !suggested.length) {
     return (
@@ -350,6 +350,7 @@ function FixesCard({ review, go }) {
         <span>{checking ? 'Checking…' : check ? `${(check.after?.summary?.configurations || 0).toLocaleString()} set-ups checked` : ''}</span>
       </div>
       {checkError && <div className="alert alert-bad show">{checkError}</div>}
+      {offline && <p className="wsx-note">In the pilot, the solver proves the system again with every fix you accept.</p>}
       <ul className="fixes-list">
         {accepted.map((f) => (
           <li key={f.id}>
@@ -385,7 +386,7 @@ function FixesCard({ review, go }) {
   )
 }
 
-function SolverView({ job, proof, setProof, onProofChange, go, review, seed }) {
+function SolverView({ job, proof, setProof, onProofChange, go, review, seed, staticMode }) {
   return (
     <>
       <div className="wsx-heading">
@@ -403,7 +404,12 @@ function SolverView({ job, proof, setProof, onProofChange, go, review, seed }) {
           <FindingsList findings={job.findings || []} summary={job.summary} />
         </section>
       )}
-      {job.spec ? (
+      {staticMode ? (
+        <section className="wsx-card wsx-pad pilot-only">
+          <b>Step 2 runs in the pilot.</b> There you type the real counts and the solver checks every set-up they
+          allow, in seconds. This sample shows the result it starts from.
+        </section>
+      ) : job.spec ? (
         <Step2
           key={`${job.id}-${seed?.at || 0}`}
           job={job}
@@ -430,11 +436,12 @@ function SolverView({ job, proof, setProof, onProofChange, go, review, seed }) {
  */
 export default function Workspace({
   job, finished, statusText, proof, setProof, onDownload, downloading, downloadNote, onProofChange, onNew, onDelete, children,
+  staticMode = false,
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [section, setSection] = useState('overview')
   const [step2Seed, setStep2Seed] = useState(null)
-  const review = useReview(finished ? job : null)
+  const review = useReview(finished ? job : null, { offline: staticMode })
   const download = (format) => onDownload(format, review.extras)
   const [focus, setFocus] = useState(null)
   const mainRef = useRef(null)
@@ -483,7 +490,7 @@ export default function Workspace({
           </span>
         </div>
         <nav className="wsx-nav" aria-label="Report sections">
-          {NAV.map((n) => (
+          {NAV.filter((n) => !(staticMode && n.id === 'compare')).map((n) => (
             <button
               key={n.id}
               type="button"
@@ -534,11 +541,11 @@ export default function Workspace({
           {finished && section === 'compare' && <Compare job={job} openGap={openGap} />}
           {finished && section === 'letter' && <Clarifications job={job} review={review} onDownload={download} downloading={downloading} />}
           {finished && section === 'model' && (
-            <ModelView job={job} model={model}
+            <ModelView job={job} model={model} staticMode={staticMode}
                        onUseInStep2={(counts) => { setStep2Seed({ counts, at: Date.now() }); go('solver') }} />
           )}
           {finished && section === 'solver' && (
-            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} review={review} seed={step2Seed} />
+            <SolverView job={job} proof={proof} setProof={setProof} onProofChange={onProofChange} go={go} review={review} seed={step2Seed} staticMode={staticMode} />
           )}
         </div>
       </main>
