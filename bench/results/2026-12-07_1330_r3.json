@@ -1,0 +1,16 @@
+{
+ "readings": 3,
+ "repeat": 1,
+ "rows": [
+  {
+   "found": 0,
+   "required": 0,
+   "missed": [],
+   "extra": [],
+   "reported": 1,
+   "doc": "welding_cell.txt",
+   "run": 1,
+   "seconds": 356
+  }
+ ]
+}

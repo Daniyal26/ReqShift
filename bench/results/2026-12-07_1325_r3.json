@@ -1,0 +1,16 @@
+{
+ "readings": 3,
+ "repeat": 1,
+ "rows": [
+  {
+   "found": 2,
+   "required": 2,
+   "missed": [],
+   "extra": [],
+   "reported": 3,
+   "doc": "shuttle_warehouse.txt",
+   "run": 1,
+   "seconds": 160
+  }
+ ]
+}
