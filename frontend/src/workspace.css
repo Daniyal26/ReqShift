@@ -568,3 +568,26 @@
 .cmp-item>button{all:unset;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13.5px;line-height:1.4}
 .cmp-item>button:hover b{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:900px){.cmp-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Pilot access, my analyses, delete ---------- */
+.access-gate{display:grid;gap:12px;align-content:start}
+.access-row{display:flex;gap:10px;flex-wrap:wrap}
+.access-row .input{flex:1 1 220px;font-size:16px;letter-spacing:.04em}
+.muted.small{font-size:13px}
+.workspace-side{display:grid;gap:16px;align-content:start}
+.my-analyses{padding:16px 18px}
+.my-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.my-head h3{margin:0;font-size:16px}
+.my-analyses ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.my-analyses li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.my-open{all:unset;cursor:pointer;display:grid;gap:2px;min-width:0;flex:1 1 160px}
+.my-open b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.my-open span{font-size:12px;color:var(--ink3)}
+.my-open:hover b{text-decoration:underline;text-underline-offset:3px}
+.my-confirm{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;color:var(--ink2)}
+.link-btn.danger{color:var(--red)}
+.data-promise{margin:10px 0 0;font-size:13px;color:var(--ink3);line-height:1.5}
+.wsx-delete{all:unset;cursor:pointer;display:block;text-align:center;margin-top:8px;font-size:12.5px;color:var(--ink3);padding:6px}
+.wsx-delete:hover{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.wsx-delete-confirm{margin-top:8px;padding:10px;border-radius:10px;background:var(--red-soft,#FDECEF);font-size:12.5px;display:grid;gap:6px;color:var(--ink)}
+.wsx-delete-confirm .link-btn{font-size:13px}

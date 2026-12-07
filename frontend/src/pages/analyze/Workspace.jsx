@@ -429,8 +429,9 @@ function SolverView({ job, proof, setProof, onProofChange, go, review, seed }) {
  * the main area and the sections stay locked.
  */
 export default function Workspace({
-  job, finished, statusText, proof, setProof, onDownload, downloading, downloadNote, onProofChange, onNew, children,
+  job, finished, statusText, proof, setProof, onDownload, downloading, downloadNote, onProofChange, onNew, onDelete, children,
 }) {
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [section, setSection] = useState('overview')
   const [step2Seed, setStep2Seed] = useState(null)
   const review = useReview(finished ? job : null)
@@ -501,6 +502,15 @@ export default function Workspace({
         </nav>
         <div className="wsx-side-foot">
           <button type="button" className="wsx-new" onClick={onNew}><Icon name="plus" /> New analysis</button>
+          {finished && onDelete && (confirmDelete ? (
+            <div className="wsx-delete-confirm" role="alert">
+              <span>Delete this analysis and its uploaded PDF for good?</span>
+              <button type="button" className="link-btn danger" onClick={onDelete}>Delete</button>
+              <button type="button" className="link-btn" onClick={() => setConfirmDelete(false)}>Keep</button>
+            </div>
+          ) : (
+            <button type="button" className="wsx-delete" onClick={() => setConfirmDelete(true)}>Delete this analysis</button>
+          ))}
         </div>
       </aside>
 

@@ -15,9 +15,10 @@ import os
 import shutil
 import subprocess
 
+import llm
 from schema import EXTRACTION_SCHEMA, OPS, MULTS
 
-MODEL = "claude-opus-5"
+MODEL = llm.MODEL
 
 SYSTEM = """You extract goal models from engineering requirements.
 
@@ -103,8 +104,9 @@ Return the model. Remember that a human will review it on a canvas before anythi
 analysed, so flag your uncertainties in notes rather than smoothing them over."""
 
 
-class ExtractionError(RuntimeError):
-    pass
+# One error type for every way reaching the model can fail, CLI or API, so the job
+# runner's handler covers both.
+ExtractionError = llm.LLMError
 
 
 def available_backends():
@@ -184,26 +186,11 @@ def extract(text, backend="auto", model=MODEL, parts=None):
 
 
 def _extract_sdk(text, model, parts=None):
-    import anthropic
-
-    client = anthropic.Anthropic()
-    # Thinking is adaptive by default on Opus 5, so it is deliberately not set here.
-    response = client.messages.create(
-        model=model,
-        max_tokens=16000,
-        system=SYSTEM,
-        messages=[{"role": "user", "content": USER_TEMPLATE.format(text=text)
-                                 + parts_block(parts)}],
-        output_config={"format": {"type": "json_schema", "schema": EXTRACTION_SCHEMA}},
-    )
-    if getattr(response, "stop_reason", None) == "refusal":
-        raise ExtractionError(
-            "Claude declined this request. Details: "
-            f"{getattr(response, 'stop_details', None)}")
-    try:
-        payload = next(b.text for b in response.content if b.type == "text")
-    except StopIteration:
-        raise ExtractionError("The response contained no text block.")
+    payload = llm.call(USER_TEMPLATE.format(text=text) + parts_block(parts),
+                       system=SYSTEM, schema=EXTRACTION_SCHEMA, max_tokens=64000,
+                       timeout=EXTRACT_TIMEOUT, model=model)
+    if not payload.strip():
+        raise ExtractionError("The response contained no text.")
     return json.loads(payload)
 
 
@@ -295,17 +282,9 @@ def enumerate_parts(text, backend="auto", model=MODEL):
             raise ExtractionError("No way to reach Claude.")
         backend = options[0]
     if backend == "sdk":
-        import anthropic
-
-        client = anthropic.Anthropic()
-        response = client.messages.create(
-            model=model,
-            max_tokens=8000,
-            system=PARTS_SYSTEM,
-            messages=[{"role": "user", "content": PARTS_TEMPLATE.format(text=text)}],
-            output_config={"format": {"type": "json_schema", "schema": PARTS_SCHEMA}},
-        )
-        payload = next(b.text for b in response.content if b.type == "text")
+        payload = llm.call(PARTS_TEMPLATE.format(text=text), system=PARTS_SYSTEM,
+                           schema=PARTS_SCHEMA, max_tokens=32000,
+                           timeout=EXTRACT_TIMEOUT, model=model)
         got = json.loads(payload)
     else:
         exe = _claude_cli()
@@ -444,11 +423,4 @@ def explain(findings_text, backend="auto", model=MODEL):
             raise ExtractionError("The `claude` command was not found on your PATH.")
         return _run_cli(exe, prompt).strip()
 
-    import anthropic
-    client = anthropic.Anthropic()
-    response = client.messages.create(
-        model=model, max_tokens=16000,
-        messages=[{"role": "user", "content": prompt}])
-    if getattr(response, "stop_reason", None) == "refusal":
-        raise ExtractionError("Claude declined to write up these findings.")
-    return "".join(b.text for b in response.content if b.type == "text").strip()
+    return llm.call(prompt, max_tokens=32000, effort="medium", model=model).strip()

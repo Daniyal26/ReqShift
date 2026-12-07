@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { apiFetch } from '../../api.js'
+import { apiFetch, authHeaders } from '../../api.js'
 import { prettyDate } from './format.js'
 import { SeverityPill } from './Report.jsx'
 
@@ -50,7 +50,7 @@ export default function Compare({ job, openGap }) {
   }, [other, thisIsNewer])
 
   const downloadPdf = async () => {
-    const res = await fetch('/api/compare', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    const res = await fetch('/api/compare', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ ...pair(), format: 'pdf' }) })
     if (!res.ok) { setError('The comparison PDF could not be made.'); return }
     const url = URL.createObjectURL(await res.blob())

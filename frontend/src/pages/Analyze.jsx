@@ -3,6 +3,8 @@ import { NavLink, PageHero } from '../components.jsx'
 import { CONTACT_EMAIL, SAMPLE_REPORT, useBackend } from '../site.js'
 import { useNavigation } from '../navigation.js'
 import {
+  checkAccess,
+  deleteJob,
   downloadReport,
   getBackends,
   getExample,
@@ -12,6 +14,7 @@ import {
   startAnalysis,
 } from '../api.js'
 import Workspace from './analyze/Workspace.jsx'
+import { AccessGate, MyAnalyses } from './analyze/Pilot.jsx'
 import { elapsed, estimateMinutes, exampleTitle, plural } from './analyze/format.js'
 import '../workspace.css'
 
@@ -172,6 +175,7 @@ function DocChip({ name, pages, words, onClear, notes }) {
 
 const ERROR_COPY = {
   backend: 'ReqShift could not reach its AI service to read the document. This is usually temporary. Please try again in a few minutes.',
+  budget: 'This document needed more AI reading than one analysis is allowed. The analysis stopped before running up a large bill. Contact us to analyse it.',
   malformed: 'The model drafted from this document was not usable. Running the analysis again usually fixes this.',
   invalid: 'The model drafted from this document could not be checked. The draft has been kept, so the ReqShift team can look at it without reading the document again.',
   crash: 'Something went wrong on our side. The work done so far has been kept.',
@@ -380,6 +384,35 @@ export default function AnalyzePage({ section }) {
     }
   }
 
+  // Hosted pilot: is an access code needed, and is the one in this browser valid?
+  const [access, setAccess] = useState(null)       // {required, ok, retention_days}
+  useEffect(() => {
+    if (backend.status !== 'live') return
+    checkAccess().then(setAccess).catch(() => setAccess({ required: true, ok: false }))
+  }, [backend.status])
+  const locked = !!access?.required && !access?.ok
+  const [listKey, setListKey] = useState(0)
+
+  const openJob = async (id) => {
+    try {
+      const data = await getJob(id)
+      setProof(null)
+      setJob(data)
+      remember({ id, startedAt: Date.now() })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const deleteCurrent = async () => {
+    if (!job?.id) return
+    try { await deleteJob(job.id) } catch (err) { setError(err.message); return }
+    try { localStorage.removeItem(`reqshift.review.${job.id}`) } catch { /* blocked */ }
+    setListKey((k) => k + 1)
+    newAnalysis()
+  }
+
   const newAnalysis = () => {
     setJob(null)
     setProof(null)
@@ -438,7 +471,13 @@ export default function AnalyzePage({ section }) {
           )}
           {view === 'input' && (
             <div className="workspace-grid">
-              {offline ? <OnRequest /> : <div className="workspace-controls card-flat">
+              {offline ? <OnRequest /> : locked ? <AccessGate onOpen={(r) => {
+                setAccess(r)
+                setListKey((k) => k + 1)
+                // Loaded before the code was entered, so refused then: load them now.
+                getExamples().then((d) => setExamples(d.examples || [])).catch(() => {})
+                getBackends().then(setBackends).catch(() => {})
+              }} /> : <div className="workspace-controls card-flat">
                 <h2>Your specification</h2>
 
                 {backends && !extractor && (
@@ -559,6 +598,13 @@ export default function AnalyzePage({ section }) {
                   )}
                 </div>
 
+                {access?.required && (
+                  <p className="data-promise">
+                    Your document is kept for {access.retention_days || 30} days, then deleted, and you can delete it sooner.
+                    It is read by Anthropic's Claude model, which does not train on it.
+                  </p>
+                )}
+
                 <details className="advanced">
                   <summary>Advanced settings</summary>
                   <div className="workspace-options">
@@ -609,6 +655,8 @@ export default function AnalyzePage({ section }) {
                 </details>
               </div>}
 
+              <div className="workspace-side">
+              {!offline && !locked && <MyAnalyses onOpen={openJob} refreshKey={listKey} />}
               <aside className="workspace-explain card-flat">
                 <span className="eyebrow-sm">What you get</span>
                 <h3>A list of what your specification never says.</h3>
@@ -616,13 +664,16 @@ export default function AnalyzePage({ section }) {
                   <li><b>Every missing number</b>, such as how many controllers, drives or sensors the system may have.</li>
                   <li><b>Ranked by what it can break.</b> Critical means another part depends on it and the document allows it to be missing entirely.</li>
                   <li><b>The sentence and page</b> each gap comes from, so you can check it yourself in seconds.</li>
-                  <li><b>A PDF or Word report</b> to share with your team.</li>
+                  <li><b>A clarification letter</b> with one question per gap, ready to send before the bid deadline.</li>
+                  <li><b>A PDF or Word report</b>, or your own PDF with every gap highlighted.</li>
                 </ul>
                 <p className="muted">
-                  Your document is read once by an AI model to draft the parts and how they depend on each other.
-                  Every finding is then derived by a solver, not written by the AI.
+                  An AI model reads your document, three times by default, to draft the parts and how they depend on
+                  each other. Gaps every reading agrees on lead the report. Every finding is then derived by a solver,
+                  not written by the AI.
                 </p>
               </aside>
+              </div>
             </div>
           )}
 
@@ -638,6 +689,7 @@ export default function AnalyzePage({ section }) {
               downloadNote={downloadNote}
               onProofChange={() => setDownloadNote('')}
               onNew={newAnalysis}
+              onDelete={deleteCurrent}
             >
               {running && (
                 <div className="progress-card card-flat">

@@ -8,6 +8,7 @@ export function friendlyError(raw) {
     [/failed to fetch|networkerror|load failed/i, 'Cannot reach the ReqShift server. Check that it is running, then try again.'],
     [/lower bound must be 0 or 1/i, 'The fewest can only be 0 or 1 in this check. Enter 1 if at least one is always present.'],
     [/no such job/i, 'That analysis is no longer on the server. It may have restarted. Please run it again.'],
+    [/access code is needed/i, 'Enter your pilot access code to continue.'],
     [/^Server returned 5\d\d/i, 'The server had a problem with that request. Please try again.'],
   ]
   for (const [pattern, message] of rules) {
@@ -22,14 +23,27 @@ function wrap(err) {
   return e
 }
 
+// The pilot access code, kept in this browser after the reader enters it once.
+const CODE_KEY = 'reqshift.accessCode'
+export function getAccessCode() {
+  try { return localStorage.getItem(CODE_KEY) || '' } catch { return '' }
+}
+export function setAccessCode(code) {
+  try { if (code) localStorage.setItem(CODE_KEY, code); else localStorage.removeItem(CODE_KEY) } catch { /* blocked */ }
+}
+export function authHeaders(extra = {}) {
+  const code = getAccessCode()
+  return code ? { ...extra, 'X-Access-Code': code } : extra
+}
+
 export async function apiFetch(path, options = {}) {
   let response
   try {
     response = await fetch(path, {
       ...options,
-      headers: options.body
+      headers: authHeaders(options.body
         ? { 'Content-Type': 'application/json', ...(options.headers || {}) }
-        : options.headers,
+        : (options.headers || {})),
     })
   } catch (err) {
     throw wrap(err)
@@ -64,6 +78,10 @@ export const startAnalysis = (body) => apiFetch('/api/analyze', {
 
 export const getJob = (id) => apiFetch(`/api/job?id=${encodeURIComponent(id)}`)
 
+export const checkAccess = () => apiFetch('/api/access')
+export const listJobs = () => apiFetch('/api/jobs')
+export const deleteJob = (id) => apiFetch('/api/delete', { method: 'POST', body: JSON.stringify({ id }) })
+
 // Step 2. Re-proves an existing model with numbers the reader supplied. No AI call.
 export const reanalyze = (body) => apiFetch('/api/reanalyze', {
   method: 'POST',
@@ -83,7 +101,7 @@ export async function downloadReport(id, format, proof, extras) {
   try {
     response = await fetch('/api/export', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ id, format, proof: proof || null, ...(extras || {}) }),
     })
   } catch (err) {

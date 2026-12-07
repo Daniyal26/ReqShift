@@ -34,6 +34,7 @@ import export
 import extractor
 import gaps
 import intake
+import llm
 import locate
 import prescreen
 import readings as readings_mod
@@ -60,9 +61,81 @@ STAGES = [
 ]
 
 
-JOBS_DIR = os.path.join(HERE, "out_jobs")
-UPLOADS_DIR = os.path.join(HERE, "out_uploads")   # uploaded PDFs, for the annotated copy
+# Where analyses and uploads live. A hosted server points this at a persistent volume.
+DATA_DIR = os.environ.get("REQSHIFT_DATA_DIR") or HERE
+JOBS_DIR = os.path.join(DATA_DIR, "out_jobs")
+UPLOADS_DIR = os.path.join(DATA_DIR, "out_uploads")   # uploaded PDFs, for the annotated copy
 _UPLOAD_ID = re.compile(r"^[0-9a-f]{32}$")
+
+
+# ---- access and retention -------------------------------------------------------
+# Hosted, the server is shared by several pilot customers. Each gets an access code;
+# an analysis belongs to the code that started it and is invisible to every other.
+# Locally, with no codes configured, everything works as before.
+
+def access_codes():
+    raw = os.environ.get("REQSHIFT_ACCESS_CODES", "")
+    return {c.strip() for c in raw.split(",") if c.strip()}
+
+
+def owner_of(code):
+    """A stable, non-reversible tag for an access code, stored with each job."""
+    import hashlib
+    return hashlib.sha256(("reqshift:" + code).encode()).hexdigest()[:20] if code else None
+
+
+RETENTION_DAYS = float(os.environ.get("REQSHIFT_RETENTION_DAYS", "30"))
+
+
+def delete_job(job_id):
+    """Remove an analysis everywhere it is kept: memory, its file, its uploaded PDF."""
+    job = load_job(job_id)
+    with JOBS_LOCK:
+        JOBS.pop(job_id, None)
+    removed = []
+    if _JOB_ID.match(job_id or ""):
+        p = os.path.join(JOBS_DIR, job_id + ".json")
+        if os.path.exists(p):
+            os.remove(p)
+            removed.append("analysis")
+    up = upload_path((job or {}).get("upload_id"))
+    if up:
+        os.remove(up)
+        removed.append("uploaded PDF")
+    _BASELINES.pop((job_id, "sat"), None)
+    _BASELINES.pop((job_id, "smt"), None)
+    return removed
+
+
+def purge_expired(days=None):
+    """Delete analyses and uploads older than the retention period."""
+    days = RETENTION_DAYS if days is None else days
+    cutoff = time.time() - days * 86400
+    gone = 0
+    for d in (JOBS_DIR, UPLOADS_DIR):
+        if not os.path.isdir(d):
+            continue
+        for fn in os.listdir(d):
+            p = os.path.join(d, fn)
+            try:
+                if os.path.getmtime(p) < cutoff:
+                    if d == JOBS_DIR and fn.endswith(".json"):
+                        delete_job(fn[:-5])
+                    elif os.path.exists(p):
+                        os.remove(p)
+                    gone += 1
+            except OSError:
+                pass
+    return gone
+
+
+def _purge_loop():
+    while True:
+        try:
+            purge_expired()
+        except Exception:
+            pass
+        time.sleep(3600)
 
 
 def upload_path(upload_id):
@@ -74,6 +147,12 @@ _JOB_ID = re.compile(r"^[0-9a-f]{12}$")
 
 
 def set_stage(job_id, stage, **extra):
+    if stage == "done":
+        # What the AI calls cost, from the API's own usage numbers. Kept with the
+        # job for the operator; never sent to the customer (see /api/job).
+        used = llm.spend(job_id)
+        if used["calls"]:
+            extra.setdefault("ai_usage", used)
     with JOBS_LOCK:
         job = JOBS.get(job_id)
         if job:
@@ -191,6 +270,7 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
             doc_name=None, readings=1):
     side = {"lists": [], "errors": []}
     side_thread = None
+    llm.bind(job_id)                 # charge this thread's API calls to this job
     try:
         set_stage(job_id, "read")
 
@@ -221,6 +301,7 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
         # `claude` process, and two at once on a small machine is how a run dies.
         if readings > 1:
             def _work():
+                llm.bind(job_id)
                 for _ in range(readings - 1):
                     try:
                         got = _side_reading(text, backend, gaps_only)
@@ -519,7 +600,8 @@ def run_job(job_id, text, explain, backend, goalshift_dir, engine="sat",
                   dep_added_rejected=dep_added_rejected,
                   recall=recall, gaps=gap_list, gaps_markdown=gaps_md)
     except extractor.ExtractionError as e:
-        set_stage(job_id, "done", state="error", errors=[str(e)], error_kind="backend")
+        kind = "budget" if isinstance(e, llm.BudgetExceeded) else "backend"
+        set_stage(job_id, "done", state="error", errors=[str(e)], error_kind=kind)
     except Exception:
         # Same reasoning. Whatever broke, the model already built is worth more
         # than the traceback, so it is kept before the error is reported.
@@ -869,6 +951,26 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def _code(self):
+        return (self.headers.get("X-Access-Code") or "").strip()
+
+    def _allowed(self, path):
+        """With access codes configured, every API route except the two the page
+        needs before sign-in requires a valid code."""
+        codes = access_codes()
+        if not codes or not path.startswith("/api/"):
+            return True
+        if path in ("/api/backends", "/api/access"):
+            return True
+        return self._code() in codes
+
+    def _job(self, job_id):
+        """load_job, but only the caller's own analyses when codes are in use."""
+        job = load_job(job_id)
+        if job and access_codes() and job.get("owner") != owner_of(self._code()):
+            return None
+        return job
+
     def _body(self):
         n = int(self.headers.get("Content-Length", 0))
         return json.loads(self.rfile.read(n) or b"{}")
@@ -876,6 +978,8 @@ class Handler(BaseHTTPRequestHandler):
     # ---- routes -----------------------------------------------------------
     def do_GET(self):
         u = urlparse(self.path)
+        if not self._allowed(u.path):
+            return self._json({"error": "An access code is needed.", "access": "required"}, 401)
         q = parse_qs(u.query)
         if u.path in ("/", "/index.html"):
             # The React front end, once built with `npm run build` in frontend/.
@@ -916,6 +1020,12 @@ class Handler(BaseHTTPRequestHandler):
             if not kind or not os.path.exists(path):
                 return self._json({"error": "not found"}, 404)
             return self._file(path, kind + "; charset=utf-8")
+        if u.path == "/api/access":
+            # Is this code valid? The page asks once, then sends it on every call.
+            codes = access_codes()
+            return self._json({"required": bool(codes),
+                               "ok": (not codes) or self._code() in codes,
+                               "retention_days": RETENTION_DAYS})
         if u.path == "/api/backends":
             if getattr(self.server, "fixtures", False):
                 return self._json({"backends": ["fixtures"], "model": "saved analyses",
@@ -945,6 +1055,20 @@ class Handler(BaseHTTPRequestHandler):
             if not fn.endswith(".txt") or not os.path.exists(p):
                 return self._json({"error": "not found"}, 404)
             return self._json({"text": open(p, encoding="utf-8").read()})
+        if u.path == "/api/admin/costs":
+            # What each analysis cost in API calls. Only with REQSHIFT_ADMIN_TOKEN set
+            # on the server and sent back in the X-Admin-Token header.
+            token = os.environ.get("REQSHIFT_ADMIN_TOKEN")
+            if not token or self.headers.get("X-Admin-Token") != token:
+                return self._json({"error": "not found"}, 404)
+            rows = []
+            for fn in sorted(os.listdir(JOBS_DIR)) if os.path.isdir(JOBS_DIR) else []:
+                j = load_job(fn[:-5]) if fn.endswith(".json") else None
+                if j and j.get("ai_usage"):
+                    rows.append({"id": j["id"], "doc_name": j.get("doc_name"),
+                                 "created": j.get("created"), **j["ai_usage"]})
+            return self._json({"jobs": rows, "total_usd": round(sum(r["usd"] for r in rows), 2),
+                               "model": llm.MODEL, "budget_per_job_usd": llm.JOB_BUDGET_USD})
         if u.path == "/api/jobs":
             # Finished analyses on this server, newest first, for picking the other
             # revision to compare with. Names and counts only, never the content.
@@ -956,7 +1080,7 @@ class Handler(BaseHTTPRequestHandler):
             for fn in names:
                 if not fn.endswith(".json"):
                     continue
-                j = load_job(fn[:-5])
+                j = self._job(fn[:-5])
                 if not j or j.get("state") not in ("gaps_only", "done"):
                     continue
                 out.append({"id": j["id"], "doc_name": j.get("doc_name") or "Pasted text",
@@ -966,7 +1090,7 @@ class Handler(BaseHTTPRequestHandler):
             out.sort(key=lambda r: r.get("created") or "", reverse=True)
             return self._json({"jobs": out[:200]})
         if u.path == "/api/job":
-            job = load_job(q.get("id", [""])[0])
+            job = self._job(q.get("id", [""])[0])
             if not job:
                 return self._json({"error": "no such job"}, 404)
             if job.get("state") in ("gaps_only", "done"):
@@ -974,12 +1098,16 @@ class Handler(BaseHTTPRequestHandler):
             # The per-page text stays on the server: it is only for finding sections,
             # and sending a whole tender back on every poll would be waste.
             job.pop("page_texts", None)
+            job.pop("ai_usage", None)        # operator data, not the customer's
+            job.pop("owner", None)
             job["has_upload"] = bool(upload_path(job.get("upload_id")))
             return self._json(job)
         return self._json({"error": "not found"}, 404)
 
     def do_POST(self):
         u = urlparse(self.path)
+        if not self._allowed(u.path):
+            return self._json({"error": "An access code is needed.", "access": "required"}, 401)
         try:
             body = self._body()
         except Exception as e:
@@ -1031,6 +1159,7 @@ class Handler(BaseHTTPRequestHandler):
                                 "engine": engine,
                                 "gaps_only": gaps_only,
                                 "readings_asked": n_read,
+                                "owner": owner_of(self._code()) if access_codes() else None,
                                 "doc_name": doc_name,
                                 "words": len(text.split()),
                                 "pages_known": bool(page_texts),
@@ -1109,10 +1238,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": out["bad_request"]}, 400)
             return self._json(out)
 
+        if u.path == "/api/delete":
+            job = self._job(str(body.get("id") or ""))
+            if not job:
+                return self._json({"error": "No such analysis."}, 404)
+            return self._json({"deleted": delete_job(job["id"])})
+
         if u.path == "/api/compare":
             # Rev A against Rev B of the same document: closed, still open, new.
-            a_job = load_job(str(body.get("a") or ""))
-            b_job = load_job(str(body.get("b") or ""))
+            a_job = self._job(str(body.get("a") or ""))
+            b_job = self._job(str(body.get("b") or ""))
             if not a_job or not b_job:
                 return self._json({"error": "One of those reports is no longer "
                                             "available."}, 404)
@@ -1142,7 +1277,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(out)
 
         if u.path == "/api/whatif":
-            job = load_job(str(body.get("id") or ""))
+            job = self._job(str(body.get("id") or ""))
             if not job or not job.get("spec"):
                 return self._json({"error": "That report is no longer available."}, 404)
             return self._json(whatif(job, body.get("counts") or {},
@@ -1151,7 +1286,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/fix-check":
             # Accepted fixes from the gap cards: apply their counts to the model and
             # prove it again, so a fix never claims to close what the solver still finds.
-            job = load_job(str(body.get("id") or ""))
+            job = self._job(str(body.get("id") or ""))
             if not job or not job.get("spec"):
                 return self._json({"error": "That report is no longer available."}, 404)
             return self._json(fix_check(job, body.get("fixes") or [],
@@ -1161,7 +1296,7 @@ class Handler(BaseHTTPRequestHandler):
             # The customer's copy of the report, as a file they keep. Built from the
             # saved job, so what is downloaded is what the server produced, plus the
             # step 2 result when the reader supplied numbers.
-            job = load_job(str(body.get("id") or ""))
+            job = self._job(str(body.get("id") or ""))
             if not job or job.get("state") not in ("gaps_only", "done"):
                 return self._json({"error": "That report is no longer available. "
                                             "Run the analysis again."}, 404)
@@ -1226,7 +1361,9 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser(description="ReqShift web UI")
-    ap.add_argument("--port", type=int, default=8020)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8020")))
+    ap.add_argument("--host", default=os.environ.get("REQSHIFT_HOST", "127.0.0.1"),
+                    help="address to listen on; 0.0.0.0 inside a container")
     ap.add_argument("--goalshift", default=None)
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--fixtures", action="store_true",
@@ -1246,9 +1383,14 @@ def main():
     finally:
         probe.close()
 
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), Handler)
+    srv = ThreadingHTTPServer((a.host, a.port), Handler)
     srv.goalshift_dir = a.goalshift
     srv.fixtures = a.fixtures
+    # Automatic deletion is for the hosted service. On someone's own machine their
+    # analyses are theirs to keep, unless they set a retention period themselves.
+    if access_codes() or os.environ.get("REQSHIFT_RETENTION_DAYS"):
+        threading.Thread(target=_purge_loop, daemon=True).start()
+        print("  retention: analyses and uploads are deleted after %g days" % RETENTION_DAYS)
     url = "http://localhost:%d" % a.port
     print("=" * 60)
     print("  ReqShift  ->  " + url)
