@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink } from '../components.jsx'
 import { DEMO_BOOKING_URL, SAMPLE_REPORT, useBackend } from '../site.js'
+import { useNavigation } from '../navigation.js'
 import { LiveExampleStrip } from './Analyze.jsx'
 import EngineeringDemo from './EngineeringDemo.jsx'
 import './industrial-home.css'
@@ -70,7 +71,7 @@ function Hero() {
           <h1 id="industrial-title">Find the gaps<br />before you build.</h1>
           <p>Turn engineering specifications into models you can check. Trace missing requirements to their source and see which machine configurations they could block.</p>
           <div className="ih-actions">
-            <a className="ih-action" href="/app">Analyse a specification<span aria-hidden="true">↗</span></a>
+            <Action to="analyze">Analyse a specification</Action>
             <a className="ih-action ih-secondary" href={DEMO_BOOKING_URL} target="_blank" rel="noopener noreferrer">Book a demo<span aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -158,7 +159,7 @@ function UseCases({ section, live }) {
           <nav className="ih-picker" aria-label="Choose an example application">{applications.map(([key,label],i)=><NavLink key={key} to="home" extra={`example-${key}`} className={i===selected?'selected':undefined}><IndustryMark index={i}/>{label}{i===selected && <span className="rs-visually-hidden"> (selected)</span>}</NavLink>)}</nav>
           <article className={`ih-story ih-story-${image}`} key={image}>
             <div className="ih-story-copy"><small>{code}</small><h3>{title}</h3><p>{copy}</p>{live
-              ? <a href="/app">Open this specification <span aria-hidden="true">↗</span></a>
+              ? <NavLink to="analyze" extra={{example}}>Open this specification <span aria-hidden="true">→</span></NavLink>
               : <NavLink to={image==='bottling'?'home':'how'} extra={image==='bottling'?'workflow':undefined}>{image==='bottling'?'Explore the walkthrough':'Explore the review method'} <span aria-hidden="true">→</span></NavLink>}</div>
             <Photo name={image} alt={alt} />
           </article>
@@ -212,13 +213,14 @@ function Handling() {
 
 function StartReview({live}) {
   const [draft,setDraft] = useState('')
+  const { navigate } = useNavigation()
   return <section className="ih-close">
     <div className="ih-end-art ih-end-source" aria-hidden="true"><i/><i/><i/></div>
     <div className="ih-end-art ih-end-result" aria-hidden="true">{Array.from({length:16},(_,i)=><i key={i}/>)}</div>
     <div className="ih-wrap ih-block">
     <Label>Start a review</Label><h2>What does your specification leave unanswered?</h2>
     {live ?
-      <form className="ih-composer" onSubmit={e=>{e.preventDefault(); window.location.assign('/app')}}>
+      <form className="ih-composer" onSubmit={e=>{e.preventDefault(); navigate('analyze',draft.trim()?{draft}:{input:'file'})}}>
         <label htmlFor="ih-draft">Start with a requirements excerpt</label>
         <textarea id="ih-draft" placeholder="Paste a clause from your engineering specification…" rows="2" value={draft} onChange={e=>setDraft(e.target.value)}/>
         <div><span>Review in the workspace before running analysis.</span><button className="ih-action" type="submit">Open workspace <span aria-hidden="true">↗</span></button></div>

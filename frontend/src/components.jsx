@@ -234,7 +234,7 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
           <NavLink to="home" className="rs-home-link" aria-label="ReqShift home"><Brand /></NavLink>
           <DesktopNav />
           <div className="rs-nav-actions">
-            <a href="/app" className="rs-nav-link rs-nav-workspace" aria-label="Open workspace"><NavIcon name="workspace" /><span>Workspace</span></a>
+            <NavLink to="analyze" className="rs-nav-link rs-nav-workspace" aria-label="Open workspace"><NavIcon name="workspace" /><span>Workspace</span></NavLink>
             <a className="rs-button rs-book-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo</a>
             <button
               ref={trigger}
@@ -258,7 +258,7 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
               <NavLink to="security">Security</NavLink>
               <NavLink to="pricing">Pilot</NavLink>
               <NavLink to="about">About</NavLink>
-              <a href="/app">Workspace</a>
+              <NavLink to="analyze">Workspace</NavLink>
             </div>
             <div className="rs-mobile-resources">
               <p>Resources</p>
@@ -293,7 +293,7 @@ export function Footer() {
             <ul>
               <li><NavLink to="how">How it works</NavLink></li>
               <li><NavLink to="home" extra="workflow">Walkthrough</NavLink></li>
-              <li><a href="/app">Analysis workspace</a></li>
+              <li><NavLink to="analyze">Analysis workspace</NavLink></li>
               <li><NavLink to="tenders">For tender teams</NavLink></li>
               <li><NavLink to="sample">Sample analysis</NavLink></li>
               <li><a href={SAMPLE_REPORT} target="_blank" rel="noopener">Sample report (PDF)</a></li>
