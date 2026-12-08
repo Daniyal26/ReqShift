@@ -116,7 +116,7 @@ export function HowPage() {
         ['Supply the engineering decision', 'The gap report names the missing bounds and the component that depends on them. In the sample, the reader supplies one to two capping units and one to two pallet shuttles.'],
         ['Check the revised model', 'The solver reruns on the edited model without another AI call. In the sample, a controller can still be blocked when no filling head is present. The result is about that model and those bounds.'],
       ]} />
-      <Related label="Try the workflow"><NavLink to="analyze" className="rs-text-link">Analyse a specification <ArrowIcon /></NavLink></Related>
+      <Related label="Try the workflow"><a href="/app" className="rs-text-link">Analyse a specification <ArrowIcon /></a></Related>
     </div>
   )
 }
