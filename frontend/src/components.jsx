@@ -14,9 +14,9 @@ export function Mark({ size = 30 }) {
 
 export function Brand() {
   return (
-    <span className="rs-brand">
+    <span className="rs-brand" aria-label="ReqShift">
       <Mark />
-      ReqShift
+      <span aria-hidden="true">eqShift</span>
     </span>
   )
 }
