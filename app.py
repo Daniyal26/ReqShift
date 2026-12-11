@@ -31,6 +31,14 @@ PUBLIC_FILES = {
     "/font-licenses.txt": "text/plain; charset=utf-8",
     "/sample-report.pdf": "application/pdf",
     "/sample-report-cover.webp": "image/webp",
+    # The interactive sample (#sample) reads its job and its downloads from here.
+    "/sample-job.json": "application/json; charset=utf-8",
+    "/sample-report.docx":
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "/sample-clarification-letter.docx":
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "/sample-clarification-letter.pdf": "application/pdf",
+    "/og.png": "image/png",
     "/industrial/credits.html": "text/html; charset=utf-8",
     "/industrial/model-studio.svg": "image/svg+xml",
     **{f"/industrial/{subject}{size}.webp": "image/webp"

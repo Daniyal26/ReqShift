@@ -164,7 +164,11 @@ function Announcement() {
   })
   if (dismissed) return null
   return <aside className="rs-announcement" aria-label="Sample report announcement">
-    <p>Inside the bottling-line review: <a href={SAMPLE_REPORT} target="_blank" rel="noopener">Read the sample report<span className="rs-visually-hidden"> (PDF, opens in a new tab)</span></a></p>
+    <p>
+      <span className="rs-announcement-tag">Sample</span>
+      <span>Inside the bottling-line review<span className="rs-announcement-more">: two critical gaps in a 210-word specification.</span></span>
+      <a href={SAMPLE_REPORT} target="_blank" rel="noopener">Read the sample report<span className="rs-visually-hidden"> (PDF, opens in a new tab)</span> <span aria-hidden="true">→</span></a>
+    </p>
     <button className="rs-dismiss" type="button" aria-label="Dismiss announcement" onClick={() => {
       setDismissed(true)
       try { sessionStorage.setItem('reqshift.report.dismissed', '1') } catch { /* Optional tab preference. */ }
@@ -234,8 +238,8 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
           <NavLink to="home" className="rs-home-link" aria-label="ReqShift home"><Brand /></NavLink>
           <DesktopNav />
           <div className="rs-nav-actions">
-            <NavLink to="analyze" className="rs-nav-link rs-nav-workspace" aria-label="Open workspace"><NavIcon name="workspace" /><span>Workspace</span></NavLink>
-            <a className="rs-button rs-book-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo</a>
+            <a className="rs-button rs-button-outline rs-book-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo</a>
+            <NavLink to="analyze" className="rs-button rs-button-primary rs-nav-workspace" aria-label="Open workspace">Workspace <span aria-hidden="true">→</span></NavLink>
             <button
               ref={trigger}
               id="menuBtn"
@@ -255,6 +259,7 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
             <div className="rs-mobile-links">
               <NavLink to="home" extra="signal">Product</NavLink>
               <NavLink to="how">How it works</NavLink>
+              <NavLink to="tenders">For tender teams</NavLink>
               <NavLink to="security">Security</NavLink>
               <NavLink to="pricing">Pilot</NavLink>
               <NavLink to="about">About</NavLink>
@@ -267,7 +272,7 @@ export function Header({ menuOpen, onToggleMenu, scrolled }) {
                 onToggleMenu()
               } : undefined} />)}
             </div>
-            <a className="rs-button rs-book-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener" onClick={() => {
+            <a className="rs-button rs-button-outline rs-book-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener" onClick={() => {
               trigger.current?.focus({ preventScroll: true })
               onToggleMenu()
             }}>Book a demo <ArrowIcon /></a>
@@ -286,7 +291,10 @@ export function Footer() {
           <div className="rs-footer-intro">
             <NavLink to="home" className="rs-home-link" aria-label="ReqShift home"><Brand /></NavLink>
             <p>Trace every finding back to its source.</p>
-            <a className="rs-button rs-footer-demo" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo <ArrowIcon /></a>
+            <div className="rs-footer-actions">
+              <NavLink to="analyze" className="rs-button rs-footer-demo">Analyse a specification <ArrowIcon /></NavLink>
+              <a className="rs-button rs-button-outline" href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book a demo <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
           <div>
             <h2>Product</h2>
